@@ -1222,6 +1222,11 @@ body.selmode #fab{display:none!important}
 .rf-n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--accent);color:var(--on-accent,#fff);font-size:11.5px;font-weight:800;margin-right:8px;vertical-align:1px}.rf-k small{color:var(--muted);font-weight:600;margin-left:6px}
 .rf-tl{display:flex;flex-direction:column;gap:6px;margin-top:8px}.rf-tt{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14.5px;text-align:left;text-decoration:none}.rf-tt i{font-style:normal;color:var(--muted);width:18px;flex:none}.rf-tt.on{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 10%,var(--bg))}.rf-tt.on i{color:#F59E0B}.rf-tt span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.rf-tt small{color:var(--muted)}.rf-tt.dn span{color:var(--muted);text-decoration:line-through}.rf-tt.dn i{color:#16A34A}
 .rf-mv{border:0;background:color-mix(in srgb,var(--accent) 14%,var(--bg));color:var(--accent-text);font:inherit;font-size:12.5px;font-weight:700;padding:6px 10px;border-radius:999px;cursor:pointer;flex:none}
+#tbUI .tbpm{position:fixed;z-index:9990;display:flex;flex-direction:column;gap:4px}#tbUI .tbr{flex-direction:row}#tbUI .tbpm button{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--acc,var(--ink));font:700 16px/1 system-ui;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;padding:0}
+#tbUI .tbbar{position:fixed;z-index:9990;display:flex;gap:6px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:4px 6px;background:var(--card);border:1px solid var(--line);border-radius:999px;box-shadow:0 6px 18px rgba(0,0,0,.12)}#tbUI .tbbar button{white-space:nowrap;height:28px;padding:0 11px;border:0;border-radius:999px;background:var(--surface);color:var(--ink);font:600 12.5px system-ui;cursor:pointer}.tbhint{font-size:13px;padding-left:2px}
+.edpop{position:fixed;z-index:9995;background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.2);color:var(--ink);font-size:14px}
+.edpop.menu{min-width:210px;padding:6px}.edpop.menu button{display:block;width:100%;text-align:left;padding:8px 12px;border:0;background:none;border-radius:8px;color:inherit;font:inherit;cursor:pointer}.edpop.menu button:hover{background:var(--surface)}.edpop.menu hr{border:0;border-top:1px solid var(--line);margin:4px 2px}
+.edpop.tray{padding:4px;border-radius:999px}.edrow{display:flex;align-items:center;gap:2px;white-space:nowrap}.edrow button{height:32px;padding:0 10px;border:0;background:none;border-radius:999px;color:inherit;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}.edrow button:hover{background:var(--surface)}.edsep{width:1px;height:20px;background:var(--line);margin:0 4px}
 .sgbtn{margin-left:auto;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 11px;border-radius:15px;border:1px solid var(--line);background:none;color:var(--accent-text);font:inherit;font-size:13px;font-weight:700;cursor:pointer;text-transform:none;letter-spacing:0}.sgbtn svg{width:15px;height:15px}
 #pSubs h3{display:flex;align-items:center}
 .clg{background:var(--surface);border-radius:12px;margin-top:8px;border-bottom:0!important}.clg .clgn{display:block;font-size:15.5px;font-weight:700;padding:2px 0}.clg .clgn em{font-style:normal;font-weight:600;font-size:13px;color:var(--muted);margin-left:4px}.clg.done .clgn{color:var(--muted);text-decoration:line-through}
@@ -1765,7 +1770,8 @@ function cleanNode(node, out) {
     if (tag === 'LI' && c.classList && c.classList.contains('ck')) cls = ['ck'];
     if (tag && RT_OK.includes(tag)) {
       const el = document.createElement(tag); if (cls.length && (tag === 'SPAN' || tag === 'UL' || tag === 'LI')) el.className = cls.join(' ');
-      if (tag === 'TD' || tag === 'TH') ['colspan', 'rowspan'].forEach(k => { const v = +c.getAttribute(k); if (v > 1 && v < 30) el.setAttribute(k, v); });
+      if (tag === 'TD' || tag === 'TH') { ['colspan', 'rowspan'].forEach(k => { const v = +c.getAttribute(k); if (v > 1 && v < 30) el.setAttribute(k, v); }); const w = st.match(/(?:^|;)\s*width:\s*(\d{2,4})px/i), h = st.match(/(?:^|;)\s*height:\s*(\d{2,4})px/i); if (w || h) el.setAttribute('style', (w ? `width:${w[1]}px;` : '') + (h ? `height:${h[1]}px;` : '')); }
+      if (tag === 'TABLE' && /table-layout:\s*fixed/i.test(st)) el.setAttribute('style', 'table-layout:fixed;width:auto');
       if (tag === 'IMG') { const src = c.getAttribute('src') || ''; if (/^data:image\/(png|jpe?g|webp|gif);base64,/i.test(src) && src.length < 1000000) { el.setAttribute('src', src); if (c.classList && c.classList.contains('doc')) el.className = 'doc'; out.appendChild(el); } return; }
       if (tag === 'TABLE' && !c.querySelector('td,th')) return;
       if (tag === 'A') { const h = c.getAttribute('href') || ''; if (/^https?:/i.test(h)) { el.setAttribute('href', h); el.setAttribute('target', '_blank'); el.setAttribute('rel', 'noopener'); } }
@@ -1802,7 +1808,142 @@ function textToHtml(s) { if (!s) return ''; if (/^\s*<(div|p|b|ul|ol|mark|br|h3|
 function toolbarHtml() { return `<div class="ntool" role="toolbar" aria-label="Formatting">${[['bold', '<b>B</b>', 'Bold'], ['italic', '<i style="font-family:serif">I</i>', 'Italic'], ['underline', '<u>U</u>', 'Underline'], ['mark', '<mark style="background:#FFE58A;color:#1a1400;padding:0 5px;border-radius:3px">H</mark>', 'Highlight'], ['h3', '<b style="font-size:17px">T</b>', 'Heading'], ['pop:fs', '<span style="font-size:13px">A</span><span style="font-size:17px">A</span>&nbsp;▾', 'Text size'], ['pop:ff', 'Font&nbsp;▾', 'Font'], ['pop:ls', '•&nbsp;List&nbsp;▾', 'List style'],  ['table', '▦&nbsp;Table', 'Insert a table'], ['row', '+&nbsp;Row', 'Add a row to the table'], ['link', 'Link', 'Add link'], ['removeFormat', 'Clear', 'Clear formatting']].map(([c, l, a]) => `<button type="button" data-cmd="${c}" aria-label="${a}" style="${l.length > 30 ? '' : 'padding:0 8px'}">${l}</button>`).join('')}<div class="npop" data-pop="fs" hidden>${[['fs:s', 'Small'], ['fs:n', 'Normal'], ['fs:l', 'Large'], ['fs:xl', 'Huge']].map(([c, l]) => `<button type="button" data-cmd="${c}" class="${c.slice(3) === 'n' ? '' : 'fs-' + c.slice(3)}">${l}</button>`).join('')}</div><div class="npop" data-pop="ff" hidden>${[['ff:default', 'Default'], ['ff:serif', 'Serif'], ['ff:mono', 'Mono'], ['ff:hand', 'Handwritten']].map(([c, l]) => `<button type="button" data-cmd="${c}" class="${c === 'ff:default' ? '' : 'ff-' + c.slice(3)}">${l}</button>`).join('')}</div><div class="npop" data-pop="ls" hidden>${[['ul:dot', '•  Bullets'], ['ul:arrow', '➤  Arrows'], ['ul:check', '☐  Checkboxes'], ['ul:dash', '–  Dashes'], ['ul:star', '★  Stars'], ['ol', '1.  Numbers']].map(([c, l]) => `<button type="button" data-cmd="${c}">${l}</button>`).join('')}</div></div>`; }
 // No browser right-click menu inside the app (it looks like a web page); text boxes and links keep it for copy/paste
 document.addEventListener('contextmenu', e => { if (e.defaultPrevented) return; const t = e.target; if (t.closest && t.closest('input,textarea,[contenteditable="true"],[contenteditable=""],a[href^="http"],img')) return; if (getSelection && String(getSelection()).trim()) return; e.preventDefault(); });
+/* Notes editor extras: own right-click menu, drag to resize table columns/rows, smart selection tray */
+function edExtras(ed) {
+  if (ed._ex) return; ed._ex = 1;
+  const fire = () => ed.dispatchEvent(new Event('input'));
+  const selTxt = () => String(getSelection()).trim();
+  const inEd = n => n && ed.contains(n.nodeType === 3 ? n.parentNode : n);
+  const cellOf = n => { while (n && n !== ed) { if (n.nodeName === 'TD' || n.nodeName === 'TH') return n; n = n.parentNode; } return null; };
+  const taskHere = () => (ed.id === 'pNotes' && pageId) ? getTask(pageId) : null;
+  const pop = (x, y, html, cls) => { $('#edPop')?.remove(); const m = document.createElement('div'); m.id = 'edPop'; m.className = 'edpop ' + (cls || ''); m.innerHTML = html; document.body.appendChild(m);
+    const w = m.offsetWidth, h = m.offsetHeight; m.style.left = Math.max(8, Math.min(x, innerWidth - w - 8)) + 'px'; m.style.top = Math.max(8, Math.min(y, innerHeight - h - 8)) + 'px'; return m; };
+  const shut = () => $('#edPop')?.remove();
+  addEventListener('scroll', shut, true); ed.addEventListener('keydown', shut);
+  document.addEventListener('mousedown', e => { if (!e.target.closest('#edPop')) shut(); }, true);
+  // ---- smart actions for the selected text
+  const smart = txt => {
+    const A = [], one = txt.replace(/\s+/g, ' ').trim();
+    const ph = one.match(/(\+?\d[\d\s-]{8,14}\d)/), em = one.match(/[\w.+-]+@[\w-]+\.[\w.]+/), url = one.match(/https?:\/\/\S+|\b[\w-]+\.(com|in|org|net|io|co)(\/\S*)?\b/i);
+    const pr = parseTask(one), dt = pr && pr.date && pr.date !== today() || /\b\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}\b/.test(one) ? (pr.date || (() => { const m = one.match(/\b(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})\b/); const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return `${y}-${pad(+m[2])}-${pad(+m[1])}`; })()) : null;
+    if (ph) { const n = ph[1].replace(/[\s-]/g, ''); A.push(['call', '📞 Call', n], ['wa', '💬 WhatsApp', n]); }
+    if (em) A.push(['mail', '✉️ Email', em[0]]);
+    if (url) A.push(['open', '↗ Open link', url[0]]);
+    if (dt && dt.length === 10) A.push(['dtask', `📅 Task on ${fmtShort(dt)}`, dt]);
+    if (!ph && !em && one.length >= 3 && one.length < 160) { A.push(['task', '✓ Make task', one]); if (taskHere()) A.push(['sub', '↳ Subtask', one]); }
+    if (one.length >= 2 && one.length < 60) A.push(['find', '🔍 Find', one]);
+    return A;
+  };
+  const doSmart = (k, v, txt) => { shut(); const t = taskHere();
+    if (k === 'call') location.href = 'tel:' + v; else if (k === 'wa') window.open('https://wa.me/' + v.replace(/^\+/, '').replace(/^(\d{10})$/, '91$1'), '_blank'); else if (k === 'mail') location.href = 'mailto:' + v; else if (k === 'open') window.open(/^http/.test(v) ? v : 'https://' + v, '_blank');
+    else if (k === 'task' || k === 'dtask') { const r = parseTask(txt.replace(/\s+/g, ' ')); const n = newTask({ title: (r.title || txt).slice(0, 140), date: k === 'dtask' ? v : (r.date || today()), time: r.time || null, priority: r.priority || 4, projectId: t ? t.projectId : null, tags: r.tags || [] }); S.tasks.push(n); addPlan(n); saveAll(); toast(`Task added${n.date ? ' · ' + fmtShort(n.date) : ''}`, () => taskSheet(n.id), 'Open'); }
+    else if (k === 'sub' && t) { t.subs.push({ id: uid(), t: txt.replace(/\s+/g, ' ').slice(0, 140), d: false }); saveAll(); renderPage(); toast('Added as a subtask'); }
+    else if (k === 'find') { go('search'); setTimeout(() => { const i = $('#sq, #searchIn, input[type=search]'); if (i) { i.value = v; i.dispatchEvent(new Event('input')); } }, 200); }
+  };
+  const saveAll = () => save();
+  // ---- selection tray (appears when you select text)
+  const tray = () => {
+    const s = getSelection(); if (!s.rangeCount || s.isCollapsed || !inEd(s.anchorNode)) return; const txt = selTxt(); if (!txt) return;
+    const r = s.getRangeAt(0).getBoundingClientRect(); const A = smart(txt);
+    const m = pop(r.left + r.width / 2 - 150, r.top - 54, `<div class="edrow"><button data-f="bold" title="Bold"><b>B</b></button><button data-f="hilite" title="Highlight"><span style="background:#FDE68A;padding:0 4px;border-radius:3px">H</span></button><button data-f="copy" title="Copy">Copy</button>${A.length ? '<i class="edsep"></i>' : ''}${A.slice(0, 4).map(([k, l, v]) => `<button data-s="${k}" data-v="${esc(v)}">${l}</button>`).join('')}</div>`, 'tray');
+    if (r.top - 54 < 8) m.style.top = (r.bottom + 8) + 'px';
+    $$('[data-f]', m).forEach(b => b.onmousedown = e => { e.preventDefault(); const f = b.dataset.f; if (f === 'copy') { document.execCommand('copy'); toast('Copied'); } else if (f === 'hilite') document.execCommand('hiliteColor', false, '#FDE68A'); else document.execCommand(f); fire(); shut(); });
+    $$('[data-s]', m).forEach(b => b.onmousedown = e => { e.preventDefault(); doSmart(b.dataset.s, b.dataset.v, txt); });
+  };
+  ed.addEventListener('mouseup', () => setTimeout(tray, 10));
+  ed.addEventListener('touchend', () => setTimeout(tray, 350));
+  // ---- own right-click menu
+  ed.addEventListener('contextmenu', e => {
+    e.preventDefault(); const txt = selTxt(), cell = cellOf(e.target), A = txt ? smart(txt) : [];
+    const it = [];
+    if (txt) it.push(['cut', 'Cut'], ['copy', 'Copy']);
+    it.push(['paste', 'Paste'], ['plain', 'Paste as plain text']);
+    if (txt) it.push(['-'], ['bold', 'Bold'], ['hilite', 'Highlight'], ...A.slice(0, 4).map(([k, l, v]) => ['s:' + k, l, v]));
+    it.push(['-'], ['all', 'Select all']);
+    const m = pop(e.clientX, e.clientY, it.map(([k, l, v]) => k === '-' ? '<hr>' : `<button data-k="${k}"${v ? ` data-v="${esc(v)}"` : ''}>${l}</button>`).join(''), 'menu');
+    $$('[data-k]', m).forEach(b => b.onmousedown = async ev => { ev.preventDefault(); const k = b.dataset.k; shut();
+      if (k.startsWith('s:')) return doSmart(k.slice(2), b.dataset.v, txt);
+      if (k === 'cut' || k === 'copy' || k === 'bold') { document.execCommand(k); if (k !== 'copy') fire(); return; }
+      if (k === 'hilite') { document.execCommand('hiliteColor', false, '#FDE68A'); fire(); return; }
+      if (k === 'all') { const r = document.createRange(); r.selectNodeContents(ed); const s = getSelection(); s.removeAllRanges(); s.addRange(r); return; }
+      if (k === 'paste' || k === 'plain') { try { if (k === 'paste' && navigator.clipboard.read) { const items = await navigator.clipboard.read(); for (const i of items) { if (i.types.includes('text/html')) { const h = await (await i.getType('text/html')).text(); document.execCommand('insertHTML', false, cleanHtml(h)); fire(); return; } } } const t = await navigator.clipboard.readText(); document.execCommand('insertText', false, t); fire(); } catch (er) { toast('Press Ctrl+V to paste'); } return; }
+      if (!cell) return; const tr = cell.parentNode, tb = tr.closest('table'), ci = cell.cellIndex;
+      if (k === 'rab' || k === 'rbe') { const n = tr.cloneNode(true); n.querySelectorAll('td,th').forEach(c => { c.innerHTML = '<br>'; }); tr.insertAdjacentElement(k === 'rab' ? 'beforebegin' : 'afterend', n); }
+      else if (k === 'cle' || k === 'cri') [...tb.rows].forEach(r => { const c = r.cells[Math.min(ci, r.cells.length - 1)]; const n = document.createElement(c.nodeName); n.innerHTML = '<br>'; c.insertAdjacentElement(k === 'cle' ? 'beforebegin' : 'afterend', n); });
+      else if (k === 'rdel') { if (tb.rows.length > 1) tr.remove(); else tb.remove(); }
+      else if (k === 'cdel') { if (tr.cells.length > 1) [...tb.rows].forEach(r => r.cells[ci] && r.cells[ci].remove()); else tb.remove(); }
+      else if (k === 'tdel') tb.remove();
+      fire();
+    });
+  });
+  // ---- table helpers: +/− on the edges and a suggestion bar
+  let curT = null;
+  const tbUI = () => { let u = $('#tbUI'); if (!u) { u = document.createElement('div'); u.id = 'tbUI'; u.innerHTML = '<div class="tbbar"></div><div class="tbpm tbc"><button data-t="c+" title="Add column">+</button><button data-t="c-" title="Remove column">−</button></div><div class="tbpm tbr"><button data-t="r+" title="Add row">+</button><button data-t="r-" title="Remove row">−</button></div>'; document.body.appendChild(u);
+    u.addEventListener('mousedown', e => e.preventDefault()); u.addEventListener('click', e => { const b = e.target.closest('button'); if (b && u._fn) u._fn(b.dataset.t, b.dataset.v); }); } return u; };
+  const hideT = () => { curT = null; const u = $('#tbUI'); if (u && u._ed === ed) u.style.display = 'none'; };
+  const txtOf = c => (c.textContent || '').trim();
+  const isNum = v => /^[₹$]?\s*-?[\d,]+(\.\d+)?\s*%?$/.test(v);
+  const toNum = v => parseFloat(v.replace(/[₹$,%\s]/g, '')) || 0;
+  const isDt = v => /^\d{1,2}[\/-]\d{1,2}[\/-]\d{2,4}$|^\d{4}-\d\d-\d\d$|^\d{1,2}\s+[A-Za-z]{3}/.test(v);
+  const dKey = v => { let m = v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{2,4})$/); if (m) return (+m[3] < 100 ? 2000 + +m[3] : +m[3]) * 1e4 + +m[2] * 100 + +m[1]; const d = Date.parse(v); return isNaN(d) ? 0 : d / 864e5; };
+  const hdrLike = tb => { const R = [...tb.rows]; return !R[0].querySelector('th') && R.length > 2 && [...R[0].cells].filter(c => txtOf(c)).length >= 1 && [...R[0].cells].every(c => !txtOf(c) || !isNum(txtOf(c))) && [...R[1].cells].some(c => isNum(txtOf(c))); };
+  const bodyOf = tb => [...tb.rows].filter((r, i) => !r.querySelector('th') && !(i === 0 && hdrLike(tb)));
+  const tSuggest = (tb, cell) => {
+    const R = [...tb.rows], body = bodyOf(tb), S2 = [];
+    const empty = R.filter(r => r.cells.length && [...r.cells].every(c => !txtOf(c)) && r !== cell?.parentNode);
+    const last = R[R.length - 1];
+    if (last && [...last.cells].every(c => txtOf(c))) S2.push(['r+', '+ New row']);
+    if (hdrLike(tb)) S2.push(['hdr', 'Make top row a header']);
+    const ci = cell ? cell.cellIndex : -1, colV = ci >= 0 ? body.map(r => r.cells[ci] ? txtOf(r.cells[ci]) : '').filter(Boolean) : [];
+    const hasTot = body.length && /^total$/i.test(txtOf(body[body.length - 1].cells[0] || {}));
+    if (colV.length >= 2 && colV.filter(isNum).length >= colV.length - (hasTot ? 1 : 0) && !hasTot) S2.push(['tot', 'Σ Add total']);
+    if (colV.length >= 2 && (colV.every(isDt) || colV.every(isNum))) S2.push(['sort', colV.every(isDt) ? '↕ Sort by date' : '↕ Sort by number']);
+    else if (colV.length >= 3) S2.push(['sort', '↕ Sort A–Z']);
+    if (empty.length) S2.push(['clean', `🧹 Remove ${empty.length} empty row${empty.length > 1 ? 's' : ''}`]);
+    const tk = body.filter(r => txtOf(r.cells[0] || {}) && !/^total$/i.test(txtOf(r.cells[0]))).length; if (tk >= 2 && tk <= 30) S2.push(['tasks', `✓ Rows → ${tk} tasks`]);
+    return S2.slice(0, 4);
+  };
+  const tAct = (k) => { const tb = curT; if (!tb || !ed.contains(tb)) return hideT(); const R = [...tb.rows], cell = cellOf(getSelection().anchorNode), ci = cell && tb.contains(cell) ? cell.cellIndex : 0;
+    const blank = c => { c.innerHTML = '<br>'; c.style.height = ''; };
+    const before = tb.outerHTML, undo = msg => toast(msg, () => { const t = document.createElement('div'); t.innerHTML = before; const n = t.firstChild; tb.replaceWith(n); curT = n; fire(); place(n); }, 'Undo');
+    if (k === 'r+') { const n = R[R.length - 1].cloneNode(true); n.querySelectorAll('th').forEach(c => { const d = document.createElement('td'); c.replaceWith(d); }); [...n.cells].forEach(blank); tb.rows[0].parentNode.appendChild(n); fire(); const c = n.cells[0]; if (c) { const r = document.createRange(); r.setStart(c, 0); r.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } }
+    else if (k === 'r-') { if (R.length <= 1) { tb.remove(); hideT(); fire(); return undo('Table removed'); } const l = R[R.length - 1]; const had = txtOf(l); l.remove(); fire(); if (had) undo('Row removed'); }
+    else if (k === 'c+') { R.forEach(r => { const c = r.cells[r.cells.length - 1]; const n = document.createElement(c ? c.nodeName : 'TD'); n.innerHTML = '<br>'; if (c && c.style.width) n.style.width = c.style.width; r.appendChild(n); }); fire(); }
+    else if (k === 'c-') { const n = R[0].cells.length; if (n <= 1) { tb.remove(); hideT(); fire(); return undo('Table removed'); } const had = R.some(r => r.cells[n - 1] && txtOf(r.cells[n - 1])); R.forEach(r => r.cells[n - 1] && r.cells[n - 1].remove()); fire(); if (had) undo('Column removed'); }
+    else if (k === 'hdr') { [...R[0].cells].forEach(c => { const h = document.createElement('th'); h.innerHTML = c.innerHTML; if (c.style.width) h.style.width = c.style.width; c.replaceWith(h); }); fire(); toast('Top row is now the header'); }
+    else if (k === 'tot') { const body = bodyOf(tb); const sum = body.reduce((a, r) => a + (r.cells[ci] ? toNum(txtOf(r.cells[ci])) : 0), 0); const n = body[body.length - 1].cloneNode(true); [...n.cells].forEach(blank); n.cells[0].innerHTML = '<b>Total</b>'; if (ci > 0 && n.cells[ci]) n.cells[ci].innerHTML = '<b>' + (Math.round(sum * 100) / 100).toLocaleString('en-IN') + '</b>'; else if (ci === 0 && n.cells[1]) n.cells[1].innerHTML = '<b>' + sum.toLocaleString('en-IN') + '</b>'; body[body.length - 1].after(n); fire(); undo('Total added'); }
+    else if (k === 'sort') { const body = bodyOf(tb).filter(r => !/^total$/i.test(txtOf(r.cells[0] || {}))); const v = r => txtOf(r.cells[ci] || {}); const all = body.map(v).filter(Boolean);
+      const key = all.every(isDt) ? r => dKey(v(r)) : all.every(isNum) ? r => toNum(v(r)) : r => v(r).toLowerCase();
+      const asc = tb.dataset.sd !== ci + 'a'; body.sort((a, b) => { const x = key(a), y = key(b); return (x > y ? 1 : x < y ? -1 : 0) * (asc ? 1 : -1); }); const anchor = body[0].parentNode; const tot = R.find(r => /^total$/i.test(txtOf(r.cells[0] || {}))); body.forEach(r => anchor.appendChild(r)); if (tot) anchor.appendChild(tot); tb.dataset.sd = ci + (asc ? 'a' : 'd'); fire(); toast(asc ? 'Sorted ascending · tap again to reverse' : 'Sorted descending'); }
+    else if (k === 'clean') { R.forEach(r => { if (r.cells.length && [...r.cells].every(c => !txtOf(c)) && R.length > 1) r.remove(); }); fire(); undo('Empty rows removed'); }
+    else if (k === 'tasks') { const t = taskHere(), body = bodyOf(tb).filter(r => txtOf(r.cells[0] || {}) && !/^total$/i.test(txtOf(r.cells[0]))); let n = 0;
+      body.forEach(r => { const rest = [...r.cells].slice(1).map(txtOf).filter(Boolean).join(' · '); const nt = newTask({ title: txtOf(r.cells[0]).slice(0, 140), date: today(), projectId: t ? t.projectId : null, notes: rest ? '<div>' + esc(rest) + '</div>' : '' }); S.tasks.push(nt); addPlan(nt); n++; }); save(); toast(`${n} tasks added for today`); }
+    place(curT);
+  };
+  const place = tb => { if (!tb || !ed.contains(tb)) return hideT(); curT = tb; const u = tbUI(); u._ed = ed; u._fn = tAct; const r = tb.getBoundingClientRect(), er = ed.getBoundingClientRect();
+    if (r.bottom < 0 || r.top > innerHeight) { u.style.display = 'none'; return; } u.style.display = '';
+    const lc = tb.rows[0].cells[tb.rows[0].cells.length - 1], right = Math.min(lc ? lc.getBoundingClientRect().right : r.right, er.right), tw = right - r.left, cl = u.querySelector('.tbc'), rw = u.querySelector('.tbr'), bar = u.querySelector('.tbbar');
+    cl.style.left = Math.min(right - 13, innerWidth - 30) + 'px'; cl.style.top = (r.top + r.height / 2 - 28) + 'px';
+    rw.style.left = (r.left + tw / 2 - 28) + 'px'; rw.style.top = (r.bottom - 13) + 'px';
+    const cell = cellOf(getSelection().anchorNode), sg = tSuggest(tb, cell && tb.contains(cell) ? cell : null);
+    bar.innerHTML = sg.length ? '<span class="tbhint">✨</span>' + sg.map(([k, l]) => `<button data-t="${k}">${l}</button>`).join('') : ''; bar.style.display = sg.length ? '' : 'none';
+    bar.style.left = Math.max(8, r.left) + 'px'; bar.style.maxWidth = (innerWidth - Math.max(8, r.left) - 8) + 'px'; bar.style.top = (r.top - 40) + 'px'; };
+  const track = () => { const s = getSelection(); const c = s.rangeCount && inEd(s.anchorNode) ? cellOf(s.anchorNode) : null; if (c) place(c.closest('table')); else if (curT && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#tbUI'))) hideT(); };
+  document.addEventListener('selectionchange', () => { if (document.activeElement === ed || (curT && !ed.contains(getSelection().anchorNode))) track(); });
+  ed.addEventListener('input', () => curT && setTimeout(() => place(curT), 0));
+  ed.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ed) hideT(); }, 200));
+  addEventListener('scroll', () => curT && place(curT), true); addEventListener('resize', () => curT && place(curT));
+  // ---- drag a cell edge to resize the column (right edge) or the row (bottom edge)
+  let drag = null;
+  ed.addEventListener('mousemove', e => { if (drag) return; const c = cellOf(e.target); if (!c) { ed.style.cursor = ''; return; } const r = c.getBoundingClientRect(); ed.style.cursor = r.right - e.clientX < 6 ? 'col-resize' : r.bottom - e.clientY < 5 ? 'row-resize' : ''; });
+  ed.addEventListener('mousedown', e => { const c = cellOf(e.target); if (!c || e.button) return; const r = c.getBoundingClientRect(), col = r.right - e.clientX < 6, row = !col && r.bottom - e.clientY < 5; if (!col && !row) return;
+    e.preventDefault(); const tb = c.closest('table'); drag = { col, c, tb, x: e.clientX, y: e.clientY, w: r.width, h: r.height, ci: c.cellIndex }; });
+  addEventListener('mousemove', e => { if (!drag) return; if (drag.col) { const w = Math.max(40, Math.round(drag.w + e.clientX - drag.x)); [...drag.tb.rows].forEach(r => { const c = r.cells[drag.ci]; if (c) c.style.width = w + 'px'; }); drag.tb.style.tableLayout = 'fixed'; drag.tb.style.width = 'auto'; }
+    else { const h = Math.max(24, Math.round(drag.h + e.clientY - drag.y)); [...drag.c.parentNode.cells].forEach(c => c.style.height = h + 'px'); } });
+  addEventListener('mouseup', () => { if (drag) { drag = null; ed.style.cursor = ''; fire(); } });
+}
 function wireEditor(ed, bar, onSave) {
+  edExtras(ed);
   let tm, range = null;
   // Checklist: tap the box to tick or untick an item (no keyboard pops up)
   const ckTap = e => { const pt = e.changedTouches ? e.changedTouches[0] : e, x = pt.clientX, y = pt.clientY; let li = e.target.closest && e.target.closest('ul.ls-check > li');
@@ -4292,7 +4433,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.17.7';
+const APPV = '6.18';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
