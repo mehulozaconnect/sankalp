@@ -13,20 +13,22 @@ import java.util.List;
 /** Rows of the widget's task list. */
 public class DayWidgetService extends RemoteViewsService {
     @Override
-    public RemoteViewsFactory onGetViewFactory(Intent intent) { return new Rows(getApplicationContext()); }
+    public RemoteViewsFactory onGetViewFactory(Intent intent) { return new Rows(getApplicationContext(), intent.getData() != null && "1".equals(intent.getData().getQueryParameter("c"))); }
 
     static final class Rows implements RemoteViewsFactory {
         private final Context ctx;
         private List<JSONObject> rows = new ArrayList<>();
         private int upFrom = Integer.MAX_VALUE;
 
-        Rows(Context c) { ctx = c; }
+        private final boolean compact;
+
+        Rows(Context c, boolean compact) { ctx = c; this.compact = compact; }
 
         @Override public void onCreate() { }
         @Override public void onDataSetChanged() {
             rows = DayWidget.todayList(ctx);
             int open = 0; for (JSONObject t : rows) if (!t.optBoolean("done")) open++;
-            List<JSONObject> up = DayWidget.upcoming(ctx, open);
+            List<JSONObject> up = compact ? new ArrayList<>() : DayWidget.upcoming(ctx, open);
             upFrom = Integer.MAX_VALUE;
             if (!up.isEmpty()) { upFrom = rows.size(); rows = new ArrayList<>(rows); rows.add(new JSONObject()); rows.addAll(up); }
         }

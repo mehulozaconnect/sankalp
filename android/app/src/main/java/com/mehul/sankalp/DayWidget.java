@@ -265,10 +265,22 @@ public class DayWidget extends AppWidgetProvider {
         return PendingIntent.getActivity(ctx, code, v, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
     }
 
+    @Override
+    public void onAppWidgetOptionsChanged(Context ctx, AppWidgetManager m, int id, android.os.Bundle o) { render(ctx); }
+
     static void render(Context ctx) {
         AppWidgetManager m = AppWidgetManager.getInstance(ctx);
         int[] ids = m.getAppWidgetIds(new ComponentName(ctx, DayWidget.class));
         if (ids == null || ids.length == 0) return;
+        for (int id : ids) {
+            android.os.Bundle o = m.getAppWidgetOptions(id);
+            // portrait height is MAX_HEIGHT; under ~200dp the widget is 2 rows tall
+            boolean compact = o != null && o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 999) < 200;
+            m.updateAppWidget(id, build(ctx, new int[] { id }, compact));
+        }
+    }
+
+    static RemoteViews build(Context ctx, int[] ids, boolean compact) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.w_day);
         Calendar now = Calendar.getInstance();
         String td = today();
@@ -312,6 +324,7 @@ public class DayWidget extends AppWidgetProvider {
             if (w.has("t")) {
                 String[] look = wxLook(w.optInt("c"));
                 v.setTextViewText(R.id.wWxIcon, look[0]);
+                v.setTextViewText(R.id.wWxMini, look[0] + " " + Math.round(w.optDouble("t")) + "°");
                 v.setTextViewText(R.id.wWxT, Math.round(w.optDouble("t")) + "°");
                 int rain = w.optInt("rain");
                 v.setTextViewText(R.id.wWxS, look[1] + " · " + Math.round(w.optDouble("hi")) + "°/" + Math.round(w.optDouble("lo")) + "°" + (rain >= 30 ? " · ☔ " + rain + "%" : ""));
@@ -333,11 +346,26 @@ public class DayWidget extends AppWidgetProvider {
         Intent add = new Intent(ctx, QuickAddActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         v.setOnClickPendingIntent(R.id.wAdd, PendingIntent.getActivity(ctx, 45, add, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         Intent svc = new Intent(ctx, DayWidgetService.class);
-        svc.setData(Uri.parse("dayline://widget/list"));
+        svc.setData(Uri.parse("dayline://widget/list" + (compact ? "?c=1" : "")));
         v.setRemoteAdapter(R.id.wList, svc);
         Intent tog = new Intent(ctx, WidgetTapActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         v.setPendingIntentTemplate(R.id.wList, PendingIntent.getActivity(ctx, 46, tog, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        m.updateAppWidget(ids, v);
-        m.notifyAppWidgetViewDataChanged(ids, R.id.wList);
+        if (compact) {
+            v.setViewVisibility(R.id.wWx, android.view.View.GONE);
+            v.setViewVisibility(R.id.wLine, android.view.View.GONE);
+            v.setViewVisibility(R.id.wYear, android.view.View.GONE);
+            v.setViewVisibility(R.id.wWxMini, android.view.View.VISIBLE);
+            v.setViewPadding(R.id.wLeft, dp(ctx, 8), dp(ctx, 6), dp(ctx, 8), dp(ctx, 6));
+            for (int i = 0; i < 42; i++) {
+                int nid = ctx.getResources().getIdentifier("n" + i, "id", ctx.getPackageName());
+                v.setTextViewTextSize(nid, android.util.TypedValue.COMPLEX_UNIT_SP, 10.5f);
+                v.setViewPadding(nid, 0, dp(ctx, 1), 0, dp(ctx, 1));
+                v.setViewVisibility(ctx.getResources().getIdentifier("d" + i, "id", ctx.getPackageName()), android.view.View.GONE);
+            }
+            v.setViewVisibility(R.id.wSub, android.view.View.GONE);
+        }
+        return v;
     }
+
+    static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
 }
