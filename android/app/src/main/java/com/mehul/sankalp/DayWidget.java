@@ -300,7 +300,7 @@ public class DayWidget extends AppWidgetProvider {
                 if (!compact) v.setTextViewText(R.id.wWxMini, look[0] + " " + Math.round(w.optDouble("t")) + "°");
                 v.setTextViewText(R.id.wWxT, Math.round(w.optDouble("t")) + "°");
                 int rain = w.optInt("rain");
-                v.setTextViewText(R.id.wWxS, look[1] + (rain >= 30 ? " · ☔ " + rain + "%" : "") + (compact ? " · " : "\n") + Math.round(w.optDouble("hi")) + "°/" + Math.round(w.optDouble("lo")) + "°");
+                v.setTextViewText(R.id.wWxS, compact ? Math.round(w.optDouble("hi")) + "° / " + Math.round(w.optDouble("lo")) + "°" + (rain >= 30 ? " · ☔ " + rain + "%" : "") : look[1] + (rain >= 30 ? " · ☔ " + rain + "%" : "") + "\n" + Math.round(w.optDouble("hi")) + "°/" + Math.round(w.optDouble("lo")) + "°");
             }
         } catch (Exception ignored) { }
         Intent wr = new Intent(ctx, DayWidget.class).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
