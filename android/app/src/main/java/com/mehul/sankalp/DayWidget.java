@@ -22,7 +22,7 @@ import java.util.Set;
 /** Home screen widget: this month on the left with weather under it, today's Dayline tasks on the right. Tap a ring to mark done, + to add a task. */
 public class DayWidget extends AppWidgetProvider {
     static final String ACT_TOGGLE = "com.mehul.sankalp.W_TOGGLE", ACT_REFRESH = "com.mehul.sankalp.W_REFRESH";
-    static final int INK = 0xFFFFFFFF, PAST = 0xFF5E6880, WHITE = 0xFF121826, RED = 0xFFD9483B, ACC = 0xFFF2A33A;
+    static final int INK = 0xFFFFFFFF, PAST = 0xFF7A849A, WHITE = 0xFF121826, RED = 0xFFD9483B, ACC = 0xFFF2A33A;
     // Malad West, Mumbai
     static final String WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=19.187&longitude=72.848&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1";
 
