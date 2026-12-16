@@ -189,9 +189,9 @@
             </LinearLayout>
         </LinearLayout>
         </LinearLayout>
-        <LinearLayout android:id="@+id/wWx" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/w_wx" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="5dp" android:paddingBottom="5dp" android:layout_marginTop="4dp">
+        <LinearLayout android:id="@+id/wWx" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/w_wx" android:paddingStart="8dp" android:paddingEnd="8dp" android:paddingTop="7dp" android:paddingBottom="7dp" android:layout_marginTop="4dp">
             <TextView android:id="@+id/wWxIcon" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="16sp" android:text="⛅"/>
-            <TextView android:id="@+id/wWxT" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textSize="15sp" android:textStyle="bold" android:textColor="#FFFFFFFF" android:text="--°"/>
+            <TextView android:id="@+id/wWxT" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="18sp" android:textStyle="bold" android:textColor="#FFFFFFFF" android:text="--°"/>
             <TextView android:id="@+id/wWxS" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:textSize="11sp" android:textColor="#FFB4BCCB" android:maxLines="2" android:text="Weather"/>
         </LinearLayout>
     </LinearLayout>
@@ -201,16 +201,20 @@
                 <TextView android:id="@+id/wTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="15sp" android:textStyle="bold" android:textColor="#FF121826" android:maxLines="1" android:text="Today"/>
                 <TextView android:id="@+id/wSub" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="#FF5B6B8A" android:maxLines="1"/>
             </LinearLayout>
-            <ImageView android:id="@+id/wAdd" android:layout_width="34dp" android:layout_height="34dp" android:background="@drawable/w_add" android:src="@drawable/w_plus" android:padding="8dp" android:contentDescription="Add task"/>
+            <FrameLayout android:layout_width="40dp" android:layout_height="40dp" android:layout_marginEnd="8dp">
+                <ProgressBar android:id="@+id/wRing" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="match_parent" android:layout_height="match_parent" android:max="100" android:progress="0" android:progressDrawable="@drawable/w_ringprog" android:indeterminate="false"/>
+                <TextView android:id="@+id/wRingT" android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center" android:textSize="10sp" android:textStyle="bold" android:textColor="#FFB7791F"/>
+            </FrameLayout>
+            <ImageView android:id="@+id/wAdd" android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/w_add" android:src="@drawable/w_plus" android:padding="8dp" android:contentDescription="Add task"/>
         </LinearLayout>
-        <ListView android:id="@+id/wList" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:divider="#FFF1EADD" android:dividerHeight="1dp"/>
+        <ListView android:id="@+id/wList" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:divider="@null" android:dividerHeight="0dp"/>
         <TextView android:id="@+id/wEmpty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:textSize="13sp" android:textColor="#FF8A8170" android:text="All clear for today ✨" android:visibility="gone"/>
         <LinearLayout android:id="@+id/wPulse" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="6dp" android:paddingBottom="4dp">
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+            <LinearLayout android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
                 <ProgressBar android:id="@+id/wBar" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="0dp" android:layout_weight="1" android:layout_height="6dp" android:max="100" android:progress="0" android:progressDrawable="@drawable/w_prog"/>
                 <TextView android:id="@+id/wPct" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="11sp" android:textStyle="bold" android:textColor="#FFB7791F"/>
             </LinearLayout>
-            <TextView android:id="@+id/wLine" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="#FF5C5446" android:maxLines="2" android:ellipsize="end"/>
+            <TextView android:id="@+id/wLine" android:background="@drawable/w_strip" android:paddingStart="10dp" android:paddingEnd="10dp" android:paddingTop="7dp" android:paddingBottom="7dp" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textSize="12sp" android:textColor="#FF5C5446" android:maxLines="2" android:ellipsize="end"/>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

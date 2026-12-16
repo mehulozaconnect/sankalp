@@ -35,7 +35,7 @@ public class DayWidgetService extends RemoteViewsService {
         @Override public void onDestroy() { }
         @Override public int getCount() { return rows.size(); }
         @Override public RemoteViews getLoadingView() { return null; }
-        @Override public int getViewTypeCount() { return 2; }
+        @Override public int getViewTypeCount() { return 3; }
         @Override public long getItemId(int i) { return i == upFrom ? -1 : i < rows.size() ? rows.get(i).optString("id").hashCode() : i; }
         @Override public boolean hasStableIds() { return true; }
 
@@ -46,6 +46,17 @@ public class DayWidgetService extends RemoteViewsService {
             if (i >= rows.size()) return v;
             JSONObject t = rows.get(i);
             boolean peek = i > upFrom;
+            if (peek) {
+                RemoteViews u = new RemoteViews(ctx.getPackageName(), R.layout.w_up);
+                String dd = t.optString("date", "");
+                String dn = dayName(dd);
+                u.setTextViewText(R.id.uDay, "Tomorrow".equals(dn) ? "TMRW" : dn.toUpperCase(java.util.Locale.getDefault()));
+                u.setTextViewText(R.id.uTitle, t.optString("title"));
+                String tm = t.optString("time", "");
+                u.setTextViewText(R.id.uTime, tm.isEmpty() ? "" : ampm(tm).replace(" AM", "a").replace(" PM", "p"));
+                u.setOnClickFillInIntent(R.id.uRow, new Intent().putExtra("id", t.optString("id")).putExtra("do", "open"));
+                return u;
+            }
             boolean done = t.optBoolean("done");
             String td = DayWidget.today(), date = t.optString("date", "");
             v.setTextViewText(R.id.tTitle, t.optString("title"));

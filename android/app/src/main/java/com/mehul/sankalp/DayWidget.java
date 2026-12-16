@@ -209,6 +209,8 @@ public class DayWidget extends AppWidgetProvider {
     static void pulse(Context ctx, RemoteViews v, Calendar now, int doneN, int left, java.util.List<JSONObject> list) {
         int total = doneN + left, pct = total == 0 ? 0 : Math.round(doneN * 100f / total);
         v.setProgressBar(R.id.wBar, 100, pct, false);
+        v.setProgressBar(R.id.wRing, 100, pct, false);
+        v.setTextViewText(R.id.wRingT, total == 0 ? "–" : pct + "%");
         v.setTextViewText(R.id.wPct, total == 0 ? "" : pct + "%");
         String td = today();
         JSONObject hist;
@@ -327,7 +329,7 @@ public class DayWidget extends AppWidgetProvider {
                 v.setTextViewText(R.id.wWxMini, look[0] + " " + Math.round(w.optDouble("t")) + "°");
                 v.setTextViewText(R.id.wWxT, Math.round(w.optDouble("t")) + "°");
                 int rain = w.optInt("rain");
-                v.setTextViewText(R.id.wWxS, look[1] + " · " + Math.round(w.optDouble("hi")) + "°/" + Math.round(w.optDouble("lo")) + "°" + (rain >= 30 ? " · ☔ " + rain + "%" : ""));
+                v.setTextViewText(R.id.wWxS, look[1] + (rain >= 30 ? " · ☔ " + rain + "%" : "") + "\n" + Math.round(w.optDouble("hi")) + "° / " + Math.round(w.optDouble("lo")) + "°");
             }
         } catch (Exception ignored) { }
         Intent wr = new Intent(ctx, DayWidget.class).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
