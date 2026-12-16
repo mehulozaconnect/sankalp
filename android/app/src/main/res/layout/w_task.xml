@@ -3,8 +3,8 @@
 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="@drawable/w_card" android:paddingStart="10dp" android:paddingEnd="8dp" android:paddingTop="8dp" android:paddingBottom="8dp">
     <ImageView android:id="@+id/tRing" android:layout_width="22dp" android:layout_height="22dp" android:background="@drawable/w_ring" android:padding="4dp" android:contentDescription="Mark done"/>
     <LinearLayout android:id="@+id/tText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="10dp">
-        <TextView android:id="@+id/tTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:fontFamily="@font/dl_semibold" android:textColor="#FF121826" android:maxLines="2" android:ellipsize="end"/>
-        <TextView android:id="@+id/tMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="@font/dl_medium" android:textSize="12sp" android:textColor="#FF8A8170" android:maxLines="1"/>
+        <TextView android:id="@+id/tTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="14sp" android:textStyle="bold" android:textColor="#FF121826" android:maxLines="2" android:ellipsize="end"/>
+        <TextView android:id="@+id/tMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:fontFamily="sans-serif-medium" android:textSize="12sp" android:textColor="#FF8A8170" android:maxLines="1"/>
     </LinearLayout>
 </LinearLayout>
 </LinearLayout>
