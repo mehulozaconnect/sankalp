@@ -50,7 +50,8 @@ public class DayWidgetService extends RemoteViewsService {
             v.setTextViewText(R.id.tMeta, meta.toString());
             v.setViewVisibility(R.id.tMeta, meta.length() == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
             v.setTextColor(R.id.tMeta, late ? DayWidget.RED : 0xFF7A88A6);
-            v.setInt(R.id.tRing, "setBackgroundResource", done ? R.drawable.w_ring_done : R.drawable.w_ring);
+            int pr = t.optInt("p", 4);
+            v.setInt(R.id.tRing, "setBackgroundResource", done ? R.drawable.w_ring_done : pr == 1 ? R.drawable.w_ring_p1 : pr == 2 ? R.drawable.w_ring_p2 : pr == 3 ? R.drawable.w_ring_p3 : R.drawable.w_ring_p4);
             v.setImageViewResource(R.id.tRing, done ? R.drawable.w_check : 0);
             Intent fill = new Intent().putExtra("id", t.optString("id"));
             v.setOnClickFillInIntent(R.id.tRow, fill);

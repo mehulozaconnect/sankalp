@@ -73,6 +73,7 @@ final class Sync {
         DayWidget.cache(ctx, tasks);
         e.putString("brief", brief(tasks).toString());
         e.apply();
+        DayWidget.cacheProjects(ctx);
         JSONArray dates = null;
         try { dates = Api.list(ctx, "date"); } catch (Exception ignored) { }
         int alarms = Alarms.plan(ctx, tasks, dates, prefs, cal);

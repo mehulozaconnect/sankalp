@@ -22,7 +22,7 @@ import java.util.Set;
 /** Home screen widget: this month on the left with weather under it, today's Dayline tasks on the right. Tap a ring to mark done, + to add a task. */
 public class DayWidget extends AppWidgetProvider {
     static final String ACT_TOGGLE = "com.mehul.sankalp.W_TOGGLE", ACT_REFRESH = "com.mehul.sankalp.W_REFRESH";
-    static final int INK = 0xFF0D1B3E, PAST = 0xFFA3ADC2, WHITE = 0xFFFFFFFF, RED = 0xFFD9483B;
+    static final int INK = 0xFFFFFFFF, PAST = 0xFF5E6880, WHITE = 0xFF121826, RED = 0xFFD9483B, ACC = 0xFFF2A33A;
     // Malad West, Mumbai
     static final String WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=19.187&longitude=72.848&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1";
 
@@ -33,7 +33,7 @@ public class DayWidget extends AppWidgetProvider {
         final PendingResult pr = goAsync();
         new Thread(() -> {
             try { weather(app, false); } catch (Exception ignored) { }
-            try { if (Api.linked(app)) cache(app, Api.list(app, "task")); } catch (Exception ignored) { }
+            try { if (Api.linked(app)) { cache(app, Api.list(app, "task")); cacheProjects(app); } } catch (Exception ignored) { }
             render(app);
             pr.finish();
         }).start();
@@ -89,7 +89,7 @@ public class DayWidget extends AppWidgetProvider {
             JSONObject t = a.optJSONObject(i);
             if (t == null) continue;
             String d = t.optString("date", "");
-            if (t.optBoolean("done")) { done.add(t); continue; }
+            if (t.optBoolean("done")) continue;
             if (!d.isEmpty() && d.compareTo(td) <= 0) open.add(t);
         }
         open.sort((x, y) -> {
@@ -130,23 +130,51 @@ public class DayWidget extends AppWidgetProvider {
         try { Sync.replan(ctx); } catch (Exception ignored) { }
     }
 
-    /** Adds a task straight to Dayline. date: yyyy-MM-dd or "" for no date. */
-    static void add(Context ctx, String title, String date) throws Exception {
+    /** Adds a task straight to Dayline from the quick-add box. f holds the parsed fields (title, date, time, priority, projectId, tags, repeat, reminders, duration, evening, someday). */
+    static void add(Context ctx, JSONObject f) throws Exception {
         long now = System.currentTimeMillis();
         String id = Long.toString(now, 36) + Long.toString((long) (Math.random() * 1e9), 36);
-        JSONObject t = new JSONObject().put("id", id).put("title", title).put("notes", "").put("projectId", JSONObject.NULL)
-                .put("date", date.isEmpty() ? JSONObject.NULL : date).put("time", JSONObject.NULL).put("evening", false).put("someday", false)
-                .put("priority", 4).put("tags", new JSONArray()).put("repeat", JSONObject.NULL).put("reminders", new JSONArray()).put("duration", JSONObject.NULL)
-                .put("subs", new JSONArray()).put("pinned", false).put("done", false).put("doneAt", JSONObject.NULL).put("createdAt", now)
+        JSONArray writes = new JSONArray();
+        Object proj = f.isNull("projectId") ? JSONObject.NULL : f.opt("projectId");
+        String np = f.optString("newProject", "");
+        if (proj == JSONObject.NULL && !np.isEmpty() && !"null".equals(np)) {
+            String pid = Long.toString(now + 7, 36) + Long.toString((long) (Math.random() * 1e9), 36);
+            JSONObject p = new JSONObject().put("id", pid).put("name", np).put("area", "Personal").put("color", "#F2A33A").put("emoji", "").put("at", now);
+            writes.put(Api.write(Api.itemName(ctx, "project%3A" + pid), p.toString(), "project"));
+            proj = pid;
+        }
+        String date = f.isNull("date") ? "" : f.optString("date", "");
+        String time = f.isNull("time") ? "" : f.optString("time", "");
+        JSONObject t = new JSONObject().put("id", id).put("title", f.optString("title")).put("notes", "").put("projectId", proj)
+                .put("date", date.isEmpty() ? JSONObject.NULL : date).put("time", time.isEmpty() ? JSONObject.NULL : time)
+                .put("evening", f.optBoolean("evening")).put("someday", f.optBoolean("someday"))
+                .put("priority", f.optInt("priority", 4) > 0 ? f.optInt("priority", 4) : 4).put("tags", f.optJSONArray("tags") == null ? new JSONArray() : f.optJSONArray("tags"))
+                .put("repeat", f.isNull("repeat") ? JSONObject.NULL : f.opt("repeat")).put("reminders", f.optJSONArray("reminders") == null ? new JSONArray() : f.optJSONArray("reminders"))
+                .put("duration", f.isNull("duration") ? JSONObject.NULL : f.opt("duration"))
+                .put("subs", new JSONArray()).put("pinned", f.optBoolean("pinned")).put("done", false).put("doneAt", JSONObject.NULL).put("createdAt", now)
                 .put("pushed", 0).put("firedKeys", new JSONArray()).put("snoozeUntil", 0).put("imgs", new JSONArray()).put("nh", true).put("mt", now);
+        if (f.optInt("nag", 0) > 0) t.put("nag", 10);
         String name = Api.itemName(ctx, "task%3A" + id);
-        Api.commit(ctx, new JSONArray().put(Api.write(name, t.toString(), "task")));
+        writes.put(Api.write(name, t.toString(), "task"));
+        Api.commit(ctx, writes);
         if (!date.isEmpty()) {
             JSONArray a = cached(ctx);
-            a.put(new JSONObject().put("name", name).put("id", id).put("title", title).put("date", date).put("time", "").put("done", false).put("doneAt", 0).put("rep", false).put("p", 4).put("tag", ""));
+            JSONArray tg = t.optJSONArray("tags");
+            a.put(new JSONObject().put("name", name).put("id", id).put("title", t.optString("title")).put("date", date).put("time", time).put("done", false).put("doneAt", 0)
+                    .put("rep", !t.isNull("repeat")).put("p", t.optInt("priority", 4)).put("tag", tg != null && tg.length() > 0 ? tg.optString(0) : ""));
             Api.p(ctx).edit().putString("wTasks", a.toString()).apply();
         }
         render(ctx);
+        try { if (!time.isEmpty() || !t.isNull("repeat")) Sync.replan(ctx); } catch (Exception ignored) { }
+    }
+
+    /** Projects for the quick-add list, newest first. Kept fresh by each sync. */
+    static void cacheProjects(Context ctx) {
+        try {
+            JSONArray a = Api.list(ctx, "project"), out = new JSONArray();
+            for (int i = 0; i < a.length(); i++) { JSONObject p = a.getJSONObject(i).getJSONObject("d"); if (p.optBoolean("archived") || p.optBoolean("done")) continue; out.put(new JSONObject().put("id", p.optString("id")).put("name", p.optString("name")).put("color", p.optString("color", "#F2A33A")).put("at", p.optLong("at", 0))); }
+            Api.p(ctx).edit().putString("wProj", out.toString()).apply();
+        } catch (Exception ignored) { }
     }
 
     static void weather(Context ctx, boolean force) throws Exception {
@@ -203,7 +231,7 @@ public class DayWidget extends AppWidgetProvider {
             v.setTextColor(nid, isT ? WHITE : in && n < todayN ? PAST : INK);
             String key = ym + (n < 10 ? "0" : "") + n;
             v.setViewVisibility(did, in && n >= todayN && busy.contains(key) ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
-            v.setTextColor(did, isT ? WHITE : 0xFF2F6FED);
+            v.setTextColor(did, isT ? WHITE : ACC);
         }
         int rows = (lead + days + 6) / 7;
         for (int r = 0; r < 6; r++) {
@@ -229,10 +257,10 @@ public class DayWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.wWx, PendingIntent.getBroadcast(ctx, 43, wr, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         // tasks
         java.util.List<JSONObject> list = todayList(ctx);
-        int left = 0, doneN = 0;
-        for (JSONObject t : list) if (t.optBoolean("done")) doneN++; else left++;
-        v.setTextViewText(R.id.wTitle, left > 0 ? "Today · " + left + " left" : list.isEmpty() ? "Today" : "Today · all done");
-        v.setTextViewText(R.id.wSub, new SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(now.getTime()) + (list.isEmpty() ? "" : " · " + doneN + " of " + list.size() + " done"));
+        int left = list.size(), doneN = 0;
+        for (int i = 0; i < a.length(); i++) { JSONObject t = a.optJSONObject(i); if (t != null && t.optBoolean("done")) doneN++; }
+        v.setTextViewText(R.id.wTitle, left > 0 ? "Today · " + left + " left" : doneN > 0 ? "Today · all done" : "Today");
+        v.setTextViewText(R.id.wSub, new SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(now.getTime()) + (doneN + left == 0 ? "" : " · " + doneN + " of " + (doneN + left) + " done"));
         v.setViewVisibility(R.id.wEmpty, list.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
         v.setViewVisibility(R.id.wList, list.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
         v.setOnClickPendingIntent(R.id.wTitleBox, openSite(ctx, "#today", 44));
