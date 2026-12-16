@@ -177,6 +177,51 @@ public class DayWidget extends AppWidgetProvider {
         } catch (Exception ignored) { }
     }
 
+    static final String[] LINES = {
+            "Small steps, every hour. That is how big days happen.",
+            "Do the one you are avoiding first. The rest gets easy.",
+            "Progress, not perfection.",
+            "Clear one task now. Momentum does the rest.",
+            "Focus on the next right thing.",
+            "You do not need more time, just the next ten minutes.",
+            "Finish strong. Future you will thank you.",
+            "One task at a time. You have got this." };
+
+    /** One line of motivation or a small insight, with a bar for today's progress. Keeps a short history of done counts per day. */
+    static void pulse(Context ctx, RemoteViews v, Calendar now, int doneN, int left, java.util.List<JSONObject> list) {
+        int total = doneN + left, pct = total == 0 ? 0 : Math.round(doneN * 100f / total);
+        v.setProgressBar(R.id.wBar, 100, pct, false);
+        v.setTextViewText(R.id.wPct, total == 0 ? "" : pct + "%");
+        String td = today();
+        JSONObject hist;
+        try { hist = new JSONObject(Api.p(ctx).getString("wHist", "{}")); } catch (Exception e) { hist = new JSONObject(); }
+        try {
+            if (doneN > hist.optInt(td, 0)) hist.put(td, doneN);
+            JSONObject keep = new JSONObject();
+            for (int i = 0; i < 30; i++) { String d = Sync.day(Sync.midnight(-i) + 3600000L); if (hist.has(d)) keep.put(d, hist.optInt(d)); }
+            hist = keep;
+            Api.p(ctx).edit().putString("wHist", hist.toString()).apply();
+        } catch (Exception ignored) { }
+        int best = 0, streak = 0, sum = 0, days = 0;
+        for (int i = 1; i <= 7; i++) { String d = Sync.day(Sync.midnight(-i) + 3600000L); int n = hist.optInt(d, 0); best = Math.max(best, n); if (hist.has(d)) { sum += n; days++; } }
+        for (int i = 1; i <= 30; i++) { String d = Sync.day(Sync.midnight(-i) + 3600000L); if (hist.optInt(d, 0) > 0) streak++; else break; }
+        if (doneN > 0) streak++;
+        int overdue = 0;
+        for (JSONObject t : list) if (!t.optBoolean("done") && t.optString("date", "").compareTo(td) < 0) overdue++;
+        int hr = now.get(Calendar.HOUR_OF_DAY);
+        float avg = days == 0 ? 0 : sum / (float) days;
+        String line;
+        if (total > 0 && left == 0) line = "🎉 All done today: " + doneN + (doneN == 1 ? " task" : " tasks") + ". Well earned rest.";
+        else if (doneN >= 3 && doneN > best && days >= 3) line = "🔥 Best day this week: " + doneN + " done and counting.";
+        else if (streak >= 3 && doneN > 0) line = "⚡ " + streak + "-day streak. Keep it alive.";
+        else if (days >= 3 && doneN > avg + 0.5) line = "📈 Ahead of your usual " + Math.round(avg) + " a day.";
+        else if (overdue > 0 && hr >= 10) line = "⏳ " + overdue + " overdue. Clear one now and feel lighter.";
+        else if (hr < 11 && doneN == 0 && left > 0) line = "☀️ " + left + " for today. Start with the first one.";
+        else if (hr >= 18 && left > 0) line = "🌙 " + left + " left. Pick one to finish before you wind down.";
+        else line = "✨ " + LINES[(now.get(Calendar.DAY_OF_YEAR) * 3 + hr / 3) % LINES.length];
+        v.setTextViewText(R.id.wLine, line);
+    }
+
     static void weather(Context ctx, boolean force) throws Exception {
         SharedPreferences p = Api.p(ctx);
         if (!force && System.currentTimeMillis() - p.getLong("wxAt", 0) < 45 * 60000L) return;
@@ -264,6 +309,7 @@ public class DayWidget extends AppWidgetProvider {
         v.setTextViewText(R.id.wSub, new SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(now.getTime()) + (doneN + left == 0 ? "" : " · " + doneN + " of " + (doneN + left) + " done"));
         v.setViewVisibility(R.id.wEmpty, list.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
         v.setViewVisibility(R.id.wList, list.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
+        pulse(ctx, v, now, doneN, left, list);
         v.setOnClickPendingIntent(R.id.wTitleBox, openSite(ctx, "#today", 44));
         Intent add = new Intent(ctx, QuickAddActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         v.setOnClickPendingIntent(R.id.wAdd, PendingIntent.getActivity(ctx, 45, add, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
