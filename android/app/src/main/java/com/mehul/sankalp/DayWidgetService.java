@@ -28,7 +28,8 @@ public class DayWidgetService extends RemoteViewsService {
         @Override public void onDataSetChanged() {
             rows = DayWidget.todayList(ctx);
             int open = 0; for (JSONObject t : rows) if (!t.optBoolean("done")) open++;
-            List<JSONObject> up = compact ? new ArrayList<>() : DayWidget.upcoming(ctx, open);
+            List<JSONObject> up = DayWidget.upcoming(ctx, open);
+            if (compact && up.size() > 2) up = new ArrayList<>(up.subList(0, open >= 2 ? 0 : 2));
             upFrom = Integer.MAX_VALUE;
             if (!up.isEmpty()) { upFrom = rows.size(); rows = new ArrayList<>(rows); rows.add(new JSONObject()); rows.addAll(up); }
         }
@@ -68,7 +69,8 @@ public class DayWidgetService extends RemoteViewsService {
             String time = t.optString("time", "");
             if (!time.isEmpty()) { if (meta.length() > 0) meta.append(" · "); meta.append(ampm(time)); }
             if (t.optBoolean("rep")) { if (meta.length() > 0) meta.append(" · "); meta.append("Repeats"); }
-            String tag = t.optString("tag", "");
+            String tag = t.optString("tag", "").replaceAll("[\\s\\p{Cf}]+", "").trim();
+            if ("null".equals(tag)) tag = "";
             if (!tag.isEmpty()) { if (meta.length() > 0) meta.append(" · "); meta.append("#").append(tag); }
             v.setTextViewText(R.id.tMeta, meta.toString());
             v.setViewVisibility(R.id.tMeta, meta.length() == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
