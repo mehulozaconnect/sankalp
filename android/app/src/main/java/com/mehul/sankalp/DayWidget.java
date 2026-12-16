@@ -104,6 +104,24 @@ public class DayWidget extends AppWidgetProvider {
         return open;
     }
 
+    /** A peek at the next 3 days when today's list is short: a heading row, then up to 5 tasks. */
+    static java.util.List<JSONObject> upcoming(Context ctx, int todayOpen) {
+        java.util.List<JSONObject> out = new java.util.ArrayList<>();
+        if (todayOpen >= 4) return out;
+        String td = today(), end = Sync.day(Sync.midnight(3) + 3600000L);
+        JSONArray a = cached(ctx);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject t = a.optJSONObject(i);
+            if (t == null || t.optBoolean("done")) continue;
+            String d = t.optString("date", "");
+            if (d.compareTo(td) > 0 && d.compareTo(end) <= 0) out.add(t);
+        }
+        out.sort((x, y) -> { int c = x.optString("date").compareTo(y.optString("date")); if (c != 0) return c; String tx = x.optString("time"), ty = y.optString("time"); if (tx.isEmpty() != ty.isEmpty()) return tx.isEmpty() ? 1 : -1; return tx.compareTo(ty); });
+        int cap = Math.max(2, 6 - todayOpen);
+        if (out.size() > cap) out = new java.util.ArrayList<>(out.subList(0, cap));
+        return out;
+    }
+
     static void toggle(Context ctx, String id) throws Exception {
         JSONArray a = cached(ctx);
         JSONObject c = null;
@@ -272,13 +290,14 @@ public class DayWidget extends AppWidgetProvider {
             boolean in = n >= 1 && n <= days;
             v.setTextViewText(nid, in ? String.valueOf(n) : "");
             boolean isT = in && n == todayN;
-            v.setInt(cid, "setBackgroundResource", isT ? R.drawable.w_today : 0);
+            v.setInt(nid, "setBackgroundResource", isT ? R.drawable.w_today : 0);
             v.setTextColor(nid, isT ? WHITE : in && n < todayN ? PAST : INK);
             String key = ym + (n < 10 ? "0" : "") + n;
             v.setViewVisibility(did, in && n >= todayN && busy.contains(key) ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
             v.setTextColor(did, isT ? WHITE : ACC);
         }
         int rows = (lead + days + 6) / 7;
+        for (int r = 0; r < 6; r++) v.setViewVisibility(ctx.getResources().getIdentifier("r" + r, "id", ctx.getPackageName()), r < rows ? android.view.View.VISIBLE : android.view.View.GONE);
         for (int r = 0; r < 6; r++) {
             for (int k = 0; k < 7; k++) {
                 int cid = ctx.getResources().getIdentifier("c" + (r * 7 + k), "id", ctx.getPackageName());
