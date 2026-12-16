@@ -29,7 +29,7 @@ public class DayWidgetService extends RemoteViewsService {
             rows = DayWidget.todayList(ctx);
             int open = 0; for (JSONObject t : rows) if (!t.optBoolean("done")) open++;
             List<JSONObject> up = DayWidget.upcoming(ctx, open);
-            if (compact && up.size() > 2) up = new ArrayList<>(up.subList(0, open >= 2 ? 0 : 2));
+            if (compact && up.size() > 1) up = new ArrayList<>(up.subList(0, open >= 2 ? 0 : 1));
             upFrom = Integer.MAX_VALUE;
             if (!up.isEmpty()) { upFrom = rows.size(); rows = new ArrayList<>(rows); rows.add(new JSONObject()); rows.addAll(up); }
         }

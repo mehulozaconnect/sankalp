@@ -354,7 +354,9 @@ public class DayWidget extends AppWidgetProvider {
         v.setPendingIntentTemplate(R.id.wList, PendingIntent.getActivity(ctx, 46, tog, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         if (compact) {
             v.setViewVisibility(R.id.wWx, android.view.View.GONE);
-            v.setViewVisibility(R.id.wLine, android.view.View.GONE);
+            v.setTextViewTextSize(R.id.wLine, android.util.TypedValue.COMPLEX_UNIT_SP, 11f);
+            v.setInt(R.id.wLine, "setMaxLines", 1);
+            v.setViewPadding(R.id.wLine, dp(ctx, 8), dp(ctx, 4), dp(ctx, 8), dp(ctx, 4));
             v.setViewVisibility(R.id.wYear, android.view.View.GONE);
             v.setViewVisibility(R.id.wWxMini, android.view.View.VISIBLE);
             v.setViewPadding(R.id.wLeft, dp(ctx, 8), dp(ctx, 6), dp(ctx, 8), dp(ctx, 6));
