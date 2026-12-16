@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/tRow" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:paddingTop="7dp" android:paddingBottom="7dp">
-    <ImageView android:id="@+id/tRing" android:layout_width="20dp" android:layout_height="20dp" android:background="@drawable/w_ring" android:padding="3dp" android:contentDescription="Mark done"/>
+    <ImageView android:id="@+id/tRing" android:layout_width="22dp" android:layout_height="22dp" android:background="@drawable/w_ring" android:padding="4dp" android:contentDescription="Mark done"/>
     <LinearLayout android:id="@+id/tText" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginStart="10dp">
         <TextView android:id="@+id/tTitle" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="13sp" android:textStyle="bold" android:textColor="#FF121826" android:maxLines="2" android:ellipsize="end"/>
         <TextView android:id="@+id/tMeta" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="11sp" android:textColor="#FF8A8170" android:maxLines="1"/>

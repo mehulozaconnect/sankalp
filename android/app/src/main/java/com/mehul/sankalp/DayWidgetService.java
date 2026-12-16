@@ -53,8 +53,8 @@ public class DayWidgetService extends RemoteViewsService {
             int pr = t.optInt("p", 4);
             v.setInt(R.id.tRing, "setBackgroundResource", done ? R.drawable.w_ring_done : pr == 1 ? R.drawable.w_ring_p1 : pr == 2 ? R.drawable.w_ring_p2 : pr == 3 ? R.drawable.w_ring_p3 : R.drawable.w_ring_p4);
             v.setImageViewResource(R.id.tRing, done ? R.drawable.w_check : 0);
-            Intent fill = new Intent().putExtra("id", t.optString("id"));
-            v.setOnClickFillInIntent(R.id.tRow, fill);
+            v.setOnClickFillInIntent(R.id.tRing, new Intent().putExtra("id", t.optString("id")).putExtra("do", "toggle"));
+            v.setOnClickFillInIntent(R.id.tText, new Intent().putExtra("id", t.optString("id")).putExtra("do", "open"));
             return v;
         }
 

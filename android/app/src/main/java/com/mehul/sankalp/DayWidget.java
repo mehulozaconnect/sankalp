@@ -89,7 +89,7 @@ public class DayWidget extends AppWidgetProvider {
             JSONObject t = a.optJSONObject(i);
             if (t == null) continue;
             String d = t.optString("date", "");
-            if (t.optBoolean("done")) continue;
+            if (t.optBoolean("done")) { if (System.currentTimeMillis() - t.optLong("doneAt", 0) < 10 * 60000L) done.add(t); continue; }
             if (!d.isEmpty() && d.compareTo(td) <= 0) open.add(t);
         }
         open.sort((x, y) -> {
@@ -257,7 +257,8 @@ public class DayWidget extends AppWidgetProvider {
         v.setOnClickPendingIntent(R.id.wWx, PendingIntent.getBroadcast(ctx, 43, wr, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         // tasks
         java.util.List<JSONObject> list = todayList(ctx);
-        int left = list.size(), doneN = 0;
+        int left = 0, doneN = 0;
+        for (JSONObject t : list) if (!t.optBoolean("done")) left++;
         for (int i = 0; i < a.length(); i++) { JSONObject t = a.optJSONObject(i); if (t != null && t.optBoolean("done")) doneN++; }
         v.setTextViewText(R.id.wTitle, left > 0 ? "Today · " + left + " left" : doneN > 0 ? "Today · all done" : "Today");
         v.setTextViewText(R.id.wSub, new SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(now.getTime()) + (doneN + left == 0 ? "" : " · " + doneN + " of " + (doneN + left) + " done"));
@@ -269,8 +270,8 @@ public class DayWidget extends AppWidgetProvider {
         Intent svc = new Intent(ctx, DayWidgetService.class);
         svc.setData(Uri.parse("dayline://widget/list"));
         v.setRemoteAdapter(R.id.wList, svc);
-        Intent tog = new Intent(ctx, DayWidget.class).setAction(ACT_TOGGLE);
-        v.setPendingIntentTemplate(R.id.wList, PendingIntent.getBroadcast(ctx, 46, tog, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        Intent tog = new Intent(ctx, WidgetTapActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
+        v.setPendingIntentTemplate(R.id.wList, PendingIntent.getActivity(ctx, 46, tog, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         m.updateAppWidget(ids, v);
         m.notifyAppWidgetViewDataChanged(ids, R.id.wList);
     }

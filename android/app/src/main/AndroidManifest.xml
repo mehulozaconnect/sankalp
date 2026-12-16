@@ -78,6 +78,14 @@
             android:windowSoftInputMode="stateAlwaysVisible|adjustResize"
             android:theme="@android:style/Theme.Material.Light.Dialog.NoActionBar" />
 
+        <activity
+            android:name=".WidgetTapActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="com.mehul.sankalp.wtap"
+            android:theme="@android:style/Theme.NoDisplay" />
+
         <service
             android:name=".DayWidgetService"
             android:exported="false"
