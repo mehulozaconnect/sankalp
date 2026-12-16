@@ -70,6 +70,7 @@ final class Sync {
         String rvNow = "";
         try { JSONObject rv = Api.getD(ctx, Api.itemName(ctx, "meta%3Arv")); if (rv != null) rvNow = rv.optString("v", ""); } catch (Exception ignored) { }
         JSONArray tasks = Api.list(ctx, "task");
+        DayWidget.cache(ctx, tasks);
         e.putString("brief", brief(tasks).toString());
         e.apply();
         JSONArray dates = null;
@@ -92,6 +93,7 @@ final class Sync {
         SharedPreferences p = Api.p(ctx);
         if (v.isEmpty() || v.equals(p.getString("rv", ""))) return;
         JSONArray tasks = Api.list(ctx, "task");
+        DayWidget.cache(ctx, tasks);
         JSONObject prefs = null, cal = null;
         try { prefs = new JSONObject(p.getString("prefsJson", "{}")); } catch (Exception ignored) { }
         try { cal = new JSONObject(p.getString("pcal", "{}")); } catch (Exception ignored) { }
@@ -106,6 +108,7 @@ final class Sync {
     static void replan(Context ctx) throws Exception {
         SharedPreferences p = Api.p(ctx);
         JSONArray tasks = Api.list(ctx, "task");
+        DayWidget.cache(ctx, tasks);
         JSONObject prefs = null, cal = null;
         try { prefs = new JSONObject(p.getString("prefsJson", "{}")); } catch (Exception ignored) { }
         try { cal = new JSONObject(p.getString("pcal", "{}")); } catch (Exception ignored) { }
