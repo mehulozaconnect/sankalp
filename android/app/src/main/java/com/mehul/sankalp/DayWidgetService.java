@@ -31,18 +31,18 @@ public class DayWidgetService extends RemoteViewsService {
             List<JSONObject> up = DayWidget.upcoming(ctx, open);
             if (compact && up.size() > 1) up = new ArrayList<>(up.subList(0, open >= 2 ? 0 : 1));
             upFrom = Integer.MAX_VALUE;
-            if (!up.isEmpty()) { upFrom = rows.size(); rows = new ArrayList<>(rows); rows.add(new JSONObject()); rows.addAll(up); }
+            if (!up.isEmpty()) { upFrom = rows.size(); rows = new ArrayList<>(rows); if (!compact) rows.add(new JSONObject()); else upFrom--; rows.addAll(up); }
         }
         @Override public void onDestroy() { }
         @Override public int getCount() { return rows.size(); }
         @Override public RemoteViews getLoadingView() { return null; }
         @Override public int getViewTypeCount() { return 3; }
-        @Override public long getItemId(int i) { return i == upFrom ? -1 : i < rows.size() ? rows.get(i).optString("id").hashCode() : i; }
+        @Override public long getItemId(int i) { return i == upFrom && !compact ? -1 : i < rows.size() ? rows.get(i).optString("id").hashCode() : i; }
         @Override public boolean hasStableIds() { return true; }
 
         @Override
         public RemoteViews getViewAt(int i) {
-            if (i == upFrom) return new RemoteViews(ctx.getPackageName(), R.layout.w_head);
+            if (i == upFrom && !compact) return new RemoteViews(ctx.getPackageName(), R.layout.w_head);
             RemoteViews v = new RemoteViews(ctx.getPackageName(), R.layout.w_task);
             if (i >= rows.size()) return v;
             JSONObject t = rows.get(i);
@@ -61,6 +61,7 @@ public class DayWidgetService extends RemoteViewsService {
             boolean done = t.optBoolean("done");
             String td = DayWidget.today(), date = t.optString("date", "");
             v.setTextViewText(R.id.tTitle, t.optString("title"));
+            if (compact) v.setInt(R.id.tTitle, "setMaxLines", 1);
             v.setTextColor(R.id.tTitle, done ? 0xFF9AA8C2 : 0xFF0D1B3E);
             StringBuilder meta = new StringBuilder();
             boolean late = !done && !date.isEmpty() && date.compareTo(td) < 0;
