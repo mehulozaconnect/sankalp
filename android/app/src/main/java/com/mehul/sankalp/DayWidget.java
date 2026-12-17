@@ -97,7 +97,7 @@ public class DayWidget extends AppWidgetProvider {
             JSONObject t = a.optJSONObject(i);
             if (t == null) continue;
             String d = t.optString("date", "");
-            if (t.optBoolean("done")) { if (System.currentTimeMillis() - t.optLong("doneAt", 0) < 10 * 60000L) done.add(t); continue; }
+            if (t.optBoolean("done")) continue;
             if (!d.isEmpty() && d.compareTo(td) <= 0) open.add(t);
         }
         open.sort((x, y) -> {

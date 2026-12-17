@@ -17,7 +17,15 @@ public class WidgetTapActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(Alarms.SITE + "?open=" + Uri.encode(id))).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); } catch (Exception ignored) { }
             } else {
                 final android.content.Context app = getApplicationContext();
-                new Thread(() -> { try { DayWidget.toggle(app, id); } catch (Exception e) { Api.p(app).edit().putString("lastErr", "Widget: " + e.getMessage()).apply(); } DayWidget.render(app); }).start();
+                String title = "";
+                try { org.json.JSONArray a = DayWidget.cached(app); for (int k = 0; k < a.length(); k++) if (id.equals(a.getJSONObject(k).optString("id"))) title = a.getJSONObject(k).optString("title"); } catch (Exception ignored) { }
+                android.widget.Toast.makeText(app, "✓ Done: " + title, android.widget.Toast.LENGTH_SHORT).show();
+                new Thread(() -> {
+                    String err = null;
+                    try { DayWidget.toggle(app, id); } catch (Exception e) { err = e.getMessage(); Api.p(app).edit().putString("lastErr", "Widget: " + err).apply(); }
+                    DayWidget.render(app);
+                    if (err != null) { final String m = err; new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> android.widget.Toast.makeText(app, "Could not mark done: " + m, android.widget.Toast.LENGTH_LONG).show()); }
+                }).start();
             }
         }
         finish();
