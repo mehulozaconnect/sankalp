@@ -31,7 +31,7 @@ import java.util.Locale;
 /** The widget's + box. Types like Dayline: "call mom tom 8am p1 @home #family", "gym every mon wed fri 7am".
  *  Uses Dayline's own parser (assets/nlp.js) in a hidden WebView, with tap-to-pick date, priority and project. */
 public class QuickAddActivity extends Activity {
-    static final int INK = 0xFF121826, MUTED = 0xFF6B7280, ACC = 0xFFF2A33A, CHIP = 0xFFF4EFE6, LINE = 0xFFE9E2D4;
+    static final int INK = 0xFFFFFFFF, MUTED = 0xFFB9AFCB, ACC = 0xFFFFB45C, CHIP = 0x26FFFFFF, LINE = 0x33FFFFFF, DARK = 0xFF1B1F3A;
     static final int[] PCOL = { 0, 0xFFD9483B, 0xFFF2A33A, 0xFF2F6FED, 0xFF9AA3B2 };
 
     private WebView js;
@@ -63,8 +63,9 @@ public class QuickAddActivity extends Activity {
         c.setTypeface(Typeface.DEFAULT_BOLD);
         c.setGravity(Gravity.CENTER);
         c.setPadding(dp(12), 0, dp(12), 0);
-        c.setTextColor(on ? 0xFFFFFFFF : (tint != 0 ? tint : INK));
-        c.setBackground(on ? pill(tint != 0 ? tint : INK, 0) : pill(CHIP, 0));
+        if (on && !text.trim().startsWith("✓") && !text.contains("Add task")) c.setText("✓ " + text);
+        c.setTextColor(on ? DARK : INK);
+        c.setBackground(on ? pill(ACC, 0) : pill(CHIP, (tint != 0 && tint != INK) ? (tint & 0x00FFFFFF) | 0xCC000000 : LINE));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(34));
         lp.setMarginEnd(dp(8));
         c.setLayoutParams(lp);
@@ -99,7 +100,7 @@ public class QuickAddActivity extends Activity {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(dp(20), dp(18), dp(20), dp(16));
-        GradientDrawable bg = new GradientDrawable(); bg.setColor(0xFFFFFBF4); bg.setCornerRadius(dp(24));
+        GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR, new int[]{0xFF1B1F3A, 0xFF3A2346, 0xFF7A3E2E}); bg.setCornerRadius(dp(24));
         root.setBackground(bg);
 
         LinearLayout head = new LinearLayout(this);
@@ -118,7 +119,7 @@ public class QuickAddActivity extends Activity {
         input.setHint("e.g. Call mom tom 8am p1 @home");
         input.setTextSize(17);
         input.setTextColor(INK);
-        input.setHintTextColor(0xFFA8A29A);
+        input.setHintTextColor(0x99FFFFFF);
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES);
         input.setImeOptions(EditorInfo.IME_ACTION_DONE);
         input.setBackground(null);
@@ -147,7 +148,7 @@ public class QuickAddActivity extends Activity {
         cancel.setTextColor(MUTED);
         cancel.setOnClickListener(v -> finish());
         TextView add = chip("  Add task  ", true, ACC);
-        add.setTextColor(INK);
+        add.setTextColor(DARK);
         add.setOnClickListener(v -> save());
         btns.addView(cancel); btns.addView(add);
         root.addView(btns);
