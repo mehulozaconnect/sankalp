@@ -296,11 +296,11 @@ public class DayWidget extends AppWidgetProvider {
             JSONObject w = new JSONObject(Api.p(ctx).getString("wx", "{}"));
             if (w.has("t")) {
                 String[] look = wxLook(w.optInt("c"));
-                v.setTextViewText(R.id.wWxIcon, look[0]);
-                if (!compact) v.setTextViewText(R.id.wWxMini, look[0] + " " + Math.round(w.optDouble("t")) + "°");
-                v.setTextViewText(R.id.wWxT, Math.round(w.optDouble("t")) + "°");
+                if (!compact) v.setTextViewText(R.id.wWxIcon, look[0]);
+                v.setTextViewText(R.id.wWxMini, look[0] + Math.round(w.optDouble("t")) + "°");
+                if (!compact) v.setTextViewText(R.id.wWxT, Math.round(w.optDouble("t")) + "°");
                 int rain = w.optInt("rain");
-                v.setTextViewText(R.id.wWxS, compact ? Math.round(w.optDouble("hi")) + "° / " + Math.round(w.optDouble("lo")) + "°" + (rain >= 30 ? " · ☔ " + rain + "%" : "") : look[1] + (rain >= 30 ? " · ☔ " + rain + "%" : "") + "\n" + Math.round(w.optDouble("hi")) + "°/" + Math.round(w.optDouble("lo")) + "°");
+                if (!compact) v.setTextViewText(R.id.wWxS, compact ? Math.round(w.optDouble("hi")) + "° / " + Math.round(w.optDouble("lo")) + "°" + (rain >= 30 ? " · ☔ " + rain + "%" : "") : look[1] + (rain >= 30 ? " · ☔ " + rain + "%" : "") + "\n" + Math.round(w.optDouble("hi")) + "°/" + Math.round(w.optDouble("lo")) + "°");
             }
         } catch (Exception ignored) { }
         Intent wr = new Intent(ctx, DayWidget.class).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
@@ -354,28 +354,27 @@ public class DayWidget extends AppWidgetProvider {
         for (int r = 0; r < 6; r++) v.setViewVisibility(ctx.getResources().getIdentifier("r" + r, "id", ctx.getPackageName()), r < rows ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 
-    /** Small size: big date, weather, and this week plus next as two rows. */
+    /** Small size: big date with weather beside the weekday, then the whole month in tight rows. */
     static void weekPanel(Context ctx, RemoteViews v, Calendar now, Set<String> busy) {
         v.setTextViewText(R.id.wBig, String.valueOf(now.get(Calendar.DAY_OF_MONTH)));
         v.setTextViewText(R.id.wDow, new SimpleDateFormat("EEEE", Locale.getDefault()).format(now.getTime()).toUpperCase(Locale.getDefault()));
         v.setTextViewText(R.id.wMonS, new SimpleDateFormat("MMMM", Locale.getDefault()).format(now.getTime()));
         Calendar c = (Calendar) now.clone();
-        int back = (c.get(Calendar.DAY_OF_WEEK) + 5) % 7;
-        c.add(Calendar.DAY_OF_MONTH, -back);
-        SimpleDateFormat key = new SimpleDateFormat("yyyy-MM-dd", Locale.US);
-        String td = today();
-        for (int i = 0; i < 14; i++) {
-            String k = key.format(c.getTime());
+        c.set(Calendar.DAY_OF_MONTH, 1);
+        int lead = (c.get(Calendar.DAY_OF_WEEK) + 5) % 7, days = c.getActualMaximum(Calendar.DAY_OF_MONTH), todayN = now.get(Calendar.DAY_OF_MONTH);
+        String ym = new SimpleDateFormat("yyyy-MM-", Locale.US).format(now.getTime());
+        for (int i = 0; i < 42; i++) {
+            int n = i - lead + 1;
             int nid = ctx.getResources().getIdentifier("s" + i, "id", ctx.getPackageName());
-            int did = ctx.getResources().getIdentifier("sd" + i, "id", ctx.getPackageName());
-            boolean isT = k.equals(td), past = k.compareTo(td) < 0;
-            v.setTextViewText(nid, String.valueOf(c.get(Calendar.DAY_OF_MONTH)));
+            boolean in = n >= 1 && n <= days, isT = in && n == todayN;
+            String key = ym + (n < 10 ? "0" : "") + n;
+            v.setTextViewText(nid, in ? String.valueOf(n) : "");
             v.setInt(nid, "setBackgroundResource", isT ? R.drawable.w_today : 0);
-            v.setTextColor(nid, isT ? WHITE : past ? PAST : INK);
-            v.setViewVisibility(did, !past && busy.contains(k) ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
-            v.setTextColor(did, isT ? WHITE : ACC);
-            c.add(Calendar.DAY_OF_MONTH, 1);
+            // busy future days in orange instead of a dot, to save room
+            v.setTextColor(nid, isT ? WHITE : !in ? INK : n < todayN ? PAST : busy.contains(key) ? ACC : INK);
         }
+        int rows = (lead + days + 6) / 7;
+        for (int r = 0; r < 6; r++) v.setViewVisibility(ctx.getResources().getIdentifier("sr" + r, "id", ctx.getPackageName()), r < rows ? android.view.View.VISIBLE : android.view.View.GONE);
     }
 
     static int dp(Context c, float v) { return Math.round(v * c.getResources().getDisplayMetrics().density); }
