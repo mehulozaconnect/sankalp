@@ -208,34 +208,60 @@ public class Insights {
                 }
             }
         } catch (Exception ignored) { }
-        // 13. Moon and tithi (computed on the phone, no internet)
+        // 13. Panchang: tithi, nakshatra, yoga, karana (computed on the phone, Lahiri)
         try {
             long t0 = System.currentTimeMillis();
-            double e0 = elong(t0);
-            int ti = (int) Math.floor(e0 / 12.0);
-            long end = t0; while (end - t0 < 3 * 86400000L && (int) Math.floor(elong(end) / 12.0) == ti) end += 10 * 60000L;
-            String[] nm = { "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi" };
-            String name = ti == 14 ? "Purnima" : ti == 29 ? "Amavasya" : (ti < 15 ? "Shukla " : "Krishna ") + nm[ti % 15];
-            double[] v = new double[31];
-            for (int i = 0; i <= 30; i++) v[i] = (1 - Math.cos(Math.toRadians(elong(t0 + i * 86400000L)))) / 2 * 100;
-            int full = -1, nw = -1;
-            for (int i = 1; i <= 30; i++) { if (full < 0 && v[i] >= v[i - 1] && (i == 30 || v[i] >= v[i + 1]) && v[i] > 90) full = i; if (nw < 0 && v[i] <= v[i - 1] && (i == 30 || v[i] <= v[i + 1]) && v[i] < 10) nw = i; }
-            String nx = full >= 0 && (nw < 0 || full < nw) ? "Purnima in " + full + (full == 1 ? " day" : " days") : nw >= 0 ? "Amavasya in " + nw + (nw == 1 ? " day" : " days") : "";
-            String till = "till " + new SimpleDateFormat("h:mm a, EEE", Locale.ENGLISH).format(new java.util.Date(end));
-            Card c = new Card("🌙 " + name, till + (nx.isEmpty() ? "" : " · " + nx), v, new String[] { "today", "15d", "30d" }, 0, false, 0xFFE8E2FF);
-            c.lo = 0.0; c.hi = 100.0; out.add(c);
+            int ti = pidx(t0, 0);
+            String[] TN = { "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi" };
+            String[] NK = { "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati" };
+            String[] YG = { "Vishkambha", "Priti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda", "Sukarma", "Dhriti", "Shula", "Ganda", "Vriddhi", "Dhruva", "Vyaghata", "Harshana", "Vajra", "Siddhi", "Vyatipata", "Variyana", "Parigha", "Shiva", "Siddha", "Sadhya", "Shubha", "Shukla", "Brahma", "Indra", "Vaidhriti" };
+            String[] KM = { "Bava", "Balava", "Kaulava", "Taitila", "Garaja", "Vanija", "Vishti (Bhadra)" };
+            String tn = ti == 14 ? "Purnima" : ti == 29 ? "Amavasya" : TN[ti % 15];
+            int kr = pidx(t0, 3);
+            String kn = kr == 0 ? "Kimstughna" : kr >= 57 ? new String[] { "Shakuni", "Chatushpada", "Naga" }[kr - 57] : KM[(kr - 1) % 7];
+            String[] L = {
+                "Tithi  " + tn + " → " + pend(t0, 0),
+                "Nakshatra  " + NK[pidx(t0, 1)] + " → " + pend(t0, 1),
+                "Yoga  " + YG[pidx(t0, 2)] + " → " + pend(t0, 2),
+                "Karana  " + kn + " → " + pend(t0, 3) };
+            String sub = "Mumbai · Lahiri";
+            try {
+                JSONObject dl = json(ctx, "insWx").getJSONObject("daily");
+                sub = "Sunrise " + clock(mins(dl.getJSONArray("sunrise").getString(0))) + " · Sunset " + clock(mins(dl.getJSONArray("sunset").getString(0)));
+            } catch (Exception ignored) { }
+            Card c = new Card("🪔 " + (ti < 15 ? "Shukla " : "Krishna ") + tn, sub, new double[] { 0, 0 }, new String[0], -1, false, 0xFFFFFFFF);
+            c.lines = L; out.add(c);
         } catch (Exception ignored) { }
         return out;
     }
 
-    /** Moon minus sun longitude in degrees (0-360), low-precision formulas, good to a few minutes for tithi. */
-    static double elong(long ms) {
-        double d = ms / 86400000.0 + 2440587.5 - 2451545.0, r = Math.PI / 180;
-        double L = 280.460 + 0.9856474 * d, g = (357.528 + 0.9856003 * d) * r;
-        double ls = L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g);
-        double Lm = 218.316 + 13.176396 * d, Mm = (134.963 + 13.064993 * d) * r, D = (Lm - L) * r;
-        double lm = Lm + 6.289 * Math.sin(Mm) + 1.274 * Math.sin(2 * D - Mm) + 0.658 * Math.sin(2 * D) + 0.214 * Math.sin(2 * Mm) - 0.186 * Math.sin(g);
-        double e = (lm - ls) % 360; return e < 0 ? e + 360 : e;
+    /** Sun, moon (tropical) and Lahiri ayanamsa in degrees. Low-precision series; a 9-minute offset matches Drik Panchang. */
+    static double[] lon(long ms) {
+        double d = (ms - 9 * 60000L) / 86400000.0 + 2440587.5 - 2451545.0, r = Math.PI / 180;
+        double L = 280.460 + 0.9856474 * d, M = (357.528 + 0.9856003 * d) * r;
+        double ls = L + 1.915 * Math.sin(M) + 0.020 * Math.sin(2 * M);
+        double Lm = 218.316 + 13.176396 * d, Mm = (134.963 + 13.064993 * d) * r, D = (297.850 + 12.190749 * d) * r, F = (93.272 + 13.229350 * d) * r;
+        double lm = Lm + 6.289 * Math.sin(Mm) + 1.274 * Math.sin(2 * D - Mm) + 0.658 * Math.sin(2 * D) + 0.214 * Math.sin(2 * Mm) - 0.186 * Math.sin(M)
+                - 0.059 * Math.sin(2 * D - 2 * Mm) - 0.057 * Math.sin(2 * D - M - Mm) + 0.053 * Math.sin(2 * D + Mm) + 0.046 * Math.sin(2 * D - M)
+                + 0.041 * Math.sin(Mm - M) - 0.035 * Math.sin(D) - 0.031 * Math.sin(M + Mm) - 0.015 * Math.sin(2 * F - 2 * D) + 0.011 * Math.sin(Mm - 4 * D);
+        return new double[] { nd(ls), nd(lm), 23.853 + d / 365.25 * 0.013969 };
+    }
+    static double nd(double x) { x %= 360; return x < 0 ? x + 360 : x; }
+    /** 0 tithi (0-29), 1 nakshatra, 2 yoga (0-26), 3 karana (0-59). */
+    static int pidx(long t, int k) {
+        double[] a = lon(t);
+        if (k == 0) return (int) (nd(a[1] - a[0]) / 12);
+        if (k == 1) return (int) (nd(a[1] - a[2]) / (360 / 27.0));
+        if (k == 2) return (int) (nd(a[0] + a[1] - 2 * a[2]) / (360 / 27.0));
+        return (int) (nd(a[1] - a[0]) / 6);
+    }
+    static String pend(long t0, int k) {
+        int i = pidx(t0, k); long e = t0;
+        while (e - t0 < 3 * 86400000L && pidx(e, k) == i) e += 10 * 60000L;
+        e -= 10 * 60000L; while (pidx(e, k) == i) e += 60000L;
+        java.util.Calendar a = java.util.Calendar.getInstance(), b = java.util.Calendar.getInstance(); b.setTimeInMillis(e);
+        String tm = new SimpleDateFormat("h:mm a", Locale.ENGLISH).format(b.getTime()).toLowerCase(Locale.ENGLISH);
+        return a.get(java.util.Calendar.DAY_OF_YEAR) == b.get(java.util.Calendar.DAY_OF_YEAR) ? tm : tm + " " + new SimpleDateFormat("EEE", Locale.ENGLISH).format(b.getTime());
     }
 
     static int clamp(int v, int a, int b) { return Math.max(a, Math.min(b, v)); }
@@ -257,14 +283,16 @@ public class Insights {
         Bitmap b = Bitmap.createBitmap(Math.max(60, wpx), Math.max(30, hpx), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         if (c.lines != null) {
-            Paint t = new Paint(Paint.ANTI_ALIAS_FLAG); t.setColor(0xFFFFFFFF); t.setTextSize(11.5f * dens);
+            Paint t = new Paint(Paint.ANTI_ALIAS_FLAG); t.setColor(0xFFFFFFFF); t.setTextSize((c.lines.length >= 4 ? 10.5f : 11.5f) * dens);
             Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG); dot.setColor(0xFFFFB45C);
             float lh = Math.min(hpx / (float) c.lines.length, 22 * dens), y0 = lh * 0.7f;
             for (int i = 0; i < c.lines.length; i++) {
                 float y = y0 + i * lh;
                 cv.drawCircle(4 * dens, y - 4 * dens, 2.2f * dens, dot);
                 String s = android.text.TextUtils.ellipsize(c.lines[i], new android.text.TextPaint(t), wpx - 14 * dens, android.text.TextUtils.TruncateAt.END).toString();
-                cv.drawText(s, 12 * dens, y, t);
+                int sp = s.indexOf("  ");
+                if (sp > 0 && c.lines.length >= 4) { Paint k = new Paint(t); k.setColor(0xFFFFB45C); cv.drawText(s.substring(0, sp), 12 * dens, y, k); cv.drawText(s.substring(sp + 2), 12 * dens + k.measureText(s.substring(0, sp)) + 5 * dens, y, t); }
+                else cv.drawText(s, 12 * dens, y, t);
             }
             return b;
         }
