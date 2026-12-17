@@ -239,7 +239,8 @@ public class Insights {
                 if (!night && i + 1 == rahu[wd]) mark += " 👹";
                 if (!night && (i + 1 == kaalV[wd] || i + 1 == vaarV[wd])) mark += " ❌";
                 String tt = hm.format(new java.util.Date(s0)) + (ap.format(new java.util.Date(s0)).endsWith("AM") ? "a" : "p");
-                L.add(CN[ci] + " · " + CQ[ci] + "|" + "till " + hm.format(new java.util.Date(s1)) + (ap.format(new java.util.Date(s1)).endsWith("AM") ? "a" : "p") + mark);
+                if (i == cg) Api.p(ctx).edit().putLong("insSlotEnd", s1).apply();
+                L.add(CN[ci] + " · " + CQ[ci] + "|" + "till " + hm.format(new java.util.Date(s1)) + (ap.format(new java.util.Date(s1)).endsWith("AM") ? " am" : " pm") + mark);
             }
             int ti = pidx(rise, 0);
             String[] TN = { "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi" };
@@ -299,6 +300,15 @@ public class Insights {
     static Bitmap draw(Card c, int wpx, int hpx, float dens) {
         Bitmap b = Bitmap.createBitmap(Math.max(60, wpx), Math.max(30, hpx), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
+        if (c.lines != null && c.lines.length == 1) {
+            String[] pr = c.lines[0].split("\\|", 2);
+            Paint l = new Paint(Paint.ANTI_ALIAS_FLAG); l.setTextSize(17 * dens); l.setFakeBoldText(true); l.setColor(0xFFFFB45C);
+            Paint r = new Paint(Paint.ANTI_ALIAS_FLAG); r.setTextSize(14 * dens); r.setColor(0xFFFFFFFF);
+            float gap = 6 * dens, h1 = 17 * dens, h2 = 14 * dens, y1 = (hpx - h1 - h2 - gap) / 2f + h1 * 0.85f, y2 = y1 + gap + h2;
+            cv.drawText(android.text.TextUtils.ellipsize(pr[0], new android.text.TextPaint(l), wpx - 4 * dens, android.text.TextUtils.TruncateAt.END).toString(), 0, y1, l);
+            if (pr.length > 1) cv.drawText(android.text.TextUtils.ellipsize(pr[1], new android.text.TextPaint(r), wpx - 4 * dens, android.text.TextUtils.TruncateAt.END).toString(), 0, y2, r);
+            return b;
+        }
         if (c.lines != null) {
             float lh = c.lines.length == 1 ? hpx : hpx / (float) Math.max(3, c.lines.length);
             for (int i = 0; i < c.lines.length; i++) {
