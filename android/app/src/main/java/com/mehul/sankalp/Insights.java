@@ -214,12 +214,12 @@ public class Insights {
             JSONArray sr = dl.getJSONArray("sunrise"), ss = dl.getJSONArray("sunset");
             SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US);
             iso.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
-            long now = System.currentTimeMillis(), day = 86400000L;
+            long tNowMs = System.currentTimeMillis(), day = 86400000L;
             long rise = iso.parse(sr.getString(0)).getTime(), set = iso.parse(ss.getString(0)).getTime(), rise2 = iso.parse(sr.getString(1)).getTime();
             long a, b; boolean night; int wd;
             java.util.Calendar cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
-            if (now < rise) { a = set - day; b = rise; night = true; cal.setTimeInMillis(rise - day); }
-            else if (now < set) { a = rise; b = set; night = false; cal.setTimeInMillis(rise); }
+            if (tNowMs < rise) { a = set - day; b = rise; night = true; cal.setTimeInMillis(rise - day); }
+            else if (tNowMs < set) { a = rise; b = set; night = false; cal.setTimeInMillis(rise); }
             else { a = set; b = rise2; night = true; cal.setTimeInMillis(rise); }
             wd = cal.get(java.util.Calendar.DAY_OF_WEEK) - 1; // 0 = Sunday
             String[] CN = { "Udveg", "Char", "Labh", "Amrit", "Kaal", "Shubh", "Rog" };
@@ -229,22 +229,22 @@ public class Insights {
             int[] nStart = { 0, 2, 4, 6, 1, 3, 5 };             // index into nOrder: Sun Shubh, Mon Char, Tue Kaal, Wed Udveg, Thu Amrit, Fri Rog, Sat Labh
             int[] rahu = { 8, 2, 7, 5, 6, 4, 3 }, kaalV = { 5, 2, 6, 3, 7, 4, 1 }, vaarV = { 4, 7, 2, 5, 8, 3, 6 };
             double len = (b - a) / 8.0;
-            int cur = (int) Math.min(7, Math.max(0, (now - a) / len));
+            int cg = (int) Math.min(7, Math.max(0, (tNowMs - a) / len));
             SimpleDateFormat hm = new SimpleDateFormat("h:mm", Locale.ENGLISH), ap = new SimpleDateFormat("h:mm a", Locale.ENGLISH);
             List<String> L = new ArrayList<>();
-            for (int i = cur; i < 8 && L.size() < 4; i++) {
+            for (int i = cg; i < 8 && L.size() < 4; i++) {
                 int ci = night ? nOrder[(nStart[wd] + i) % 7] : (dayStart[wd] + i) % 7;
                 long s0 = a + Math.round(i * len), s1 = a + Math.round((i + 1) * len);
                 String mark = "";
                 if (!night && i + 1 == rahu[wd]) mark += " 👹";
                 if (!night && (i + 1 == kaalV[wd] || i + 1 == vaarV[wd])) mark += " ❌";
-                L.add((i == cur ? "▶ " : "") + CN[ci] + " · " + CQ[ci] + "  " + hm.format(new java.util.Date(s0)) + "–" + ap.format(new java.util.Date(s1)).toLowerCase(Locale.ENGLISH) + mark);
+                L.add((i == cg ? "▶ " : "") + CN[ci] + " · " + CQ[ci] + "  " + hm.format(new java.util.Date(s0)) + "–" + ap.format(new java.util.Date(s1)).toLowerCase(Locale.ENGLISH) + mark);
             }
             int ti = pidx(rise, 0);
             String[] TN = { "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi" };
             String tn = ti == 14 ? "Purnima" : ti == 29 ? "Amavasya" : (ti < 15 ? "Shukla " : "Krishna ") + TN[ti % 15];
-            int tNow = pidx(now, 0);
-            String sub = tNow == ti ? "Tithi till " + pend(now, 0) : "Now " + (tNow == 14 ? "Purnima" : tNow == 29 ? "Amavasya" : TN[tNow % 15]) + " · " + (night ? "night" : "day") + " choghadiya";
+            int tNow = pidx(tNowMs, 0);
+            String sub = tNow == ti ? "Tithi till " + pend(tNowMs, 0) : "Now " + (tNow == 14 ? "Purnima" : tNow == 29 ? "Amavasya" : TN[tNow % 15]) + " · " + (night ? "night" : "day") + " choghadiya";
             Card c = new Card("🪔 " + tn, sub, new double[] { 0, 0 }, new String[0], -1, false, 0xFFFFFFFF);
             c.lines = L.toArray(new String[0]); out.add(c);
         } catch (Exception ignored) { }
