@@ -33,7 +33,7 @@
             </FrameLayout>
             <ImageView android:id="@+id/wAdd" android:layout_width="38dp" android:layout_height="38dp" android:background="@drawable/w_add" android:src="@drawable/w_plus" android:padding="8dp" android:contentDescription="Add task"/>
         </LinearLayout>
-        <ListView android:id="@+id/wList" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="4dp" android:divider="@null" android:dividerHeight="0dp"/>
+        <ListView android:id="@+id/wList" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:layout_marginTop="8dp" android:divider="#FFEDE5D6" android:dividerHeight="1dp" android:scrollbars="none"/>
         <TextView android:id="@+id/wEmpty" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:gravity="center" android:textSize="13sp" android:textColor="#FF8A8170" android:text="All clear for today ✨" android:visibility="gone"/>
         <LinearLayout android:id="@+id/wPulse" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingTop="6dp" android:paddingBottom="4dp">
             <LinearLayout android:visibility="gone" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">

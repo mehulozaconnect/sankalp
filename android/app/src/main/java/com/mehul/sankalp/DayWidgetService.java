@@ -67,16 +67,16 @@ public class DayWidgetService extends RemoteViewsService {
             StringBuilder meta = new StringBuilder();
             boolean late = !done && !date.isEmpty() && date.compareTo(td) < 0;
             if (late) meta.append("Overdue");
-            if (peek) meta.append(dayName(date));
-            String time = t.optString("time", "");
-            if (!time.isEmpty()) { if (meta.length() > 0) meta.append(" · "); meta.append(ampm(time)); }
             if (t.optBoolean("rep")) { if (meta.length() > 0) meta.append(" · "); meta.append("Repeats"); }
             String tag = t.optString("tag", "").replaceAll("[\\s\\p{Cf}]+", "").trim();
             if ("null".equals(tag) || compact) tag = "";
             if (!tag.isEmpty()) { if (meta.length() > 0) meta.append(" · "); meta.append("#").append(tag); }
             v.setTextViewText(R.id.tMeta, meta.toString());
             v.setViewVisibility(R.id.tMeta, meta.length() == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
-            v.setTextColor(R.id.tMeta, late ? 0xFFC8372B : 0xFF5C5446);
+            v.setTextColor(R.id.tMeta, late ? 0xFFC8372B : 0xFF8A8170);
+            String time = t.optString("time", "");
+            v.setTextViewText(R.id.tTime, time.isEmpty() ? "" : ampm(time).replace(" AM", "a").replace(" PM", "p"));
+            v.setTextColor(R.id.tTime, late ? 0xFFC8372B : 0xFF8A8170);
             int pr = t.optInt("p", 4);
             v.setInt(R.id.tRing, "setBackgroundResource", done ? R.drawable.w_ring_done : pr == 1 ? R.drawable.w_ring_p1 : pr == 2 ? R.drawable.w_ring_p2 : pr == 3 ? R.drawable.w_ring_p3 : R.drawable.w_ring_p4);
             v.setImageViewResource(R.id.tRing, done ? R.drawable.w_check : 0);

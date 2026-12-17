@@ -115,7 +115,7 @@ public class DayWidget extends AppWidgetProvider {
     /** A peek at the next 3 days when today's list is short: a heading row, then up to 5 tasks. */
     static java.util.List<JSONObject> upcoming(Context ctx, int todayOpen) {
         java.util.List<JSONObject> out = new java.util.ArrayList<>();
-        if (todayOpen >= 4) return out;
+        if (todayOpen >= 3) return out;
         String td = today(), end = Sync.day(Sync.midnight(3) + 3600000L);
         JSONArray a = cached(ctx);
         for (int i = 0; i < a.length(); i++) {
@@ -125,7 +125,7 @@ public class DayWidget extends AppWidgetProvider {
             if (d.compareTo(td) > 0 && d.compareTo(end) <= 0) out.add(t);
         }
         out.sort((x, y) -> { int c = x.optString("date").compareTo(y.optString("date")); if (c != 0) return c; String tx = x.optString("time"), ty = y.optString("time"); if (tx.isEmpty() != ty.isEmpty()) return tx.isEmpty() ? 1 : -1; return tx.compareTo(ty); });
-        int cap = Math.max(2, 6 - todayOpen);
+        int cap = Math.max(1, 3 - todayOpen);
         if (out.size() > cap) out = new java.util.ArrayList<>(out.subList(0, cap));
         return out;
     }
