@@ -208,29 +208,45 @@ public class Insights {
                 }
             }
         } catch (Exception ignored) { }
-        // 13. Panchang: tithi, nakshatra, yoga, karana (computed on the phone, Lahiri)
+        // 13. Panchang: day tithi + choghadiya (👹 Rahu Kaal, ❌ Vaar Vela / Kaal Vela)
         try {
-            long t0 = System.currentTimeMillis();
-            int ti = pidx(t0, 0);
+            JSONObject dl = json(ctx, "insWx").getJSONObject("daily");
+            JSONArray sr = dl.getJSONArray("sunrise"), ss = dl.getJSONArray("sunset");
+            SimpleDateFormat iso = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US);
+            iso.setTimeZone(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
+            long now = System.currentTimeMillis(), day = 86400000L;
+            long rise = iso.parse(sr.getString(0)).getTime(), set = iso.parse(ss.getString(0)).getTime(), rise2 = iso.parse(sr.getString(1)).getTime();
+            long a, b; boolean night; int wd;
+            java.util.Calendar cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("Asia/Kolkata"));
+            if (now < rise) { a = set - day; b = rise; night = true; cal.setTimeInMillis(rise - day); }
+            else if (now < set) { a = rise; b = set; night = false; cal.setTimeInMillis(rise); }
+            else { a = set; b = rise2; night = true; cal.setTimeInMillis(rise); }
+            wd = cal.get(java.util.Calendar.DAY_OF_WEEK) - 1; // 0 = Sunday
+            String[] CN = { "Udveg", "Char", "Labh", "Amrit", "Kaal", "Shubh", "Rog" };
+            String[] CQ = { "Bad", "Neutral", "Gain", "Best", "Loss", "Good", "Evil" };
+            int[] dayStart = { 0, 3, 6, 2, 5, 1, 4 };          // Sun Udveg, Mon Amrit, Tue Rog, Wed Labh, Thu Shubh, Fri Char, Sat Kaal
+            int[] nOrder = { 5, 3, 1, 6, 4, 2, 0 };             // Shubh Amrit Char Rog Kaal Labh Udveg
+            int[] nStart = { 0, 2, 4, 6, 1, 3, 5 };             // index into nOrder: Sun Shubh, Mon Char, Tue Kaal, Wed Udveg, Thu Amrit, Fri Rog, Sat Labh
+            int[] rahu = { 8, 2, 7, 5, 6, 4, 3 }, kaalV = { 5, 2, 6, 3, 7, 4, 1 }, vaarV = { 4, 7, 2, 5, 8, 3, 6 };
+            double len = (b - a) / 8.0;
+            int cur = (int) Math.min(7, Math.max(0, (now - a) / len));
+            SimpleDateFormat hm = new SimpleDateFormat("h:mm", Locale.ENGLISH), ap = new SimpleDateFormat("h:mm a", Locale.ENGLISH);
+            List<String> L = new ArrayList<>();
+            for (int i = cur; i < 8 && L.size() < 4; i++) {
+                int ci = night ? nOrder[(nStart[wd] + i) % 7] : (dayStart[wd] + i) % 7;
+                long s0 = a + Math.round(i * len), s1 = a + Math.round((i + 1) * len);
+                String mark = "";
+                if (!night && i + 1 == rahu[wd]) mark += " 👹";
+                if (!night && (i + 1 == kaalV[wd] || i + 1 == vaarV[wd])) mark += " ❌";
+                L.add((i == cur ? "▶ " : "") + CN[ci] + " · " + CQ[ci] + "  " + hm.format(new java.util.Date(s0)) + "–" + ap.format(new java.util.Date(s1)).toLowerCase(Locale.ENGLISH) + mark);
+            }
+            int ti = pidx(rise, 0);
             String[] TN = { "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi" };
-            String[] NK = { "Ashwini", "Bharani", "Krittika", "Rohini", "Mrigashira", "Ardra", "Punarvasu", "Pushya", "Ashlesha", "Magha", "Purva Phalguni", "Uttara Phalguni", "Hasta", "Chitra", "Swati", "Vishakha", "Anuradha", "Jyeshtha", "Mula", "Purva Ashadha", "Uttara Ashadha", "Shravana", "Dhanishta", "Shatabhisha", "Purva Bhadrapada", "Uttara Bhadrapada", "Revati" };
-            String[] YG = { "Vishkambha", "Priti", "Ayushman", "Saubhagya", "Shobhana", "Atiganda", "Sukarma", "Dhriti", "Shula", "Ganda", "Vriddhi", "Dhruva", "Vyaghata", "Harshana", "Vajra", "Siddhi", "Vyatipata", "Variyana", "Parigha", "Shiva", "Siddha", "Sadhya", "Shubha", "Shukla", "Brahma", "Indra", "Vaidhriti" };
-            String[] KM = { "Bava", "Balava", "Kaulava", "Taitila", "Garaja", "Vanija", "Vishti (Bhadra)" };
-            String tn = ti == 14 ? "Purnima" : ti == 29 ? "Amavasya" : TN[ti % 15];
-            int kr = pidx(t0, 3);
-            String kn = kr == 0 ? "Kimstughna" : kr >= 57 ? new String[] { "Shakuni", "Chatushpada", "Naga" }[kr - 57] : KM[(kr - 1) % 7];
-            String[] L = {
-                "Tithi  " + tn + " → " + pend(t0, 0),
-                "Nakshatra  " + NK[pidx(t0, 1)] + " → " + pend(t0, 1),
-                "Yoga  " + YG[pidx(t0, 2)] + " → " + pend(t0, 2),
-                "Karana  " + kn + " → " + pend(t0, 3) };
-            String sub = "Mumbai · Lahiri";
-            try {
-                JSONObject dl = json(ctx, "insWx").getJSONObject("daily");
-                sub = "Sunrise " + clock(mins(dl.getJSONArray("sunrise").getString(0))) + " · Sunset " + clock(mins(dl.getJSONArray("sunset").getString(0)));
-            } catch (Exception ignored) { }
-            Card c = new Card("🪔 " + (ti < 15 ? "Shukla " : "Krishna ") + tn, sub, new double[] { 0, 0 }, new String[0], -1, false, 0xFFFFFFFF);
-            c.lines = L; out.add(c);
+            String tn = ti == 14 ? "Purnima" : ti == 29 ? "Amavasya" : (ti < 15 ? "Shukla " : "Krishna ") + TN[ti % 15];
+            int tNow = pidx(now, 0);
+            String sub = tNow == ti ? "Tithi till " + pend(now, 0) : "Now " + (tNow == 14 ? "Purnima" : tNow == 29 ? "Amavasya" : TN[tNow % 15]) + " · " + (night ? "night" : "day") + " choghadiya";
+            Card c = new Card("🪔 " + tn, sub, new double[] { 0, 0 }, new String[0], -1, false, 0xFFFFFFFF);
+            c.lines = L.toArray(new String[0]); out.add(c);
         } catch (Exception ignored) { }
         return out;
     }
@@ -283,7 +299,7 @@ public class Insights {
         Bitmap b = Bitmap.createBitmap(Math.max(60, wpx), Math.max(30, hpx), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         if (c.lines != null) {
-            Paint t = new Paint(Paint.ANTI_ALIAS_FLAG); t.setColor(0xFFFFFFFF); t.setTextSize((c.lines.length >= 4 ? 10.5f : 11.5f) * dens);
+            Paint t = new Paint(Paint.ANTI_ALIAS_FLAG); t.setColor(0xFFFFFFFF); t.setTextSize(10.5f * dens);
             Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG); dot.setColor(0xFFFFB45C);
             float lh = Math.min(hpx / (float) c.lines.length, 22 * dens), y0 = lh * 0.7f;
             for (int i = 0; i < c.lines.length; i++) {
@@ -291,7 +307,7 @@ public class Insights {
                 cv.drawCircle(4 * dens, y - 4 * dens, 2.2f * dens, dot);
                 String s = android.text.TextUtils.ellipsize(c.lines[i], new android.text.TextPaint(t), wpx - 14 * dens, android.text.TextUtils.TruncateAt.END).toString();
                 int sp = s.indexOf("  ");
-                if (sp > 0 && c.lines.length >= 4) { Paint k = new Paint(t); k.setColor(0xFFFFB45C); cv.drawText(s.substring(0, sp), 12 * dens, y, k); cv.drawText(s.substring(sp + 2), 12 * dens + k.measureText(s.substring(0, sp)) + 5 * dens, y, t); }
+                if (sp > 0) { Paint k = new Paint(t); k.setColor(0xFFFFB45C); cv.drawText(s.substring(0, sp), 12 * dens, y, k); cv.drawText(s.substring(sp + 2), 12 * dens + k.measureText(s.substring(0, sp)) + 5 * dens, y, t); }
                 else cv.drawText(s, 12 * dens, y, t);
             }
             return b;
