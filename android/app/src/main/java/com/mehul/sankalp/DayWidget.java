@@ -94,10 +94,13 @@ public class DayWidget extends AppWidgetProvider {
         String td = today();
         java.util.List<JSONObject> open = new java.util.ArrayList<>(), done = new java.util.ArrayList<>();
         JSONArray a = cached(ctx);
+        JSONObject ticks = ticks(ctx);
         for (int i = 0; i < a.length(); i++) {
             JSONObject t = a.optJSONObject(i);
             if (t == null) continue;
             String d = t.optString("date", "");
+            long tk = ticks.optLong(t.optString("id"), 0);
+            if (tk > 0 && !t.optBoolean("done")) { try { t = new JSONObject(t.toString()).put("done", true).put("doneAt", tk); } catch (Exception ignored) { } }
             if (t.optBoolean("done")) { if (System.currentTimeMillis() - t.optLong("doneAt", 0) < 3 * 60000L) done.add(t); continue; }
             if (!d.isEmpty() && d.compareTo(td) <= 0) open.add(t);
         }
@@ -131,14 +134,33 @@ public class DayWidget extends AppWidgetProvider {
         return out;
     }
 
+    /** Tasks ticked on the widget today: id -> when. Wins over a cloud copy that has not caught up yet. */
+    static JSONObject ticks(Context ctx) {
+        try {
+            JSONObject j = new JSONObject(Api.p(ctx).getString("wTick", "{}")), out = new JSONObject();
+            long cut = System.currentTimeMillis() - 24 * 3600000L;
+            java.util.Iterator<String> it = j.keys();
+            while (it.hasNext()) { String k = it.next(); if (j.optLong(k) > cut) out.put(k, j.optLong(k)); }
+            return out;
+        } catch (Exception e) { return new JSONObject(); }
+    }
+
+    static void setTick(Context ctx, String id, boolean on) {
+        try { JSONObject j = ticks(ctx); if (on) j.put(id, System.currentTimeMillis()); else j.remove(id); Api.p(ctx).edit().putString("wTick", j.toString()).commit(); } catch (Exception ignored) { }
+    }
+
     static void toggle(Context ctx, String id) throws Exception {
         JSONArray a = cached(ctx);
         JSONObject c = null;
         for (int i = 0; i < a.length(); i++) if (id.equals(a.getJSONObject(i).optString("id"))) c = a.getJSONObject(i);
         if (c == null) return;
         boolean nowDone = !c.optBoolean("done");
-        if (!nowDone && c.optBoolean("rep")) return; // a repeating task already moved on: undo it in Dayline
+        long tk = ticks(ctx).optLong(id, 0);
+        if (tk > 0 && c.optBoolean("rep")) return; // repeating: undo in Dayline
+        if (tk > 0) nowDone = false;
+        if (!nowDone && c.optBoolean("rep") && tk == 0) return; // a repeating task already moved on: undo it in Dayline
         c.put("done", nowDone).put("doneAt", nowDone ? System.currentTimeMillis() : 0);
+        setTick(ctx, id, nowDone);
         Api.p(ctx).edit().putString("wTasks", a.toString()).apply();
         render(ctx);
         if (nowDone) {
@@ -328,7 +350,8 @@ public class DayWidget extends AppWidgetProvider {
         java.util.List<JSONObject> list = todayList(ctx);
         int left = 0, doneN = 0;
         for (JSONObject t : list) if (!t.optBoolean("done")) left++;
-        for (int i = 0; i < a.length(); i++) { JSONObject t = a.optJSONObject(i); if (t != null && t.optBoolean("done")) doneN++; }
+        JSONObject tks = ticks(ctx);
+        for (int i = 0; i < a.length(); i++) { JSONObject t = a.optJSONObject(i); if (t != null && (t.optBoolean("done") || tks.has(t.optString("id")))) doneN++; }
         v.setTextViewText(R.id.wTitle, left > 0 ? "Today · " + left + " left" : doneN > 0 ? "Today · all done" : "Today");
         v.setTextViewText(R.id.wSub, new SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(now.getTime()) + (doneN + left == 0 ? "" : " · " + doneN + " of " + (doneN + left) + " done"));
         v.setViewVisibility(R.id.wEmpty, list.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
@@ -338,7 +361,7 @@ public class DayWidget extends AppWidgetProvider {
         Intent add = new Intent(ctx, QuickAddActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         v.setOnClickPendingIntent(R.id.wAdd, PendingIntent.getActivity(ctx, 45, add, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         Intent svc = new Intent(ctx, DayWidgetService.class);
-        svc.setData(Uri.parse("dayline://widget/list" + (compact ? "?c=1" : "")));
+        svc.setData(Uri.parse("dayline://widget/list?v=" + (System.currentTimeMillis() / 1000) + (compact ? "&c=1" : "")));
         v.setRemoteAdapter(R.id.wList, svc);
         Intent tog = new Intent(ctx, WidgetTapActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_ANIMATION);
         v.setPendingIntentTemplate(R.id.wList, PendingIntent.getActivity(ctx, 46, tog, PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
