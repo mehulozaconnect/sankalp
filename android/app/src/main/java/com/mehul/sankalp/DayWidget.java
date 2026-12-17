@@ -369,6 +369,7 @@ public class DayWidget extends AppWidgetProvider {
             int did = ctx.getResources().getIdentifier("d" + i, "id", ctx.getPackageName());
             boolean in = n >= 1 && n <= days;
             v.setTextViewText(nid, in ? String.valueOf(n) : "");
+            if (in) v.setOnClickPendingIntent(ctx.getResources().getIdentifier("c" + i, "id", ctx.getPackageName()), openSite(ctx, "?day=" + ym + (n < 10 ? "0" : "") + n + "#calendar", 1000 + i));
             boolean isT = in && n == todayN;
             v.setInt(nid, "setBackgroundResource", isT ? R.drawable.w_today : 0);
             String key = ym + (n < 10 ? "0" : "") + n;
@@ -396,6 +397,7 @@ public class DayWidget extends AppWidgetProvider {
             boolean in = n >= 1 && n <= days, isT = in && n == todayN;
             String key = ym + (n < 10 ? "0" : "") + n;
             v.setTextViewText(nid, in ? String.valueOf(n) : "");
+            if (in) v.setOnClickPendingIntent(nid, openSite(ctx, "?day=" + key + "#calendar", 1100 + i));
             v.setInt(nid, "setBackgroundResource", isT ? R.drawable.w_today : 0);
             // busy future days in orange instead of a dot, to save room
             v.setTextColor(nid, isT ? WHITE : !in ? INK : key.compareTo(td) < 0 ? PAST : busy.contains(key) ? ACC : INK);

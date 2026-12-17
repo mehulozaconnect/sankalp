@@ -4447,7 +4447,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.18.2';
+const APPV = '6.18.3';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -7917,6 +7917,7 @@ new MutationObserver(() => { const el = document.getElementById('stBars'); if (e
   if (q.get('later')) setTimeout(() => handleAction({ type: 'later', id: q.get('later'), sub }), 500);
   if (q.get('resched')) setTimeout(() => handleAction({ type: 'resched', id: q.get('resched'), sub }), 500);
   if (q.get('open')) setTimeout(() => handleAction({ type: 'open', id: q.get('open') }), 300);
+  if (/^\d{4}-\d\d-\d\d$/.test(q.get('day') || '')) { calSel = q.get('day'); calMonth = calSel.slice(0, 7); if (location.hash !== '#calendar') location.hash = '#calendar'; setTimeout(render, 50); }
   const shared = [q.get('title'), q.get('text'), q.get('url')].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
   if (q.get('quick')) { window.QM = true; document.body.classList.add('qm'); document.title = 'Add to Dayline'; document.body.classList.add('qmpre'); setTimeout(() => { quickAdd({ quick: true }); requestAnimationFrame(() => qmFit()); setTimeout(() => qmFit(true), 300); }, 120); }
   else if (q.get('add') || shared) { const txt = (q.get('text') || '').trim(), url = (q.get('url') || '').trim(); const lines = txt.split(/\r?\n/).map(x => x.trim()).filter(Boolean);
