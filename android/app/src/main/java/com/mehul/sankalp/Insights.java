@@ -232,19 +232,20 @@ public class Insights {
             int cg = (int) Math.min(7, Math.max(0, (tNowMs - a) / len));
             SimpleDateFormat hm = new SimpleDateFormat("h:mm", Locale.ENGLISH), ap = new SimpleDateFormat("h:mm a", Locale.ENGLISH);
             List<String> L = new ArrayList<>();
-            for (int i = cg; i < 8 && L.size() < 4; i++) {
+            for (int i = cg; i < 8 && L.size() < 3; i++) {
                 int ci = night ? nOrder[(nStart[wd] + i) % 7] : (dayStart[wd] + i) % 7;
                 long s0 = a + Math.round(i * len), s1 = a + Math.round((i + 1) * len);
                 String mark = "";
                 if (!night && i + 1 == rahu[wd]) mark += " 👹";
                 if (!night && (i + 1 == kaalV[wd] || i + 1 == vaarV[wd])) mark += " ❌";
-                L.add((i == cg ? "▶ " : "") + CN[ci] + " · " + CQ[ci] + "  " + hm.format(new java.util.Date(s0)) + "–" + ap.format(new java.util.Date(s1)).toLowerCase(Locale.ENGLISH) + mark);
+                String tt = hm.format(new java.util.Date(s0)) + (ap.format(new java.util.Date(s0)).endsWith("AM") ? "a" : "p");
+                L.add(CN[ci] + " · " + CQ[ci] + "|" + tt + mark);
             }
             int ti = pidx(rise, 0);
             String[] TN = { "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi" };
             String tn = ti == 14 ? "Purnima" : ti == 29 ? "Amavasya" : (ti < 15 ? "Shukla " : "Krishna ") + TN[ti % 15];
             int tNow = pidx(tNowMs, 0);
-            String sub = tNow == ti ? "Tithi till " + pend(tNowMs, 0) : "Now " + (tNow == 14 ? "Purnima" : tNow == 29 ? "Amavasya" : TN[tNow % 15]) + " · " + (night ? "night" : "day") + " choghadiya";
+            String sub = tNow == ti ? "Tithi till " + pend(tNowMs, 0) : (tNowMs > 0 ? "" : "") + (tNow == 14 ? "Purnima" : tNow == 29 ? "Amavasya" : TN[tNow % 15]) + " now · " + (night ? "night" : "day");
             Card c = new Card("🪔 " + tn, sub, new double[] { 0, 0 }, new String[0], -1, false, 0xFFFFFFFF);
             c.lines = L.toArray(new String[0]); out.add(c);
         } catch (Exception ignored) { }
@@ -299,16 +300,20 @@ public class Insights {
         Bitmap b = Bitmap.createBitmap(Math.max(60, wpx), Math.max(30, hpx), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         if (c.lines != null) {
-            Paint t = new Paint(Paint.ANTI_ALIAS_FLAG); t.setColor(0xFFFFFFFF); t.setTextSize(10.5f * dens);
-            Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG); dot.setColor(0xFFFFB45C);
-            float lh = Math.min(hpx / (float) c.lines.length, 22 * dens), y0 = lh * 0.7f;
+            float lh = hpx / (float) Math.max(3, c.lines.length);
             for (int i = 0; i < c.lines.length; i++) {
-                float y = y0 + i * lh;
-                cv.drawCircle(4 * dens, y - 4 * dens, 2.2f * dens, dot);
-                String s = android.text.TextUtils.ellipsize(c.lines[i], new android.text.TextPaint(t), wpx - 14 * dens, android.text.TextUtils.TruncateAt.END).toString();
-                int sp = s.indexOf("  ");
-                if (sp > 0) { Paint k = new Paint(t); k.setColor(0xFFFFB45C); cv.drawText(s.substring(0, sp), 12 * dens, y, k); cv.drawText(s.substring(sp + 2), 12 * dens + k.measureText(s.substring(0, sp)) + 5 * dens, y, t); }
-                else cv.drawText(s, 12 * dens, y, t);
+                String[] pr = c.lines[i].split("\\|", 2);
+                Paint l = new Paint(Paint.ANTI_ALIAS_FLAG), r = new Paint(Paint.ANTI_ALIAS_FLAG);
+                float ts = (i == 0 ? 13f : 12f) * dens;
+                l.setTextSize(ts); r.setTextSize(ts);
+                l.setColor(i == 0 ? 0xFFFFB45C : 0xFFCFC4DE); r.setColor(i == 0 ? 0xFFFFFFFF : 0xFFCFC4DE);
+                if (i == 0) { l.setFakeBoldText(true); r.setFakeBoldText(true); }
+                float y = lh * i + lh * 0.72f;
+                String rt = pr.length > 1 ? pr[1] : "";
+                r.setTextAlign(Paint.Align.RIGHT);
+                cv.drawText(rt, wpx - 2 * dens, y, r);
+                float room = wpx - 2 * dens - r.measureText(rt) - 8 * dens;
+                cv.drawText(android.text.TextUtils.ellipsize(pr[0], new android.text.TextPaint(l), room, android.text.TextUtils.TruncateAt.END).toString(), 0, y, l);
             }
             return b;
         }
