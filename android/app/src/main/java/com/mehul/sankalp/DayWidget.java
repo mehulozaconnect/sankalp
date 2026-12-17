@@ -21,8 +21,8 @@ import java.util.Set;
 
 /** Home screen widget: this month on the left with weather under it, today's Dayline tasks on the right. Tap a ring to mark done, + to add a task. */
 public class DayWidget extends AppWidgetProvider {
-    static final String ACT_MON = "com.mehul.sankalp.W_MON", ACT_TOGGLE = "com.mehul.sankalp.W_TOGGLE", ACT_REFRESH = "com.mehul.sankalp.W_REFRESH";
-    static final int INK = 0xFFFFFFFF, PAST = 0xFF7A849A, WHITE = 0xFF121826, RED = 0xFFD9483B, ACC = 0xFFF2A33A;
+    static final String ACT_MON = "com.mehul.sankalp.W_MON", ACT_TOGGLE = "com.mehul.sankalp.W_TOGGLE", ACT_REFRESH = "com.mehul.sankalp.W_REFRESH", ACT_NEXT = "com.mehul.sankalp.W_NEXT";
+    static final int INK = 0xFFFFFFFF, PAST = 0xFF7D6E93, WHITE = 0xFF2A1730, RED = 0xFFFF9B8F, ACC = 0xFFFFD7A8;
     // Malad West, Mumbai
     static final String WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=19.187&longitude=72.848&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1";
 
@@ -33,6 +33,7 @@ public class DayWidget extends AppWidgetProvider {
         final PendingResult pr = goAsync();
         new Thread(() -> {
             try { weather(app, false); } catch (Exception ignored) { }
+            try { Insights.refresh(app, false); } catch (Exception ignored) { }
             try { if (Api.linked(app)) { cache(app, Api.list(app, "task")); cacheProjects(app); } } catch (Exception ignored) { }
             render(app);
             pr.finish();
@@ -43,6 +44,7 @@ public class DayWidget extends AppWidgetProvider {
     public void onReceive(Context ctx, Intent i) {
         super.onReceive(ctx, i);
         if (ACT_REFRESH.equals(i.getAction())) { render(ctx); return; }
+        if (ACT_NEXT.equals(i.getAction())) { Insights.index(ctx, 1000, true); render(ctx); return; }
         if (ACT_MON.equals(i.getAction())) {
             int d = i.getIntExtra("d", 0);
             SharedPreferences p = Api.p(ctx);
@@ -317,11 +319,12 @@ public class DayWidget extends AppWidgetProvider {
             android.os.Bundle o = m.getAppWidgetOptions(id);
             // portrait height is MAX_HEIGHT; under ~200dp the widget is 2 rows tall
             boolean compact = o != null && o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 999) < 200;
-            m.updateAppWidget(id, build(ctx, new int[] { id }, compact));
+            int wdp = o == null ? 320 : o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 320);
+            m.updateAppWidget(id, build(ctx, new int[] { id }, compact, wdp));
         }
     }
 
-    static RemoteViews build(Context ctx, int[] ids, boolean compact) {
+    static RemoteViews build(Context ctx, int[] ids, boolean compact, int wdp) {
         RemoteViews v = new RemoteViews(ctx.getPackageName(), compact ? R.layout.w_day_s : R.layout.w_day);
         Calendar now = Calendar.getInstance();
         Set<String> busy = new HashSet<>();
@@ -345,15 +348,33 @@ public class DayWidget extends AppWidgetProvider {
             }
         } catch (Exception ignored) { }
         Intent wr = new Intent(ctx, DayWidget.class).setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
-        v.setOnClickPendingIntent(R.id.wWx, PendingIntent.getBroadcast(ctx, 43, wr, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        if (compact) v.setOnClickPendingIntent(R.id.wWx, PendingIntent.getBroadcast(ctx, 43, wr, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        else {
+            // the rotating insight card under the calendar
+            java.util.List<Insights.Card> cards = Insights.cards(ctx);
+            if (!cards.isEmpty()) {
+                int k = Insights.index(ctx, cards.size(), false);
+                Insights.Card cd = cards.get(k);
+                float dens = ctx.getResources().getDisplayMetrics().density;
+                int cw = Math.round((Math.max(250, wdp) * 0.46f - 32) * dens), ch = Math.round(58 * dens);
+                v.setTextViewText(R.id.wWxIcon, cd.title);
+                v.setTextViewText(R.id.wWxT, (k + 1) + "/" + cards.size());
+                v.setTextViewText(R.id.wWxS, cd.sub);
+                try { v.setImageViewBitmap(R.id.wChart, Insights.draw(cd, cw, ch, dens)); } catch (Exception ignored) { }
+            }
+            Intent nx = new Intent(ctx, DayWidget.class).setAction(ACT_NEXT);
+            v.setOnClickPendingIntent(R.id.wWx, PendingIntent.getBroadcast(ctx, 51, nx, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        }
         // tasks
         java.util.List<JSONObject> list = todayList(ctx);
         int left = 0, doneN = 0;
         for (JSONObject t : list) if (!t.optBoolean("done")) left++;
         JSONObject tks = ticks(ctx);
         for (int i = 0; i < a.length(); i++) { JSONObject t = a.optJSONObject(i); if (t != null && (t.optBoolean("done") || tks.has(t.optString("id")))) doneN++; }
-        v.setTextViewText(R.id.wTitle, left > 0 ? "Today · " + left + " left" : doneN > 0 ? "Today · all done" : "Today");
-        v.setTextViewText(R.id.wSub, new SimpleDateFormat("EEE, d MMM", Locale.getDefault()).format(now.getTime()) + (doneN + left == 0 ? "" : " · " + doneN + " of " + (doneN + left) + " done"));
+        int pctAll = doneN + left == 0 ? 0 : Math.round(doneN * 100f / (doneN + left));
+        v.setTextViewText(R.id.wTitle, left > 0 ? left + " left · " + pctAll + "%" : doneN > 0 ? "All done 🎉" : "Free day");
+        v.setTextViewText(R.id.wSub, new SimpleDateFormat("EEEE · d MMM", Locale.getDefault()).format(now.getTime()).toUpperCase(Locale.getDefault()));
+        try { int od = 0; String tdd = today(); for (JSONObject t : list) if (!t.optBoolean("done") && t.optString("date").compareTo(tdd) < 0) od++; JSONObject o = new JSONObject(Api.p(ctx).getString("wOd", "{}")); o.put(tdd, od); Api.p(ctx).edit().putString("wOd", o.toString()).apply(); } catch (Exception ignored) { }
         v.setViewVisibility(R.id.wEmpty, list.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
         v.setViewVisibility(R.id.wList, list.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
         pulse(ctx, v, now, doneN, left, list);
@@ -406,9 +427,9 @@ public class DayWidget extends AppWidgetProvider {
             v.setInt(nid, "setBackgroundResource", isT ? R.drawable.w_today : 0);
             String key = ym + (n < 10 ? "0" : "") + n;
             boolean past = key.compareTo(td) < 0;
-            v.setTextColor(nid, isT ? WHITE : in && past ? PAST : INK);
+            v.setTextColor(nid, isT ? WHITE : in && past ? PAST : in && busy.contains(key) ? ACC : INK);
             v.setViewVisibility(did, in && !past && busy.contains(key) ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
-            v.setTextColor(did, isT ? WHITE : ACC);
+            v.setInt(did, "setBackgroundColor", ACC);
         }
         int rows = (lead + days + 6) / 7;
         for (int r = 0; r < 6; r++) v.setViewVisibility(ctx.getResources().getIdentifier("r" + r, "id", ctx.getPackageName()), r < rows ? android.view.View.VISIBLE : android.view.View.GONE);
@@ -428,7 +449,11 @@ public class DayWidget extends AppWidgetProvider {
             int nid = ctx.getResources().getIdentifier("s" + i, "id", ctx.getPackageName());
             boolean in = n >= 1 && n <= days, isT = in && n == todayN;
             String key = ym + (n < 10 ? "0" : "") + n;
-            v.setTextViewText(nid, in ? String.valueOf(n) : "");
+            if (in && !isT && key.compareTo(td) >= 0 && busy.contains(key)) {
+                android.text.SpannableString u = new android.text.SpannableString(String.valueOf(n));
+                u.setSpan(new android.text.style.UnderlineSpan(), 0, u.length(), 0);
+                v.setTextViewText(nid, u);
+            } else v.setTextViewText(nid, in ? String.valueOf(n) : "");
             if (in) v.setOnClickPendingIntent(nid, openSite(ctx, "?day=" + key + "#calendar", 1100 + i));
             v.setInt(nid, "setBackgroundResource", isT ? R.drawable.w_today : 0);
             // busy future days in orange instead of a dot, to save room

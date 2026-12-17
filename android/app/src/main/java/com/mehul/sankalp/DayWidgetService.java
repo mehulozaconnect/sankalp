@@ -67,7 +67,7 @@ public class DayWidgetService extends RemoteViewsService {
                 v.setTextViewText(R.id.tTitle, st);
             } else v.setTextViewText(R.id.tTitle, t.optString("title"));
             if (compact) v.setInt(R.id.tTitle, "setMaxLines", 1);
-            v.setTextColor(R.id.tTitle, done ? 0xFF9AA8C2 : 0xFF0D1B3E);
+            v.setTextColor(R.id.tTitle, done ? 0x80FFFFFF : 0xFFFFFFFF);
             StringBuilder meta = new StringBuilder();
             boolean late = !done && !date.isEmpty() && date.compareTo(td) < 0;
             if (late) meta.append("Overdue");
@@ -77,14 +77,14 @@ public class DayWidgetService extends RemoteViewsService {
             if (!tag.isEmpty()) { if (meta.length() > 0) meta.append(" · "); meta.append("#").append(tag); }
             v.setTextViewText(R.id.tMeta, meta.toString());
             v.setViewVisibility(R.id.tMeta, meta.length() == 0 ? android.view.View.GONE : android.view.View.VISIBLE);
-            v.setTextColor(R.id.tMeta, late ? 0xFFC8372B : 0xFF8A8170);
+            v.setTextColor(R.id.tMeta, late ? 0xFFFF9B8F : 0xFFD6C8E2);
             String time = t.optString("time", "");
             v.setTextViewText(R.id.tTime, time.isEmpty() ? "" : ampm(time).replace(" AM", "a").replace(" PM", "p"));
-            v.setTextColor(R.id.tTime, late ? 0xFFC8372B : 0xFF8A8170);
+            v.setTextColor(R.id.tTime, late ? 0xFFFF9B8F : 0xFFD6C8E2);
             int pr = t.optInt("p", 4);
-            v.setInt(R.id.tRing, "setBackgroundResource", done ? R.drawable.w_ring_done : R.drawable.w_ring_p4);
+            v.setInt(R.id.tRing, "setBackgroundResource", done ? R.drawable.w_tagdone : pr == 1 ? R.drawable.w_tag1 : pr == 2 ? R.drawable.w_tag2 : pr == 3 ? R.drawable.w_tag3 : R.drawable.w_tag4);
             v.setTextViewText(R.id.tRing, done ? "✓" : pr >= 1 && pr <= 3 ? "P" + pr : "");
-            v.setTextColor(R.id.tRing, done ? 0xFFFFFFFF : 0xFF121826);
+            v.setTextColor(R.id.tRing, done ? 0xFF13301F : 0xFFFFFFFF);
             v.setViewVisibility(R.id.tRing, peek ? android.view.View.GONE : android.view.View.VISIBLE);
             v.setOnClickFillInIntent(R.id.tRing, new Intent().putExtra("id", t.optString("id")).putExtra("do", "toggle"));
             v.setOnClickFillInIntent(R.id.tText, new Intent().putExtra("id", t.optString("id")).putExtra("do", "open"));
