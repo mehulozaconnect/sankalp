@@ -232,14 +232,14 @@ public class Insights {
             int cg = (int) Math.min(7, Math.max(0, (tNowMs - a) / len));
             SimpleDateFormat hm = new SimpleDateFormat("h:mm", Locale.ENGLISH), ap = new SimpleDateFormat("h:mm a", Locale.ENGLISH);
             List<String> L = new ArrayList<>();
-            for (int i = cg; i < 8 && L.size() < 3; i++) {
+            for (int i = cg; i < 8 && L.size() < 1; i++) {
                 int ci = night ? nOrder[(nStart[wd] + i) % 7] : (dayStart[wd] + i) % 7;
                 long s0 = a + Math.round(i * len), s1 = a + Math.round((i + 1) * len);
                 String mark = "";
                 if (!night && i + 1 == rahu[wd]) mark += " 👹";
                 if (!night && (i + 1 == kaalV[wd] || i + 1 == vaarV[wd])) mark += " ❌";
                 String tt = hm.format(new java.util.Date(s0)) + (ap.format(new java.util.Date(s0)).endsWith("AM") ? "a" : "p");
-                L.add(CN[ci] + " · " + CQ[ci] + "|" + tt + mark);
+                L.add(CN[ci] + " · " + CQ[ci] + "|" + "till " + hm.format(new java.util.Date(s1)) + (ap.format(new java.util.Date(s1)).endsWith("AM") ? "a" : "p") + mark);
             }
             int ti = pidx(rise, 0);
             String[] TN = { "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi" };
@@ -300,15 +300,15 @@ public class Insights {
         Bitmap b = Bitmap.createBitmap(Math.max(60, wpx), Math.max(30, hpx), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
         if (c.lines != null) {
-            float lh = hpx / (float) Math.max(3, c.lines.length);
+            float lh = c.lines.length == 1 ? hpx : hpx / (float) Math.max(3, c.lines.length);
             for (int i = 0; i < c.lines.length; i++) {
                 String[] pr = c.lines[i].split("\\|", 2);
                 Paint l = new Paint(Paint.ANTI_ALIAS_FLAG), r = new Paint(Paint.ANTI_ALIAS_FLAG);
-                float ts = (i == 0 ? 13f : 12f) * dens;
+                float ts = (c.lines.length == 1 ? 18f : i == 0 ? 13f : 12f) * dens;
                 l.setTextSize(ts); r.setTextSize(ts);
                 l.setColor(i == 0 ? 0xFFFFB45C : 0xFFCFC4DE); r.setColor(i == 0 ? 0xFFFFFFFF : 0xFFCFC4DE);
                 if (i == 0) { l.setFakeBoldText(true); r.setFakeBoldText(true); }
-                float y = lh * i + lh * 0.72f;
+                float y = c.lines.length == 1 ? hpx / 2f + ts * 0.35f : lh * i + lh * 0.72f;
                 String rt = pr.length > 1 ? pr[1] : "";
                 r.setTextAlign(Paint.Align.RIGHT);
                 cv.drawText(rt, wpx - 2 * dens, y, r);
