@@ -42,6 +42,7 @@ public class DayWidget extends AppWidgetProvider {
     @Override
     public void onReceive(Context ctx, Intent i) {
         super.onReceive(ctx, i);
+        if (ACT_REFRESH.equals(i.getAction())) { render(ctx); return; }
         if (ACT_MON.equals(i.getAction())) {
             int d = i.getIntExtra("d", 0);
             SharedPreferences p = Api.p(ctx);
@@ -97,7 +98,7 @@ public class DayWidget extends AppWidgetProvider {
             JSONObject t = a.optJSONObject(i);
             if (t == null) continue;
             String d = t.optString("date", "");
-            if (t.optBoolean("done")) continue;
+            if (t.optBoolean("done")) { if (System.currentTimeMillis() - t.optLong("doneAt", 0) < 3 * 60000L) done.add(t); continue; }
             if (!d.isEmpty() && d.compareTo(td) <= 0) open.add(t);
         }
         open.sort((x, y) -> {
@@ -140,6 +141,14 @@ public class DayWidget extends AppWidgetProvider {
         c.put("done", nowDone).put("doneAt", nowDone ? System.currentTimeMillis() : 0);
         Api.p(ctx).edit().putString("wTasks", a.toString()).apply();
         render(ctx);
+        if (nowDone) {
+            // redraw once the 3 minutes are up, so the struck-through task leaves the list
+            try {
+                android.app.AlarmManager am = (android.app.AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+                Intent up = new Intent(ctx, DayWidget.class).setAction(ACT_REFRESH);
+                am.set(android.app.AlarmManager.RTC, System.currentTimeMillis() + 3 * 60000L + 2000, PendingIntent.getBroadcast(ctx, 50, up, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+            } catch (Exception ignored) { }
+        }
         String name = c.getString("name");
         if (nowDone && c.optBoolean("rep")) {
             long now = System.currentTimeMillis();

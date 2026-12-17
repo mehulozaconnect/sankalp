@@ -39,7 +39,7 @@ public class DayWidgetService extends RemoteViewsService {
         @Override public RemoteViews getLoadingView() { return null; }
         @Override public int getViewTypeCount() { return 3; }
         @Override public long getItemId(int i) { return i == upFrom && !compact ? -1 : i < rows.size() ? rows.get(i).optString("id").hashCode() : i; }
-        @Override public boolean hasStableIds() { return true; }
+        @Override public boolean hasStableIds() { return false; }
 
         @Override
         public RemoteViews getViewAt(int i) {
@@ -61,7 +61,11 @@ public class DayWidgetService extends RemoteViewsService {
             }
             boolean done = t.optBoolean("done");
             String td = DayWidget.today(), date = t.optString("date", "");
-            v.setTextViewText(R.id.tTitle, t.optString("title"));
+            if (done) {
+                android.text.SpannableString st = new android.text.SpannableString(t.optString("title"));
+                st.setSpan(new android.text.style.StrikethroughSpan(), 0, st.length(), 0);
+                v.setTextViewText(R.id.tTitle, st);
+            } else v.setTextViewText(R.id.tTitle, t.optString("title"));
             if (compact) v.setInt(R.id.tTitle, "setMaxLines", 1);
             v.setTextColor(R.id.tTitle, done ? 0xFF9AA8C2 : 0xFF0D1B3E);
             StringBuilder meta = new StringBuilder();

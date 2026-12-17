@@ -19,7 +19,7 @@ public class WidgetTapActivity extends Activity {
                 final android.content.Context app = getApplicationContext();
                 String title = "";
                 try { org.json.JSONArray a = DayWidget.cached(app); for (int k = 0; k < a.length(); k++) if (id.equals(a.getJSONObject(k).optString("id"))) title = a.getJSONObject(k).optString("title"); } catch (Exception ignored) { }
-                android.widget.Toast.makeText(app, "✓ Done: " + title, android.widget.Toast.LENGTH_SHORT).show();
+                if (!title.isEmpty()) android.widget.Toast.makeText(app, "✓ " + title + " · tap again to undo", android.widget.Toast.LENGTH_SHORT).show();
                 new Thread(() -> {
                     String err = null;
                     try { DayWidget.toggle(app, id); } catch (Exception e) { err = e.getMessage(); Api.p(app).edit().putString("lastErr", "Widget: " + err).apply(); }
