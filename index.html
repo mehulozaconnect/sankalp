@@ -4447,7 +4447,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.18.3';
+const APPV = '6.18.4';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -4992,16 +4992,16 @@ function pickWhen(t) {
   <div class="grid2"><div class="field" style="margin:0"><label for="wDate">Date</label><input class="inp" type="date" id="wDate" value="${date || ''}"></div><div class="field" style="margin:0"><label for="wTime">Time</label><input class="inp" type="time" id="wTime" value="${t.time || ''}"></div></div>
   ${t.repeat ? `<div class="field" style="margin-top:14px"><span class="flabel">Repeats ${esc(repeatLabel(t.repeat))}. Change</span><div class="seg" id="wScope"><button type="button" data-k="one" class="on">Only this time</button><button type="button" data-k="all">This and future</button></div>
   <div class="grid2" id="wFut" style="margin-top:10px"><div class="field" style="margin:0"><label for="wFT">Next ones at</label><input class="inp" type="time" id="wFT" value="${t.baseTime || t.time || ''}"></div><p class="sub" style="margin:22px 0 0;font-size:13px">Later repeats keep this time</p></div></div>` : ''}
-  <div class="setrow" style="border:0"><span class="l"><b>This evening</b><span>Shows under Evening in Today</span></span><button type="button" class="switch${t.evening ? ' on' : ''}" id="wEve" role="switch" aria-checked="${t.evening}" aria-label="This evening"></button></div>`);
-  const sync = () => { $$('#wQ button').forEach(b => b.classList.toggle('on', b.dataset.q === sel())); $('#wDate').value = date || ''; };
+  <div class="setrow" id="wEveRow" style="border:0"><span class="l"><b>This evening</b><span>Shows under Evening in Today</span></span><button type="button" class="switch${t.evening ? ' on' : ''}" id="wEve" role="switch" aria-checked="${t.evening}" aria-label="This evening"></button></div>`);
+  const sync = () => { $$('#wQ button').forEach(b => b.classList.toggle('on', b.dataset.q === sel())); $('#wDate').value = date || ''; const isTd = date === td && !some; $('#wEveRow').style.display = isTd ? '' : 'none'; if (!isTd) $('#wEve').classList.remove('on'); };
   $$('#wQ button').forEach(b => b.onclick = () => { const q = b.dataset.q; some = q === 'someday'; date = q === 'today' ? td : q === 'tomorrow' ? addDays(td, 1) : q === 'nextweek' ? nextWeekday(1, false) : null; sync(); });
   $('#wDate').onchange = e => { date = e.target.value || null; some = false; sync(); };
-  $('#wEve').onclick = e => { e.currentTarget.classList.toggle('on'); };
+  $('#wEve').onclick = e => { e.currentTarget.classList.toggle('on'); }; sync();
   let scope = 'one'; $$('#wScope button').forEach(b => b.onclick = () => { scope = b.dataset.k; $$('#wScope button').forEach(z => z.classList.toggle('on', z === b)); $('#wFut').style.display = scope === 'one' ? '' : 'none'; });
   $('#wOk').onclick = () => {
     const oldTime = t.time; let rf = ''; if (some) { t.someday = true; t.date = null; } else { if (date !== t.date) { setDate(t, date); if (t.repeat && scope === 'all') rf = repFollow(t); } t.someday = false; }
     t.time = $('#wTime').value || null;
-    if (t.repeat) { if (scope === 'one') { const ft = $('#wFT').value || oldTime || null; if (ft && ft !== t.time) t.baseTime = ft; else delete t.baseTime; } else delete t.baseTime; } if (t.time && !t.date && !t.someday) setDate(t, td); t.evening = $('#wEve').classList.contains('on');
+    if (t.repeat) { if (scope === 'one') { const ft = $('#wFT').value || oldTime || null; if (ft && ft !== t.time) t.baseTime = ft; else delete t.baseTime; } else delete t.baseTime; } if (t.time && !t.date && !t.someday) setDate(t, td); t.evening = t.date === td && !t.someday && $('#wEve').classList.contains('on');
     if (t.time && !t.reminders.length) { t.reminders = [0]; askNotify(); }
     applyAndRefresh(t); if (rf) toast(`Repeat moved too: ${rf}`); else if (t.repeat && t.baseTime) toast(`Just this time at ${fmtTime(t.time)} · next ones at ${fmtTime(t.baseTime)}`);
   };
