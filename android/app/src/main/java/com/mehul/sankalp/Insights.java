@@ -25,7 +25,7 @@ public class Insights {
 
     /** One card: a title line, a corner note, the series to draw, its labels, a takeaway line. */
     static final class Card {
-        String title, sub; double[] v; String[] labels; int now = -1; boolean bars; int color; Double lo, hi;
+        String title, sub; String[] lines; double[] v; String[] labels; int now = -1; boolean bars; int color; Double lo, hi;
         Card(String title, String sub, double[] v, String[] labels, int now, boolean bars, int color) { this.title = title; this.sub = sub; this.v = v; this.labels = labels; this.now = now; this.bars = bars; this.color = color; }
     }
 
@@ -47,6 +47,31 @@ public class Insights {
                 String s = Api.http("GET", u, null, null, null);
                 new JSONObject(s);
                 p.edit().putString("insAq", s).apply();
+            } catch (Exception ignored) { }
+        }
+        if (force || now - p.getLong("insMtAt", 0) > 2 * 3600000L) {
+            try {
+                double au = new JSONObject(Api.http("GET", "https://api.gold-api.com/price/XAU", null, null, null)).getDouble("price");
+                double ag = new JSONObject(Api.http("GET", "https://api.gold-api.com/price/XAG", null, null, null)).getDouble("price");
+                String day = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new java.util.Date());
+                JSONObject h = json(ctx, "insMt");
+                h.put(day, new JSONArray().put(au).put(ag));
+                java.util.List<String> ks = new ArrayList<>(); java.util.Iterator<String> it = h.keys(); while (it.hasNext()) ks.add(it.next());
+                java.util.Collections.sort(ks);
+                for (int i = 0; i < ks.size() - 30; i++) h.remove(ks.get(i));
+                p.edit().putString("insMt", h.toString()).putLong("insMtAt", now).apply();
+            } catch (Exception ignored) { }
+        }
+        if (force || now - p.getLong("insNwAt", 0) > 30 * 60000L) {
+            try {
+                String x = Api.http("GET", "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en", null, null, null);
+                JSONArray a = new JSONArray();
+                java.util.regex.Matcher m = java.util.regex.Pattern.compile("<item>.*?<title>(.*?)</title>", java.util.regex.Pattern.DOTALL).matcher(x);
+                while (m.find() && a.length() < 9) {
+                    String t = m.group(1).replace("<![CDATA[", "").replace("]]>", "").replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">").trim();
+                    if (!t.isEmpty()) a.put(t);
+                }
+                if (a.length() > 0) p.edit().putString("insNw", a.toString()).putLong("insNwAt", now).apply();
             } catch (Exception ignored) { }
         }
         if (force || now - p.getLong("insFxAt", 0) > 6 * 3600000L) {
@@ -173,6 +198,40 @@ public class Insights {
                 out.add(new Card("💱 USD → INR · " + String.format(Locale.US, "%.2f", last), sub, fx, new String[] { "30d", "15d", "today" }, fx.length - 1, false, 0xFF8FD3FF));
             }
         } catch (Exception ignored) { }
+        // 11-12. Gold and silver (India estimate: world price + 6% duty + 3% GST)
+        try {
+            JSONObject h = json(ctx, "insMt");
+            JSONObject rates = json(ctx, "insFx").optJSONObject("rates");
+            double inr = 0;
+            if (rates != null) { List<String> d = new ArrayList<>(); java.util.Iterator<String> it = rates.keys(); while (it.hasNext()) d.add(it.next()); java.util.Collections.sort(d); if (!d.isEmpty()) inr = rates.getJSONObject(d.get(d.size() - 1)).optDouble("INR"); }
+            List<String> ks = new ArrayList<>(); java.util.Iterator<String> it = h.keys(); while (it.hasNext()) ks.add(it.next()); java.util.Collections.sort(ks);
+            if (inr > 0 && !ks.isEmpty()) {
+                double k = inr / 31.1035 * 1.06 * 1.03;
+                for (int m = 0; m < 2; m++) {
+                    double unit = m == 0 ? 10 : 1000;
+                    int n = Math.max(2, ks.size());
+                    double[] v = new double[n];
+                    for (int i = 0; i < n; i++) v[i] = h.getJSONArray(ks.get(Math.min(i, ks.size() - 1))).getDouble(m) * k * unit;
+                    double last = v[n - 1], first = v[0];
+                    String price = "₹" + String.format(new Locale("en", "IN"), "%,d", Math.round(last));
+                    String sub = ks.size() < 2 ? (m == 0 ? "24K per 10 g" : "per kg") + " · India estimate · trend builds daily"
+                            : (last >= first ? "Up " : "Down ") + "₹" + String.format(new Locale("en", "IN"), "%,d", Math.round(Math.abs(last - first))) + " in " + (ks.size() - 1) + " days · " + (m == 0 ? "24K, 10 g" : "1 kg");
+                    out.add(new Card(m == 0 ? "🪙 Gold · " + price : "🥈 Silver · " + price, sub, v, new String[] { ks.size() + "d", "today" }, n - 1, false, m == 0 ? 0xFFFFD36B : 0xFFD9DEE8));
+                }
+            }
+        } catch (Exception ignored) { }
+        // 13. India headlines
+        try {
+            JSONArray a = new JSONArray(Api.p(ctx).getString("insNw", "[]"));
+            for (int g = 0; g + 1 < a.length() && g < 6; g += 3) {
+                List<String> L = new ArrayList<>();
+                for (int i = g; i < Math.min(g + 3, a.length()); i++) { String t = a.getString(i); int d = t.lastIndexOf(" - "); L.add(d > 20 ? t.substring(0, d) : t); }
+                long age = (System.currentTimeMillis() - Api.p(ctx).getLong("insNwAt", 0)) / 60000;
+                Card c = new Card("📰 India news", age < 60 ? "Updated " + Math.max(1, age) + " min ago" : "Updated " + age / 60 + " h ago", new double[] { 0, 0 }, new String[0], -1, false, 0xFFFFFFFF);
+                c.lines = L.toArray(new String[0]);
+                out.add(c);
+            }
+        } catch (Exception ignored) { }
         return out;
     }
 
@@ -194,6 +253,18 @@ public class Insights {
     static Bitmap draw(Card c, int wpx, int hpx, float dens) {
         Bitmap b = Bitmap.createBitmap(Math.max(60, wpx), Math.max(30, hpx), Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);
+        if (c.lines != null) {
+            Paint t = new Paint(Paint.ANTI_ALIAS_FLAG); t.setColor(0xFFFFFFFF); t.setTextSize(11.5f * dens);
+            Paint dot = new Paint(Paint.ANTI_ALIAS_FLAG); dot.setColor(0xFFFFB45C);
+            float lh = Math.min(hpx / (float) c.lines.length, 22 * dens), y0 = lh * 0.7f;
+            for (int i = 0; i < c.lines.length; i++) {
+                float y = y0 + i * lh;
+                cv.drawCircle(4 * dens, y - 4 * dens, 2.2f * dens, dot);
+                String s = android.text.TextUtils.ellipsize(c.lines[i], new android.text.TextPaint(t), wpx - 14 * dens, android.text.TextUtils.TruncateAt.END).toString();
+                cv.drawText(s, 12 * dens, y, t);
+            }
+            return b;
+        }
         float lab = 11 * dens, top = 6 * dens, bot = hpx - lab - 4 * dens, left = 4 * dens, right = wpx - 6 * dens;
         int n = c.v.length;
         double lo = c.lo != null ? c.lo : Double.MAX_VALUE, hi = c.hi != null ? c.hi : -Double.MAX_VALUE;
