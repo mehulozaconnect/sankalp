@@ -62,18 +62,6 @@ public class Insights {
                 p.edit().putString("insMt", h.toString()).putLong("insMtAt", now).apply();
             } catch (Exception ignored) { }
         }
-        if (force || now - p.getLong("insNwAt", 0) > 30 * 60000L) {
-            try {
-                String x = Api.http("GET", "https://news.google.com/rss?hl=en-IN&gl=IN&ceid=IN:en", null, null, null);
-                JSONArray a = new JSONArray();
-                java.util.regex.Matcher m = java.util.regex.Pattern.compile("<item>.*?<title>(.*?)</title>", java.util.regex.Pattern.DOTALL).matcher(x);
-                while (m.find() && a.length() < 9) {
-                    String t = m.group(1).replace("<![CDATA[", "").replace("]]>", "").replace("&amp;", "&").replace("&quot;", "\"").replace("&#39;", "'").replace("&apos;", "'").replace("&lt;", "<").replace("&gt;", ">").trim();
-                    if (!t.isEmpty()) a.put(t);
-                }
-                if (a.length() > 0) p.edit().putString("insNw", a.toString()).putLong("insNwAt", now).apply();
-            } catch (Exception ignored) { }
-        }
         if (force || now - p.getLong("insFxAt", 0) > 6 * 3600000L) {
             try {
                 Calendar c = Calendar.getInstance(); c.add(Calendar.DAY_OF_MONTH, -32);
@@ -220,19 +208,34 @@ public class Insights {
                 }
             }
         } catch (Exception ignored) { }
-        // 13. India headlines
+        // 13. Moon and tithi (computed on the phone, no internet)
         try {
-            JSONArray a = new JSONArray(Api.p(ctx).getString("insNw", "[]"));
-            for (int g = 0; g + 1 < a.length() && g < 6; g += 3) {
-                List<String> L = new ArrayList<>();
-                for (int i = g; i < Math.min(g + 3, a.length()); i++) { String t = a.getString(i); int d = t.lastIndexOf(" - "); L.add(d > 20 ? t.substring(0, d) : t); }
-                long age = (System.currentTimeMillis() - Api.p(ctx).getLong("insNwAt", 0)) / 60000;
-                Card c = new Card("📰 India news", age < 60 ? "Updated " + Math.max(1, age) + " min ago" : "Updated " + age / 60 + " h ago", new double[] { 0, 0 }, new String[0], -1, false, 0xFFFFFFFF);
-                c.lines = L.toArray(new String[0]);
-                out.add(c);
-            }
+            long t0 = System.currentTimeMillis();
+            double e0 = elong(t0);
+            int ti = (int) Math.floor(e0 / 12.0);
+            long end = t0; while (end - t0 < 3 * 86400000L && (int) Math.floor(elong(end) / 12.0) == ti) end += 10 * 60000L;
+            String[] nm = { "Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi" };
+            String name = ti == 14 ? "Purnima" : ti == 29 ? "Amavasya" : (ti < 15 ? "Shukla " : "Krishna ") + nm[ti % 15];
+            double[] v = new double[31];
+            for (int i = 0; i <= 30; i++) v[i] = (1 - Math.cos(Math.toRadians(elong(t0 + i * 86400000L)))) / 2 * 100;
+            int full = -1, nw = -1;
+            for (int i = 1; i <= 30; i++) { if (full < 0 && v[i] >= v[i - 1] && (i == 30 || v[i] >= v[i + 1]) && v[i] > 90) full = i; if (nw < 0 && v[i] <= v[i - 1] && (i == 30 || v[i] <= v[i + 1]) && v[i] < 10) nw = i; }
+            String nx = full >= 0 && (nw < 0 || full < nw) ? "Purnima in " + full + (full == 1 ? " day" : " days") : nw >= 0 ? "Amavasya in " + nw + (nw == 1 ? " day" : " days") : "";
+            String till = "till " + new SimpleDateFormat("h:mm a, EEE", Locale.ENGLISH).format(new java.util.Date(end));
+            Card c = new Card("🌙 " + name, till + (nx.isEmpty() ? "" : " · " + nx), v, new String[] { "today", "15d", "30d" }, 0, false, 0xFFE8E2FF);
+            c.lo = 0.0; c.hi = 100.0; out.add(c);
         } catch (Exception ignored) { }
         return out;
+    }
+
+    /** Moon minus sun longitude in degrees (0-360), low-precision formulas, good to a few minutes for tithi. */
+    static double elong(long ms) {
+        double d = ms / 86400000.0 + 2440587.5 - 2451545.0, r = Math.PI / 180;
+        double L = 280.460 + 0.9856474 * d, g = (357.528 + 0.9856003 * d) * r;
+        double ls = L + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g);
+        double Lm = 218.316 + 13.176396 * d, Mm = (134.963 + 13.064993 * d) * r, D = (Lm - L) * r;
+        double lm = Lm + 6.289 * Math.sin(Mm) + 1.274 * Math.sin(2 * D - Mm) + 0.658 * Math.sin(2 * D) + 0.214 * Math.sin(2 * Mm) - 0.186 * Math.sin(g);
+        double e = (lm - ls) % 360; return e < 0 ? e + 360 : e;
     }
 
     static int clamp(int v, int a, int b) { return Math.max(a, Math.min(b, v)); }
