@@ -355,6 +355,11 @@ public class DayWidget extends AppWidgetProvider {
             if (!cards.isEmpty()) {
                 int k = Insights.index(ctx, cards.size(), false);
                 Insights.Card cd = cards.get(k);
+                long se = Api.p(ctx).getLong("insSlotEnd", 0);
+                if (se > System.currentTimeMillis()) {
+                    android.app.AlarmManager am2 = (android.app.AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+                    am2.set(android.app.AlarmManager.RTC, se + 30000, PendingIntent.getBroadcast(ctx, 52, new Intent(ctx, DayWidget.class).setAction(ACT_REFRESH), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+                }
                 float dens = ctx.getResources().getDisplayMetrics().density;
                 int cw = Math.round((Math.max(250, wdp) * 0.46f - 32) * dens), ch = Math.round(58 * dens);
                 v.setTextViewText(R.id.wWxIcon, cd.title);
