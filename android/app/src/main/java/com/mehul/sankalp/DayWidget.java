@@ -21,7 +21,7 @@ import java.util.Set;
 
 /** Home screen widget: this month on the left with weather under it, today's Dayline tasks on the right. Tap a ring to mark done, + to add a task. */
 public class DayWidget extends AppWidgetProvider {
-    static final String ACT_TOGGLE = "com.mehul.sankalp.W_TOGGLE", ACT_REFRESH = "com.mehul.sankalp.W_REFRESH";
+    static final String ACT_MON = "com.mehul.sankalp.W_MON", ACT_TOGGLE = "com.mehul.sankalp.W_TOGGLE", ACT_REFRESH = "com.mehul.sankalp.W_REFRESH";
     static final int INK = 0xFFFFFFFF, PAST = 0xFF7A849A, WHITE = 0xFF121826, RED = 0xFFD9483B, ACC = 0xFFF2A33A;
     // Malad West, Mumbai
     static final String WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=19.187&longitude=72.848&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1";
@@ -42,6 +42,14 @@ public class DayWidget extends AppWidgetProvider {
     @Override
     public void onReceive(Context ctx, Intent i) {
         super.onReceive(ctx, i);
+        if (ACT_MON.equals(i.getAction())) {
+            int d = i.getIntExtra("d", 0);
+            SharedPreferences p = Api.p(ctx);
+            int off = d == 0 ? 0 : Math.max(-24, Math.min(24, p.getInt("wMonOff", 0) + d));
+            p.edit().putInt("wMonOff", off).putLong("wMonAt", System.currentTimeMillis()).apply();
+            render(ctx);
+            return;
+        }
         if (ACT_TOGGLE.equals(i.getAction())) {
             final String id = i.getStringExtra("id");
             if (id == null) return;
@@ -290,7 +298,9 @@ public class DayWidget extends AppWidgetProvider {
         for (int i = 0; i < a.length(); i++) { JSONObject t = a.optJSONObject(i); if (t != null && !t.optBoolean("done")) busy.add(t.optString("date")); }
         if (compact) weekPanel(ctx, v, now, busy); else monthPanel(ctx, v, now, busy);
         v.setOnClickPendingIntent(R.id.wGrid, openSite(ctx, "#plan", 41));
-        v.setOnClickPendingIntent(R.id.wHead, openSite(ctx, "#plan", 42));
+        v.setOnClickPendingIntent(R.id.wHead, monIntent(ctx, 0, 47));
+        v.setOnClickPendingIntent(R.id.wPrev, monIntent(ctx, -1, 48));
+        v.setOnClickPendingIntent(R.id.wNext, monIntent(ctx, 1, 49));
         // weather
         try {
             JSONObject w = new JSONObject(Api.p(ctx).getString("wx", "{}"));
@@ -330,13 +340,29 @@ public class DayWidget extends AppWidgetProvider {
         return v;
     }
 
-    static void monthPanel(Context ctx, RemoteViews v, Calendar now, Set<String> busy) {
-        v.setTextViewText(R.id.wMonth, new SimpleDateFormat("MMMM", Locale.getDefault()).format(now.getTime()));
-        v.setTextViewText(R.id.wYear, String.valueOf(now.get(Calendar.YEAR)));
+    static PendingIntent monIntent(Context ctx, int d, int code) {
+        Intent i = new Intent(ctx, DayWidget.class).setAction(ACT_MON).putExtra("d", d);
+        return PendingIntent.getBroadcast(ctx, code, i, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
+    }
+
+    /** The month on show: this one, or one the user moved to with the arrows (back to this month after 10 minutes). */
+    static Calendar shown(Context ctx, Calendar now) {
+        SharedPreferences p = Api.p(ctx);
+        int off = p.getInt("wMonOff", 0);
+        if (off != 0 && System.currentTimeMillis() - p.getLong("wMonAt", 0) > 10 * 60000L) { off = 0; p.edit().putInt("wMonOff", 0).apply(); }
         Calendar c = (Calendar) now.clone();
         c.set(Calendar.DAY_OF_MONTH, 1);
-        int lead = (c.get(Calendar.DAY_OF_WEEK) + 5) % 7, days = c.getActualMaximum(Calendar.DAY_OF_MONTH), todayN = now.get(Calendar.DAY_OF_MONTH);
-        String ym = new SimpleDateFormat("yyyy-MM-", Locale.US).format(now.getTime());
+        c.add(Calendar.MONTH, off);
+        return c;
+    }
+
+    static void monthPanel(Context ctx, RemoteViews v, Calendar now, Set<String> busy) {
+        Calendar c = shown(ctx, now);
+        v.setTextViewText(R.id.wMonth, new SimpleDateFormat("MMMM", Locale.getDefault()).format(c.getTime()));
+        v.setTextViewText(R.id.wYear, String.valueOf(c.get(Calendar.YEAR)));
+        String ym = new SimpleDateFormat("yyyy-MM-", Locale.US).format(c.getTime()), td = today();
+        boolean cur = td.startsWith(ym);
+        int lead = (c.get(Calendar.DAY_OF_WEEK) + 5) % 7, days = c.getActualMaximum(Calendar.DAY_OF_MONTH), todayN = cur ? now.get(Calendar.DAY_OF_MONTH) : -1;
         for (int i = 0; i < 42; i++) {
             int n = i - lead + 1;
             int nid = ctx.getResources().getIdentifier("n" + i, "id", ctx.getPackageName());
@@ -345,9 +371,10 @@ public class DayWidget extends AppWidgetProvider {
             v.setTextViewText(nid, in ? String.valueOf(n) : "");
             boolean isT = in && n == todayN;
             v.setInt(nid, "setBackgroundResource", isT ? R.drawable.w_today : 0);
-            v.setTextColor(nid, isT ? WHITE : in && n < todayN ? PAST : INK);
             String key = ym + (n < 10 ? "0" : "") + n;
-            v.setViewVisibility(did, in && n >= todayN && busy.contains(key) ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
+            boolean past = key.compareTo(td) < 0;
+            v.setTextColor(nid, isT ? WHITE : in && past ? PAST : INK);
+            v.setViewVisibility(did, in && !past && busy.contains(key) ? android.view.View.VISIBLE : android.view.View.INVISIBLE);
             v.setTextColor(did, isT ? WHITE : ACC);
         }
         int rows = (lead + days + 6) / 7;
@@ -358,11 +385,11 @@ public class DayWidget extends AppWidgetProvider {
     static void weekPanel(Context ctx, RemoteViews v, Calendar now, Set<String> busy) {
         v.setTextViewText(R.id.wBig, String.valueOf(now.get(Calendar.DAY_OF_MONTH)));
         v.setTextViewText(R.id.wDow, new SimpleDateFormat("EEEE", Locale.getDefault()).format(now.getTime()).toUpperCase(Locale.getDefault()));
-        v.setTextViewText(R.id.wMonS, new SimpleDateFormat("MMMM", Locale.getDefault()).format(now.getTime()));
-        Calendar c = (Calendar) now.clone();
-        c.set(Calendar.DAY_OF_MONTH, 1);
-        int lead = (c.get(Calendar.DAY_OF_WEEK) + 5) % 7, days = c.getActualMaximum(Calendar.DAY_OF_MONTH), todayN = now.get(Calendar.DAY_OF_MONTH);
-        String ym = new SimpleDateFormat("yyyy-MM-", Locale.US).format(now.getTime());
+        Calendar c = shown(ctx, now);
+        String ym = new SimpleDateFormat("yyyy-MM-", Locale.US).format(c.getTime()), td = today();
+        boolean cur = td.startsWith(ym);
+        v.setTextViewText(R.id.wMonS, new SimpleDateFormat(cur || c.get(Calendar.YEAR) == now.get(Calendar.YEAR) ? "MMMM" : "MMM yyyy", Locale.getDefault()).format(c.getTime()));
+        int lead = (c.get(Calendar.DAY_OF_WEEK) + 5) % 7, days = c.getActualMaximum(Calendar.DAY_OF_MONTH), todayN = cur ? now.get(Calendar.DAY_OF_MONTH) : -1;
         for (int i = 0; i < 42; i++) {
             int n = i - lead + 1;
             int nid = ctx.getResources().getIdentifier("s" + i, "id", ctx.getPackageName());
@@ -371,7 +398,7 @@ public class DayWidget extends AppWidgetProvider {
             v.setTextViewText(nid, in ? String.valueOf(n) : "");
             v.setInt(nid, "setBackgroundResource", isT ? R.drawable.w_today : 0);
             // busy future days in orange instead of a dot, to save room
-            v.setTextColor(nid, isT ? WHITE : !in ? INK : n < todayN ? PAST : busy.contains(key) ? ACC : INK);
+            v.setTextColor(nid, isT ? WHITE : !in ? INK : key.compareTo(td) < 0 ? PAST : busy.contains(key) ? ACC : INK);
         }
         int rows = (lead + days + 6) / 7;
         for (int r = 0; r < 6; r++) v.setViewVisibility(ctx.getResources().getIdentifier("sr" + r, "id", ctx.getPackageName()), r < rows ? android.view.View.VISIBLE : android.view.View.GONE);
