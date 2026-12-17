@@ -247,8 +247,10 @@ public class Insights {
             String tn = ti == 14 ? "Purnima" : ti == 29 ? "Amavasya" : (ti < 15 ? "Shukla " : "Krishna ") + TN[ti % 15];
             int tNow = pidx(tNowMs, 0);
             String sub = tNow == ti ? "Tithi till " + pend(tNowMs, 0) : (tNowMs > 0 ? "" : "") + (tNow == 14 ? "Purnima" : tNow == 29 ? "Amavasya" : TN[tNow % 15]) + " now · " + (night ? "night" : "day");
+            String fest = festival(rise, ti);
+            if (fest != null) sub = "✨ " + fest + " · " + sub;
             Card c = new Card("🪔 " + tn, sub, new double[] { 0, 0 }, new String[0], -1, false, 0xFFFFFFFF);
-            c.lines = L.toArray(new String[0]); out.add(c);
+            c.lines = L.toArray(new String[0]); out.add(0, c);
         } catch (Exception ignored) { }
         return out;
     }
@@ -263,6 +265,30 @@ public class Insights {
                 - 0.059 * Math.sin(2 * D - 2 * Mm) - 0.057 * Math.sin(2 * D - M - Mm) + 0.053 * Math.sin(2 * D + Mm) + 0.046 * Math.sin(2 * D - M)
                 + 0.041 * Math.sin(Mm - M) - 0.035 * Math.sin(D) - 0.031 * Math.sin(M + Mm) - 0.015 * Math.sin(2 * F - 2 * D) + 0.011 * Math.sin(Mm - 4 * D);
         return new double[] { nd(ls), nd(lm), 23.853 + d / 365.25 * 0.013969 };
+    }
+    /** Amanta month 0 = Chaitra ... 11 = Phalguna, from the sun's sidereal sign at the new moon that began it. */
+    static int month(long t) {
+        long x = t; double prev = nd(lon(x)[1] - lon(x)[0]);
+        for (int h = 0; h < 32 * 24; h++) { x -= 3600000L; double e = nd(lon(x)[1] - lon(x)[0]); if (e > prev + 180) break; prev = e; }
+        double[] a = lon(x); int sign = (int) (nd(a[0] - a[2]) / 30);
+        return (sign + 1) % 12;
+    }
+    static String festival(long rise, int ti) {
+        int m = month(rise);
+        String[][] F = { { "0", "8", "Ram Navami" }, { "1", "2", "Akshaya Tritiya" }, { "3", "14", "Guru Purnima" }, { "4", "14", "Raksha Bandhan" },
+            { "4", "22", "Janmashtami" }, { "5", "3", "Ganesh Chaturthi" }, { "6", "0", "Navratri begins" }, { "6", "9", "Dussehra" },
+            { "6", "27", "Dhanteras" }, { "6", "29", "Diwali" }, { "7", "0", "Govardhan Puja" }, { "7", "1", "Bhai Dooj" },
+            { "10", "4", "Vasant Panchami" }, { "10", "28", "Maha Shivratri" }, { "11", "14", "Holika Dahan" }, { "11", "15", "Holi" } };
+        int eve = pidx(rise + 11 * 3600000L, 0);
+        if (m == 6 && eve == 29 && ti != 29) return "Diwali";
+        if (m == 11 && eve == 14 && ti != 14) return "Holika Dahan";
+        for (String[] f : F) if (Integer.parseInt(f[0]) == m && Integer.parseInt(f[1]) == ti) return f[2];
+        if (ti == 10 || ti == 25) return "Ekadashi";
+        if (ti == 14) return "Purnima";
+        if (ti == 29) return "Amavasya";
+        if (ti == 18) return "Sankashti Chaturthi";
+        if (ti == 12 || ti == 27) return "Pradosh";
+        return null;
     }
     static double nd(double x) { x %= 360; return x < 0 ? x + 360 : x; }
     /** 0 tithi (0-29), 1 nakshatra, 2 yoga (0-26), 3 karana (0-59). */
@@ -290,9 +316,8 @@ public class Insights {
     /** Which card to show: moves on every 30 minutes, or when tapped. */
     static int index(Context ctx, int n, boolean next) {
         SharedPreferences p = Api.p(ctx);
-        int i = p.getInt("insIdx", 0);
-        long at = p.getLong("insAt", 0), now = System.currentTimeMillis();
-        if (next || now - at > 30 * 60000L) { i = (i + 1) % Math.max(1, n); p.edit().putInt("insIdx", i).putLong("insAt", now).apply(); }
+        int i = p.getInt("insIdx2", 0);
+        if (next) { i = (i + 1) % Math.max(1, n); p.edit().putInt("insIdx2", i).apply(); }
         return n == 0 ? 0 : i % n;
     }
 
