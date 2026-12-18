@@ -69,11 +69,19 @@ public class DayWidget extends AppWidgetProvider {
         try {
             long d0 = Sync.midnight(0);
             JSONArray out = new JSONArray();
+            // repeating tasks ticked from a notification leave a note until Dayline moves them on: count those as done here already
+            java.util.Map<String, Long> pd = new java.util.HashMap<>();
+            try {
+                JSONArray m = Api.list(ctx, "pdone");
+                for (int i = 0; i < m.length(); i++) { JSONObject v = m.getJSONObject(i).getJSONObject("d"); long at = v.optLong("at", 0); if (System.currentTimeMillis() - at < 2 * 86400000L) pd.put(v.optString("id") + "|" + v.optString("date"), at); }
+            } catch (Exception ignored) { }
             for (int i = 0; i < tasks.length(); i++) {
                 JSONObject row = tasks.getJSONObject(i), t = row.getJSONObject("d");
                 if (t.has("orig") && !t.isNull("orig") && !t.optBoolean("done")) continue;
                 String date = t.isNull("date") ? "" : t.optString("date", "");
                 boolean done = t.optBoolean("done", false);
+                Long pat = pd.get(t.optString("id") + "|" + date);
+                if (!done && pat != null) { done = true; t = new JSONObject(t.toString()).put("doneAt", pat); }
                 if (done && t.optLong("doneAt", 0) < d0) continue;
                 if (!done && date.isEmpty()) continue;
                 JSONArray tg = t.optJSONArray("tags");

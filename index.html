@@ -4476,7 +4476,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.18.5';
+const APPV = '6.18.6';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -6116,7 +6116,7 @@ function handleAction(d) {
     if (d.type === 'later') laterSheet(t, c);
     return;
   }
-  if (d.type === 'done' && t && !t.done) toggleDone(d.id);
+  if (d.type === 'done' && t && !t.done && !(t.repeat && d.at && t.date && t.date > ymd(new Date(d.at)))) toggleDone(d.id); // a repeating task already moved on (ticked from another device) is not ticked again
   if (d.type === 'snooze' && t) { const mn = +d.mins || 10; t.nagAt = 0; t.snoozeUntil = (d.at || Date.now()) + mn * 6e4; save(); pushClose(t.id); render(); toast(`Snoozed for ${mn} minutes`); }
   if (d.type === 'open' && t) taskSheet(d.id);
   if (d.type === 'resched' && t) { t.nagAt = 0; save(); pickWhen(t); }

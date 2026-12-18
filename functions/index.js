@@ -199,6 +199,16 @@ exports.act = onRequest({ region: REGION, cors: true, memory: '256MiB' }, async 
     }
     if (type === 'close') { res.status(200).send('ok'); return; }
     if (type !== 'seen') await db.doc(`pushs/${u}`).set({ acts: admin.firestore.FieldValue.arrayUnion(a) }, { merge: true });
+    // Done: save it to your tasks right away, so the app, the widget and your other devices show it without waiting for this phone's browser to open Dayline
+    if (type === 'done') {
+      try {
+        const ref = db.doc(`users/${u}/items/${ekey('task:' + a.id)}`); const s0 = await ref.get();
+        const v = s0.exists ? s0.data() : null; const t = v && !v.x && v.d ? JSON.parse(v.d) : null;
+        if (t && a.sub) { const c = (t.subs || []).find(x => x.id === a.sub); if (c && !c.d) { c.d = true; c.nagAt = 0; c.snoozeUntil = 0; await ref.set({ d: JSON.stringify(t), u: Date.now(), x: false, k: 'task' }, { merge: true }); } }
+        else if (t && t.repeat) await db.doc(`users/${u}/items/${ekey('pdone:' + at)}`).set({ d: JSON.stringify({ id: a.id, date: t.date || '', at }), u: Date.now(), x: false, k: 'pdone' });
+        else if (t && !t.done) { t.done = true; t.doneAt = at; t.nagAt = 0; t.snoozeUntil = 0; await ref.set({ d: JSON.stringify(t), u: Date.now(), x: false, k: 'task' }, { merge: true }); }
+      } catch (e) { console.warn('done save', e.message); }
+    }
     // close it on your other devices (they pick this up through sync)
     if (b.tag) await db.doc(`users/${u}/items/${ekey('pact:' + at + '-' + Math.random().toString(36).slice(2, 7))}`).set({ d: JSON.stringify({ tag: a.tag, id: a.id, sub: a.sub }), u: Date.now(), x: false, k: 'pact' });
     res.status(200).send('ok');
