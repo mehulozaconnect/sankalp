@@ -4476,7 +4476,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.18.6';
+const APPV = '6.18.7';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -7574,7 +7574,7 @@ function fuLogSheet(t) {
       if (sp.next) { if (!nx) nx = sp.next.text; if (!nd) nd = sp.next.date; ntime = sp.next.time; npri = sp.next.pri; }
       const body = (sp.next ? sp.body : out).replace(/[.\s]+$/, ''); const how = st.via.length ? st.via.map(k => verbs[k]).join(' and ') : '';
       const MO = { pos: 'positive outcome', more: 'needs more discussion', neg: 'not interested', resch: 'rescheduled', noshow: 'they did not show up', canc: 'cancelled' }; const meet = st.via.includes('meet');
-      const parts = [body || [meet ? [st.via.filter(k => k !== 'meet').map(k => verbs[k]).join(' and '), (st.via.length > 1 ? 'meeting ' : 'Meeting ') + (resp === 'no' ? 'did not happen' : 'done')].filter(Boolean).join(', ') : (how || 'Followed up'), meet ? (mo ? MO[mo] : '') : resp === 'no' ? (st.via.includes('call') && st.via.length === 1 ? 'no answer' : st.via.length && !st.via.includes('call') ? 'no reply yet' : 'no response') : ''].filter(Boolean).join(', '), body && resp === 'no' ? 'No response' : '', resp === 'yes' && st.topics.length ? 'Discussed ' + st.topics.join(', ').toLowerCase() : ''].filter(Boolean);
+      const parts = [[meet ? [st.via.filter(k => k !== 'meet').map(k => verbs[k]).join(' and '), (st.via.length > 1 ? 'meeting ' : 'Meeting ') + (resp === 'no' ? 'did not happen' : 'done')].filter(Boolean).join(', ') : (how || 'Followed up'), meet ? (mo ? MO[mo] : '') : resp === 'no' ? (st.via.includes('call') && st.via.length === 1 ? 'no answer' : st.via.length && !st.via.includes('call') ? 'no reply yet' : 'no response') : ''].filter(Boolean).join(', ') + (resp === 'yes' && st.via.includes('call') && !meet ? ' and spoke' : ''), resp === 'yes' && st.topics.length ? 'Discussed ' + st.topics.join(', ').toLowerCase() : '', body, nx ? 'Next: ' + nx.replace(/[.\s]+$/, '') + (nd ? ' (' + fmtShort(nd) + ')' : '') : ''].filter(Boolean);
       const line = `<div><b>Last Contacted - ${fuDDMM(today())}</b> - ${esc(parts.join('. ').replace(/\.\./g, '.'))}${/[.!?]$/.test(parts[parts.length - 1]) ? '' : '.'}</div><hr><div><br></div>`; const snap = JSON.stringify(t);
       t.notes = fuInsertLine(t.notes || '', line); delete t.fu; if (nd) { t.fu = { at: nd, time: ntime || t.time || null, via: [], topics: [], note: nx, set: Date.now() }; setDate(t, nd); if (ntime) t.time = ntime; if (npri) t.priority = npri; t.someday = false; if (!t.reminders.length) t.reminders = [0]; t.firedKeys = []; t.tags = (t.tags || []).filter(x => x !== 'hold'); } save(); closeSheet(true); fuRefresh(t, true); render();
       toast('Saved to Follow-ups', () => { const o = JSON.parse(snap), i = S.tasks.findIndex(x => x.id === o.id); if (i >= 0) S.tasks[i] = o; save(); fuRefresh(S.tasks[i], true); });
@@ -7587,6 +7587,8 @@ function fuSplitNext(txt) {
   const parts = String(txt || '').trim().split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean); if (!parts.length) return { body: '', next: null };
   const last = parts[parts.length - 1]; const dateish = /\b(today|tomorrow|tmrw|mon|tue|wed|thu|fri|sat|sun|monday|tuesday|wednesday|thursday|friday|saturday|sunday|next\s+week|in\s+\d+\s+(days?|weeks?)|\d{1,2}\s*(am|pm)|\d{1,2}[\/-]\d{1,2}|\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec))/i;
   if (!dateish.test(last)) return { body: parts.join(' '), next: null };
+  // only an instruction to yourself is a next step ("call him wed 12pm"), never what they said ("he will get back by next week")
+  if (!/^(and\s+|then\s+|also\s+)?(call|follow|reach|remind|ping|check|send|share|meet|chase|connect|email|mail|whatsapp|wa|message|text|speak|talk|discuss|schedule|set\s+up|ask)\b/i.test(last)) return { body: parts.join(' '), next: null };
   const r = parseTask(last); if (!r || !r.date) return { body: parts.join(' '), next: null };
   const txtNext = (r.title || '').replace(/^(and|then|also)\s+/i, '').replace(/[.\s]+$/, '');
   return { body: parts.slice(0, -1).join(' '), next: { text: txtNext ? txtNext[0].toUpperCase() + txtNext.slice(1) : 'Follow up', date: r.date, time: r.time || null, pri: r.priority || null } };
