@@ -21,7 +21,7 @@ import java.util.Set;
 
 /** Home screen widget: this month on the left with weather under it, today's Dayline tasks on the right. Tap a ring to mark done, + to add a task. */
 public class DayWidget extends AppWidgetProvider {
-    static final String ACT_MON = "com.mehul.sankalp.W_MON", ACT_TOGGLE = "com.mehul.sankalp.W_TOGGLE", ACT_REFRESH = "com.mehul.sankalp.W_REFRESH", ACT_NEXT = "com.mehul.sankalp.W_NEXT";
+    static final String ACT_MON = "com.mehul.sankalp.W_MON", ACT_TOGGLE = "com.mehul.sankalp.W_TOGGLE", ACT_REFRESH = "com.mehul.sankalp.W_REFRESH", ACT_NEXT = "com.mehul.sankalp.W_NEXT", ACT_SYNC = "com.mehul.sankalp.W_SYNC";
     static final int INK = 0xFFFFFFFF, PAST = 0xFF7D6E93, WHITE = 0xFF2A1730, RED = 0xFFFF9B8F, ACC = 0xFFFFD7A8;
     // Malad West, Mumbai
     static final String WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=19.187&longitude=72.848&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1";
@@ -44,6 +44,12 @@ public class DayWidget extends AppWidgetProvider {
     public void onReceive(Context ctx, Intent i) {
         super.onReceive(ctx, i);
         if (ACT_REFRESH.equals(i.getAction())) { render(ctx); return; }
+        if (ACT_SYNC.equals(i.getAction())) {
+            final Context app = ctx.getApplicationContext(); final PendingResult pr = goAsync();
+            android.widget.Toast.makeText(app, "Refreshing…", android.widget.Toast.LENGTH_SHORT).show();
+            new Thread(() -> { try { if (Api.linked(app)) { cache(app, Api.list(app, "task")); cacheProjects(app); } } catch (Exception ignored) { } render(app); pr.finish(); }).start();
+            return;
+        }
         if (ACT_NEXT.equals(i.getAction())) { Insights.index(ctx, 1000, true); render(ctx); return; }
         if (ACT_MON.equals(i.getAction())) {
             int d = i.getIntExtra("d", 0);
@@ -391,7 +397,7 @@ public class DayWidget extends AppWidgetProvider {
         v.setViewVisibility(R.id.wEmpty, list.isEmpty() ? android.view.View.VISIBLE : android.view.View.GONE);
         v.setViewVisibility(R.id.wList, list.isEmpty() ? android.view.View.GONE : android.view.View.VISIBLE);
         pulse(ctx, v, now, doneN, left, list);
-        v.setOnClickPendingIntent(R.id.wTitleBox, openSite(ctx, "#today", 44));
+        v.setOnClickPendingIntent(R.id.wTitleBox, PendingIntent.getBroadcast(ctx, 45, new Intent(ctx, DayWidget.class).setAction(ACT_SYNC), PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT)); // tap the count to refresh now
         Intent add = new Intent(ctx, QuickAddActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         v.setOnClickPendingIntent(R.id.wAdd, PendingIntent.getActivity(ctx, 45, add, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
         Intent svc = new Intent(ctx, DayWidgetService.class);
