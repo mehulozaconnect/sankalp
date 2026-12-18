@@ -29,3 +29,9 @@ for a in d.get("fields",{}).get("acts",{}).get("arrayValue",{}).get("values",[])
         if x["name"].split("/")[-1].startswith("task"):
             v=json.loads(x["fields"].get("d",{}).get("stringValue","{}") or "{}")
             if v.get("id")==tid: print("  TASK date", v.get("date"), "time", v.get("time"), "done", v.get("done"), "rep", bool(v.get("repeat")), "upd", x.get("updateTime"))
+print("== repeating 08:30")
+for x in docs:
+    if x["name"].split("/")[-1].startswith("task"):
+        v=json.loads(x["fields"].get("d",{}).get("stringValue","{}") or "{}")
+        if v.get("repeat") and v.get("time")=="08:30": print("R", v.get("id"), v.get("date"), "done", v.get("done"), "doneAt", v.get("doneAt"), "seenAt", v.get("seenAt"), "upd", x.get("updateTime"))
+print("acts raw keys", list(d.get("fields",{}).keys()))
