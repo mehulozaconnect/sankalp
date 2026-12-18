@@ -21,3 +21,11 @@ for x in docs:
         if v.get("id") in ids: print("TASK", v.get("id"), "date", v.get("date"), "time", v.get("time"), "done", v.get("done"), "rep", bool(v.get("repeat")), "upd", x.get("updateTime"), "u", x["fields"].get("u",{}).get("integerValue"))
     if n.startswith("meta%3Aprefs") or n=="meta:prefs":
         v=json.loads(x["fields"].get("d",{}).get("stringValue","{}") or "{}")
+d=get("https://firestore.googleapis.com/v1/projects/dayline-226fb/databases/(default)/documents/pushs/yGkm2hVTyqTOYtbYp87STmgTDTx2")
+for a in d.get("fields",{}).get("acts",{}).get("arrayValue",{}).get("values",[]):
+    f=a["mapValue"]["fields"]; print("ACT", f.get("type",{}).get("stringValue"), f.get("id",{}).get("stringValue"), f.get("at",{}).get("integerValue") or f.get("at",{}).get("doubleValue"))
+    tid=f.get("id",{}).get("stringValue")
+    for x in docs:
+        if x["name"].split("/")[-1].startswith("task"):
+            v=json.loads(x["fields"].get("d",{}).get("stringValue","{}") or "{}")
+            if v.get("id")==tid: print("  TASK date", v.get("date"), "time", v.get("time"), "done", v.get("done"), "rep", bool(v.get("repeat")), "upd", x.get("updateTime"))
