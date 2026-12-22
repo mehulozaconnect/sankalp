@@ -1521,23 +1521,19 @@ html.isdark .notes img.doc,html.isdark .qa-rich img.doc,html.isdark .rv-notes im
 .dt-row{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.dt-row .dt-av{width:36px;height:36px;font-size:12.5px}.dt-rn{flex:1;min-width:0;display:flex;flex-direction:column}.dt-rn b{font-size:15px;font-weight:700}.dt-rn small{font-size:12.5px;color:var(--muted);font-weight:600}.dt-cd{font-size:17px;font-weight:800}.dt-cd i{font-style:normal;font-size:11px;color:var(--muted);margin-left:1px}
 @media (min-width:900px){.dt-hero{grid-template-columns:auto 1fr auto}.dt-hb{grid-column:auto}.dt-ring{position:relative;right:auto;top:auto}}
 /* ---------- checklists ---------- */
-.ck-foot{position:sticky;bottom:calc(-24px - env(safe-area-inset-bottom));display:flex;gap:10px;margin:14px -20px calc(-24px - env(safe-area-inset-bottom));padding:12px 20px calc(16px + env(safe-area-inset-bottom));background:var(--bg);border-top:1px solid var(--line)}.ck-foot .btn{flex:1}.ck-foot .btn.sec{flex:0 0 auto}.ck-foot .btn:disabled{opacity:.35}
-#ckTxt{min-height:38vh;font-size:16px}
-.ck-sum{font-size:14px;font-weight:700;color:var(--soft);margin:4px 2px 6px;line-height:1.45}.ck-sum em{font-style:normal;color:var(--accent-text)}
-.ck-pl{display:flex;align-items:flex-start;gap:4px;border-bottom:1px solid var(--line);min-height:44px;content-visibility:auto;contain-intrinsic-size:auto 45px}.ck-pl.h{margin-top:12px;border-bottom-color:transparent;background:var(--surface);border-radius:12px}
-.ck-pl .t{flex:1;min-width:0;text-align:left;padding:11px 4px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}.ck-pl.h .t{font-weight:800;padding-left:12px}.ck-pl.d .t{text-decoration:line-through;color:var(--muted)}
-.ck-pl textarea{flex:1;min-width:0;border:0;outline:none;background:transparent;font:inherit;font-size:15px;line-height:1.4;padding:11px 4px;resize:none;overflow:hidden;color:var(--ink);box-shadow:inset 0 -2px 0 var(--accent)}
-.ck-pl .k{flex:none;height:28px;margin:8px 0;padding:0 9px;border-radius:9px;border:1px solid var(--line);font-size:12px;font-weight:700;color:var(--muted);background:var(--bg)}.ck-pl .iconbtn{width:36px;height:44px;flex:none;color:var(--muted)}.ck-pl .iconbtn svg{width:17px;height:17px}
-.ck-dup{display:inline-block;margin-left:8px;padding:1px 7px;border-radius:7px;border:1px dashed var(--accent-text);color:var(--accent-text);font-size:11.5px;font-weight:700;white-space:nowrap}
 .ck-head{padding:0 24px}.ck-head h1.title{font-size:30px;overflow-wrap:anywhere}.ck-prog{display:flex;align-items:center;gap:12px;margin:12px 0 10px;font-size:14px;font-weight:700;color:var(--soft)}.ck-prog .pgbar{flex:1;margin:0}
 .ck-tools{display:flex;gap:8px;overflow-x:auto;padding:2px 24px 8px;scrollbar-width:none}.ck-tools::-webkit-scrollbar{display:none}.ck-tools button{flex:none;height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px}.ck-tools button svg{width:15px;height:15px}.ck-tools button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ck-sec{margin:0 16px 4px}.ck-sh{display:flex;align-items:center;position:sticky;top:0;z-index:1;background:var(--bg)}.ck-sh .f{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px;text-align:left;font-size:15px;font-weight:800;overflow-wrap:anywhere}.ck-sh .f svg{width:16px;height:16px;flex:none;color:var(--muted);transform:rotate(90deg);transition:transform .15s}.ck-sh .f[aria-expanded=false] svg{transform:none}.ck-sh .n{margin-left:auto;padding-left:10px;font-size:13px;font-weight:700;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}.ck-more{width:40px;height:44px;flex:none;display:grid;place-items:center;color:var(--muted)}.ck-more svg{width:18px;height:18px}
 .ck-i{display:flex;align-items:flex-start;border-bottom:1px solid var(--line);content-visibility:auto;contain-intrinsic-size:auto 47px}.ck-i .b{flex:1;min-width:0;display:flex;align-items:flex-start;gap:12px;text-align:left;padding:12px 4px 12px 8px;font-size:16px;line-height:1.4}.ck-i .b span{overflow-wrap:anywhere;min-width:0}.ck-i .b i{flex:none;width:22px;height:22px;border-radius:7px;border:2px solid var(--ring);display:grid;place-items:center;color:transparent}.ck-i .b i svg{width:14px;height:14px}.ck-i.d .b i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.ck-i.d .b span{text-decoration:line-through;color:var(--muted)}
 .ck-grip{width:46px;min-height:46px;flex:none;display:grid;place-items:center;color:var(--muted);touch-action:none;cursor:grab}.ck-i.drag{background:var(--surface);border-radius:12px;box-shadow:0 6px 18px var(--shadow);position:relative;z-index:2}
-.ck-add{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 8px;color:var(--muted);font-size:15px;font-weight:600;text-align:left}.ck-add svg{width:20px;height:20px}.ck-add textarea{flex:1;border:0;outline:none;background:transparent;font:inherit;font-size:16px;color:var(--ink);resize:none;height:24px;line-height:24px;padding:0;overflow:hidden}
+.ck-add{display:flex;align-items:center;gap:12px;width:100%;min-height:46px;padding:0 8px;color:var(--muted);font-size:15px;font-weight:600;text-align:left}.ck-add svg{width:20px;height:20px}
 .ck-card{display:flex;align-items:center;gap:14px;margin:8px 20px;width:calc(100% - 40px);padding:13px 14px;border-radius:16px;border:1px solid var(--line);background:var(--card);text-align:left;color:var(--ink);text-decoration:none}.ck-card>svg:last-child{width:18px;height:18px;color:var(--muted);flex:none}.ck-card .m{flex:1;min-width:0}.ck-card b{display:block;font-size:16px;overflow-wrap:anywhere}.ck-card small{display:block;margin-top:2px;font-size:13px;color:var(--muted);font-weight:600}.ck-card small em{font-style:normal;color:var(--danger)}.ck-card .r{position:relative;width:38px;height:38px;flex:none;display:grid;place-items:center}.ck-card .r span{position:absolute;inset:0;display:grid;place-items:center;color:var(--accent-text)}.ck-card .r span svg{width:16px;height:16px}
-.ck-ask{display:flex;flex-direction:column;gap:10px}.ck-ask p{margin:0;font-size:15px;font-weight:700}.ck-ask div{display:flex;flex-wrap:wrap;gap:8px}#qaMulti .ck-ask button.q{background:var(--card);color:var(--ink);border:1px solid var(--line)}#qaMulti .ck-ask button.l{background:none;color:var(--muted);padding:0 4px;font-weight:600}.ck-ask.nudge{animation:ckN .3s}@keyframes ckN{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}@media (prefers-reduced-motion:reduce){.ck-ask.nudge{animation:none}}
 #qaMulti[hidden]{display:none}
+#ckV [data-ed]{outline:none;overflow-wrap:anywhere;white-space:pre-wrap;cursor:text;min-width:0}#ckV [data-ed]:empty::before{content:attr(data-ph);color:var(--muted);opacity:.65;pointer-events:none}
+.ck-head .nm{display:block;min-height:1.2em}.ck-sh{padding-top:6px}.ck-sh .f{flex:none;width:34px;padding:0 0 0 8px}.ck-sh .sn{flex:1;padding:12px 0;font-size:16px;font-weight:800;line-height:1.4}
+.ck-i .b{flex:none;padding:12px 10px 12px 8px}.ck-i .t{flex:1;padding:12px 0;font-size:16px;line-height:1.4}.ck-i.d .t{text-decoration:line-through;color:var(--muted)}.ck-i:focus-within{border-bottom-color:var(--accent)}
+.ck-x{opacity:0;pointer-events:none}.ck-x svg{width:16px;height:16px}.ck-i:focus-within .ck-x{opacity:1;pointer-events:auto}@media (hover:hover){.ck-i:hover .ck-x{opacity:1;pointer-events:auto}}
+.ck-addsec{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 48px);margin:18px 24px 0;height:48px;border-radius:14px;border:1.5px dashed var(--line);font-size:15px;font-weight:700;color:var(--soft)}.ck-addsec svg{width:18px;height:18px}
 </style>
 </head>
 <body>
@@ -4514,7 +4510,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.19.0';
+const APPV = '6.20.0';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -4594,29 +4590,9 @@ function vTemplates() {
    Kept apart from S.tasks on purpose: items never reach Today, reminders, streaks or analytics.
    One checklist = one saved record and one synced document, so it is always all there or not there at all.
    S.ckDel = { id: time } remembers deletions. A device still on an older Dayline cannot wipe a checklist by mistake. */
-const checks = () => (S.checks ||= []), ckGet = id => checks().find(c => c.id === id), ckKey = n => String(n || '').trim().toLowerCase();
-const ckStat = (c, s) => { const L = s ? c.items.filter(x => x.s === s) : c.items; return { n: L.length, d: L.filter(x => x.d).length }; };
-let ckDraft = null, ckP = null, ckAddTo = null, ckSort = false;
-// One pasted line -> { h: heading?, t: text, d: ticked? }, or null when there is nothing on it. No date, priority or project detection here.
-function ckLine(raw) {
-  let s = String(raw || '').trim(), box = null; if (!s) return null;
-  for (let m; (m = s.match(/^(?:[*•](?!\*)|-(?!\d)|\d+[.)](?!\d))\s*/)) && m[0];) s = s.slice(m[0].length);
-  const b = s.match(/^(?:\[( ?|x)\]|([☐☑])[\uFE0E\uFE0F]?)\s*/i); if (b) { box = /x/i.test(b[1] || '') || b[2] === '☑' ? 1 : 0; s = s.slice(b[0].length); }
-  s = s.trim(); if (!s) return null;
-  if (box !== null) return { h: false, t: s, d: !!box }; // a tick box means it is an item, even in capitals
-  const L = s.match(/\p{L}/gu);
-  if (s[0] === '#' || /[:：]$/.test(s) || (L && L.every(c => /\p{Lu}/u.test(c)))) { const n = s.replace(/^#+\s*/, '').replace(/\s*[:：]+$/, '').trim(); return n ? { h: true, t: n, d: false } : null; }
-  return { h: false, t: s, d: false };
-}
-const ckParse = txt => String(txt || '').split(/\r\n|\r|\n|\u2028|\u2029/).map(ckLine).filter(Boolean);
-const ckRows = txt => String(txt || '').split(/\r\n|\r|\n/).filter(l => l.trim()).length;
-const ckCount = L => L.filter(x => !x.h).length;
-function ckSecCount(L) { const k = new Set(); let g = null; L.forEach(x => { if (x.h) k.add(g = ckKey(x.t)); else if (g === null) k.add('general'); }); return k.size; }
-// Put lines into a checklist; a section that is already there (same name) is reused
-function ckInto(c, L) {
-  let cur = null; const sec = n => { let s = c.secs.find(z => ckKey(z.n) === ckKey(n)); if (!s) c.secs.push(s = { id: uid(), n }); return s; };
-  L.forEach(x => { if (x.h) cur = sec(x.t); else { cur ||= sec('General'); c.items.push({ id: uid(), s: cur.id, t: x.t, d: !!x.d }); } }); return c;
-}
+let ckSort = false, ckPos = null, ckMine = null;
+const checks = () => (S.checks ||= []), ckGet = id => checks().find(c => c.id === id);
+const ckStat = (c, s) => { const L = c.items.filter(x => x.t && (!s || x.s === s)); return { n: L.length, d: L.filter(x => x.d).length }; };
 // Make a change and save it in one go. If the phone could not store it, everything goes back to how it was.
 function ckCommit(fn) {
   const was = JSON.stringify([checks(), S.ckDel || {}]); let ok = false;
@@ -4625,11 +4601,7 @@ function ckCommit(fn) {
 }
 const ckTouch = c => { c.mt = Date.now(); };
 function ckRemove(id) { S.checks = checks().filter(c => c.id !== id); (S.ckDel ||= {})[id] = Date.now(); }
-function ckText(c) {
-  const head = n => { for (const v of [n, n + ':']) { const p = ckLine(v); if (p && p.h && p.t === n) return v; } return '# ' + n; };
-  const item = x => { const p = ckLine(x.t); return x.d ? '[x] ' + x.t : p && !p.h && !p.d && p.t === x.t ? x.t : '[ ] ' + x.t; };
-  return c.secs.map(s => [head(s.n), ...c.items.filter(x => x.s === s.id).map(item)].join('\n')).join('\n\n');
-}
+const ckText = c => [c.name, ...c.secs.map(s => [s.n, ...c.items.filter(x => x.s === s.id).map(x => (x.d ? '☑ ' : '☐ ') + x.t)].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
 /* sync */
 function ckEntities(o) { checks().forEach(c => o['chk:' + c.id] = c); Object.entries(S.ckDel || {}).forEach(([id, at]) => { if (Date.now() - at > 90 * 864e5) delete S.ckDel[id]; else if (!ckGet(id)) o['chk:' + id] = { id, del: at }; }); }
 function ckFromCloud(id, v) {
@@ -4639,88 +4611,88 @@ function ckFromCloud(id, v) {
   if (gone >= (v.mt || 0) && gone || mine && (mine.mt || 0) > (v.mt || 0)) return schedulePush(); // changed here while offline: the newer one wins
   if (S.ckDel) delete S.ckDel[id]; const i = checks().findIndex(c => c.id === id); if (i >= 0) S.checks[i] = v; else S.checks.push(v);
 }
-/* paste -> preview -> create */
-function ckPaste(o = {}) { // o.id = add to that checklist, o.text = text already pasted, o.sec = section for lines without a heading
-  const id = o.id || null; if (!ckDraft || ckDraft.id !== id || o.text != null) ckDraft = { id, name: 'New checklist', text: o.text || '', lines: null, src: null };
-  if (o.preview && ckCount(ckParse(ckDraft.text))) { ckPreview(); return; }
-  const c = id && ckGet(id);
-  openSheet(sheetHead(c ? 'Paste more' : 'Paste checklist') + (c ? `<p class="ck-sum">Adds to ${esc(c.name)}. Sections with the same name are joined.</p>` : `<div class="field"><label for="ckNm">Checklist name</label><textarea class="inp one" id="ckNm" rows="1" data-form-type="other" autocomplete="off">${esc(ckDraft.name)}</textarea></div>`)
-    + `<div class="field"><label for="ckTxt">Your list, one item per line</label><textarea class="inp" id="ckTxt" spellcheck="false" autocomplete="off" data-form-type="other" placeholder="MEDICINES&#10;ORS 10 sachets&#10;Bandages, cotton&#10;&#10;FOOD&#10;Atta 6 kg"></textarea></div><p class="hint">A line in CAPITALS, ending with “:” or starting with “#” becomes a section.</p><div class="ck-foot"><button class="btn" id="ckGo">Preview</button></div>`, null, !!window.QM);
-  const nm = $('#ckNm'), tx = $('#ckTxt'), go = $('#ckGo'); tx.value = ckDraft.text;
-  const up = () => { ckDraft.text = tx.value; if (nm) ckDraft.name = nm.value; go.disabled = !!(nm && !nm.value.trim()) || !tx.value.trim(); }; tx.oninput = up; if (nm) { nm.oninput = up; nm.onfocus = () => nm.select(); } up();
-  go.onclick = () => { up(); if (!ckCount(ckParse(tx.value))) { toast('No items found. Add at least one line that is not a heading.'); return; } ckPreview(); };
-  if (window.QM) setTimeout(() => qmFit(true), 60); if (!ckDraft.text) setTimeout(() => tx.isConnected && tx.focus(), 260);
-}
-function ckDups(L, c) { // exact repeats inside the same section (and, for Paste more, items already in the list)
-  const seen = new Set(); if (c) c.items.forEach(x => { const s = c.secs.find(z => z.id === x.s); seen.add(ckKey(s && s.n) + '\n' + x.t); });
-  let g = 'general'; return L.map(x => { if (x.h) { g = ckKey(x.t); return false; } const k = g + '\n' + x.t, d = seen.has(k); seen.add(k); return d; });
-}
-function ckPreview() {
-  const D = ckDraft, c = D.id && ckGet(D.id); if (D.src !== D.text || !D.lines) { D.lines = ckParse(D.text); D.src = D.text; } const L = D.lines; let ed = -1;
-  openSheet(sheetHead('Preview') + (c ? '' : `<div class="field"><label for="ckNm">Checklist name</label><textarea class="inp one" id="ckNm" rows="1" data-form-type="other" autocomplete="off">${esc(D.name)}</textarea></div>`) + `<p class="ck-sum" id="ckSum" aria-live="polite"></p><p class="hint" style="margin-top:0">Tap a line to edit it.</p><div id="ckL"></div><div class="ck-foot"><button class="btn sec" id="ckBack">Back</button><button class="btn" id="ckOk"></button></div>`, null, !!window.QM);
-  const nm = $('#ckNm'), box = $('#ckL'), ok = $('#ckOk');
-  const line = (x, i, dup) => `<div class="ck-pl${x.h ? ' h' : ''}${x.d ? ' d' : ''}" data-i="${i}">${i === ed ? `<textarea rows="1" aria-label="Edit line">${esc(x.t)}</textarea>` : `<button type="button" class="t">${x.d ? '✓ ' : ''}${esc(x.t)}${dup ? '<span class="ck-dup">Duplicate</span>' : ''}</button>`}<button type="button" class="k" aria-label="${x.h ? 'Section. Change to item' : 'Item. Change to section'}">${x.h ? 'Section' : 'Item'}</button><button type="button" class="iconbtn x" aria-label="Delete line">${I.x}</button></div>`;
-  const sum = dp => { const n = ckCount(L), q = dp.filter(Boolean).length; $('#ckSum').innerHTML = `${plural(ckSecCount(L), 'section')} · ${plural(n, 'item')}${q ? ` · <em>${plural(q, 'duplicate')} marked</em>` : ''}`; ok.textContent = c ? `Add ${plural(n, 'item')}` : 'Create'; ok.disabled = !n || !!(nm && !nm.value.trim()); };
-  const draw = () => { const dp = ckDups(L, c), first = L.length && !L[0].h ? '<div class="ck-pl h"><span class="t">General</span></div>' : ''; box.innerHTML = first + L.map((x, i) => line(x, i, dp[i])).join(''); sum(dp); const t = $('textarea', box); if (t) { const fit = () => { t.style.height = 'auto'; t.style.height = t.scrollHeight + 'px'; }; fit(); t.oninput = fit; t.focus({ preventScroll: true }); t.setSelectionRange(t.value.length, t.value.length); t.onblur = () => { if (ed >= 0) { done(t); draw(); } }; t.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); t.blur(); } }; } };
-  const done = t => { t.onblur = null; const i = ed; ed = -1; const v = t.value.replace(/\s*\n\s*/g, ' ').trim(); if (v) L[i].t = v; };
-  box.onpointerdown = e => { if (e.target.closest('button') && $('textarea', box)) e.preventDefault(); }; // keep the line being edited until the tap is handled
-  box.onclick = e => { const b = e.target.closest('button'), r = e.target.closest('[data-i]'); if (!b || !r) return; const i = +r.dataset.i, t = $('textarea', box); if (t) done(t);
-    if (b.classList.contains('x')) L.splice(i, 1); else if (b.classList.contains('k')) { L[i].h = !L[i].h; if (L[i].h) L[i].d = false; } else ed = i; draw(); };
-  if (nm) nm.oninput = () => { D.name = nm.value; sum(ckDups(L, c)); };
-  $('#ckBack').onclick = () => { const t = $('textarea', box); if (t) done(t); ckPaste({ id: D.id }); };
-  ok.onclick = () => { const t = $('textarea', box); if (t) done(t); if (!ckCount(L)) return; if (c) ckAddLines(c.id, L); else ckCreate(D.name.trim(), L); };
-  draw(); if (window.QM) setTimeout(() => qmFit(true), 60);
-}
-function ckCreate(name, L) {
-  const c = ckInto({ id: uid(), name, date: null, hide: false, at: Date.now(), mt: Date.now(), secs: [], items: [] }, L);
-  if (!ckCommit(() => checks().push(c))) return; ckDraft = null; closeSheet(true); if (window.QM) { quickDone(); return; }
-  const back = location.hash.replace(/^#/, '') || 'today'; go('check/' + c.id);
-  toast(`Created with ${plural(c.items.length, 'item')}`, () => { ckCommit(() => ckRemove(c.id)); if (route().arg === c.id) go(back); else render(); toast('Checklist removed'); }, 'Undo', 10000);
-}
-function ckAddLines(id, L) {
-  const c = ckGet(id); if (!c) return; const had = new Set([...c.items, ...c.secs].map(x => x.id));
-  if (!ckCommit(() => { ckInto(c, L); ckTouch(c); })) return; ckDraft = null; closeSheet(true); render();
-  toast(`Added ${plural(ckCount(L), 'item')}`, () => { const k = ckGet(id); if (!k) return; ckCommit(() => { k.items = k.items.filter(x => had.has(x.id)); k.secs = k.secs.filter(x => had.has(x.id) || k.items.some(i => i.s === x.id)); ckTouch(k); }); render(); }, 'Undo', 10000);
-}
 /* screens */
 const ckDate = c => c.date ? (c.date < today() ? `<em>Due ${fmtDate(c.date)}</em>` : fmtDate(c.date)) : '';
-function ckCard(c) { const p = ckStat(c), full = p.n && p.d === p.n; return `<a class="ck-card" href="#check/${c.id}"><span class="r">${ringSvg(p.n ? p.d / p.n : 0, 38, 4, 'var(--accent)')}<span>${full ? I.check : I.done}</span></span><span class="m"><b>${esc(c.name)}</b><small>${p.d}/${p.n} done${c.date ? ' · ' + ckDate(c) : ''}</small></span>${I.next}</a>`; }
+function ckCard(c) { const p = ckStat(c), full = p.n && p.d === p.n; return `<a class="ck-card" href="#check/${c.id}"><span class="r">${ringSvg(p.n ? p.d / p.n : 0, 38, 4, 'var(--accent)')}<span>${full ? I.check : I.done}</span></span><span class="m"><b>${esc(c.name || 'Untitled checklist')}</b><small>${p.d}/${p.n} done${c.date ? ' · ' + ckDate(c) : ''}</small></span>${I.next}</a>`; }
 const ckToday = () => { const td = today(); return checks().filter(c => { if (!c.date || c.date > td) return false; const p = ckStat(c); return c.date === td || p.d < p.n; }); };
 function ckTodayHtml() { const L = ckToday(); return L.length ? `<div class="grouph">${L.length > 1 ? 'Checklists' : 'Checklist'}</div>` + L.map(ckCard).join('') : ''; }
 function vChecks() {
   const open = c => { const p = ckStat(c); return p.d < p.n || !p.n; }, L = [...checks()].sort((a, b) => open(b) - open(a) || (b.mt || 0) - (a.mt || 0));
-  return topbar() + `<div class="pad"><h1 class="title">Checklists</h1></div><div style="height:8px"></div>${L.map(ckCard).join('') || '<div class="empty">No checklists yet. Paste a list and Dayline makes sections and tick boxes from it.</div>'}<div class="pad"><button class="btn" data-ck="paste" style="margin-top:14px">${I.plus}Paste checklist</button></div>`;
+  return topbar() + `<div class="pad"><h1 class="title">Checklists</h1></div><div style="height:8px"></div>${L.map(ckCard).join('') || '<div class="empty">No checklists yet. Make one with your own sections and items.</div>'}<div class="pad"><button class="btn" data-ck="new" style="margin-top:14px">${I.plus}New checklist</button></div>`;
 }
 const ckFoldMap = () => { try { return JSON.parse(localStorage.getItem('dayline.ckfold') || '{}'); } catch (e) { return {}; } };
 const CK_GRIP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>', CK_DOTS = I.more || I.menu;
+// Every title, section and item is typed straight on the page
+const ckEd = (key, cls, ph, txt, lbl) => `<span class="${cls}" data-ed="${key}" ${ckSort ? '' : 'contenteditable="plaintext-only" role="textbox"'} spellcheck="false" enterkeyhint="next" data-ph="${ph}" aria-label="${lbl}">${esc(txt)}</span>`;
+const ckRow = x => `<div class="ck-i${x.d ? ' d' : ''}" data-x="${x.id}"><button type="button" class="b" data-ck="tick" role="checkbox" aria-checked="${!!x.d}" aria-label="${esc(x.t || 'New item')}"><i>${I.check}</i></button>${ckEd('i:' + x.id, 't', 'Item', x.t, 'Item')}${ckSort ? (x.d ? '' : `<span class="ck-grip" tabindex="0" role="button" aria-label="Move ${esc(x.t)}. Drag, or use the arrow keys">${CK_GRIP}</span>`) : `<button type="button" class="ck-more ck-x" data-ck="del" aria-label="Delete ${esc(x.t || 'item')}">${I.x}</button>`}</div>`;
 function ckSecHtml(c, s) {
   const p = ckStat(c, s.id), shut = !ckSort && !!ckFoldMap()[s.id], all = c.items.filter(x => x.s === s.id), L = [...all.filter(x => !x.d), ...(c.hide ? [] : all.filter(x => x.d))];
-  const it = x => `<div class="ck-i${x.d ? ' d' : ''}" data-x="${x.id}"><button type="button" class="b" data-ck="tick" role="checkbox" aria-checked="${!!x.d}"><i>${I.check}</i><span>${esc(x.t)}</span></button>${ckSort ? (x.d ? '' : `<span class="ck-grip" tabindex="0" role="button" aria-label="Move ${esc(x.t)}. Drag, or use the arrow keys">${CK_GRIP}</span>`) : `<button type="button" class="ck-more" data-ck="item" aria-label="Edit ${esc(x.t)}">${CK_DOTS}</button>`}</div>`;
-  const add = ckSort ? '' : ckAddTo === s.id ? `<div class="ck-add">${I.plus}<textarea id="ckNew" rows="1" enterkeyhint="done" autocomplete="off" data-form-type="other" aria-label="New item in ${esc(s.n)}" placeholder="New item"></textarea></div>` : `<button type="button" class="ck-add" data-ck="add">${I.plus}Add item</button>`;
-  return `<section class="ck-sec" data-s="${s.id}"><div class="ck-sh"><button type="button" class="f" data-ck="fold" aria-expanded="${!shut}">${I.next}<span>${esc(s.n)}</span><span class="n">${p.d}/${p.n}</span></button>${ckSort ? '' : `<button type="button" class="ck-more" data-ck="sec" aria-label="Section ${esc(s.n)} options">${CK_DOTS}</button>`}</div>${shut ? '' : `<div class="ck-list">${L.map(it).join('')}</div>${add}`}</section>`;
+  return `<section class="ck-sec" data-s="${s.id}"><div class="ck-sh"><button type="button" class="f" data-ck="fold" aria-expanded="${!shut}" aria-label="${shut ? 'Open' : 'Close'} section ${esc(s.n)}">${I.next}</button>${ckEd('s:' + s.id, 'sn', 'Section name', s.n, 'Section name')}<span class="n">${p.d}/${p.n}</span>${ckSort ? '' : `<button type="button" class="ck-more" data-ck="sec" aria-label="Section ${esc(s.n)} options">${CK_DOTS}</button>`}</div>${shut ? '' : `<div class="ck-list">${L.map(ckRow).join('')}</div>${ckSort ? '' : `<button type="button" class="ck-add" data-ck="add">${I.plus}Add item</button>`}`}</section>`;
 }
 const ckProg = c => { const p = ckStat(c), v = p.n ? Math.round(p.d / p.n * 100) : 0; return `<div class="pgbar sm" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="Overall progress"><i style="width:${v}%"></i></div><span>${p.d}/${p.n}${p.n && p.d === p.n ? ' ✓ All done' : ''}</span>`; };
 function vCheck(id) {
   const c = ckGet(id); if (!c) return topbar() + `<div class="empty">This checklist was deleted. <a href="#checks">See all checklists</a></div>`;
-  return topbar(`<button class="iconbtn" data-ck="menu" aria-label="Checklist options">${CK_DOTS}</button>`) + `<div id="ckV" data-c="${c.id}"><div class="ck-head"><h1 class="title">${esc(c.name)}</h1><div class="ck-prog" id="ckPr">${ckProg(c)}</div></div>
-  <div class="ck-tools"><button data-ck="date">${I.cal}${c.date ? fmtDate(c.date) : 'Set date'}</button><button data-ck="more">${I.plus}Paste more</button><button data-ck="hide" class="${c.hide ? 'on' : ''}" aria-pressed="${!!c.hide}">${c.hide ? I.eyeoff : I.eye}Hide completed</button><button data-ck="sort" class="${ckSort ? 'on' : ''}" aria-pressed="${ckSort}">${CK_GRIP}${ckSort ? 'Finish moving' : 'Reorder'}</button></div>
-  ${c.secs.map(s => ckSecHtml(c, s)).join('')}${c.secs.length ? '' : `<section class="ck-sec"><button type="button" class="ck-add" data-ck="add">${I.plus}Add item</button></section>`}<div style="height:40px"></div></div>`;
+  return topbar(`<button class="iconbtn" data-ck="menu" aria-label="Checklist options">${CK_DOTS}</button>`) + `<div id="ckV" data-c="${c.id}"><div class="ck-head"><h1 class="title">${ckEd('n', 'nm', 'Checklist name', c.name, 'Checklist name')}</h1><div class="ck-prog" id="ckPr">${ckProg(c)}</div></div>
+  <div class="ck-tools"><button data-ck="date">${I.cal}${c.date ? fmtDate(c.date) : 'Set date'}</button><button data-ck="hide" class="${c.hide ? 'on' : ''}" aria-pressed="${!!c.hide}">${c.hide ? I.eyeoff : I.eye}Hide completed</button><button data-ck="sort" class="${ckSort ? 'on' : ''}" aria-pressed="${ckSort}">${CK_GRIP}${ckSort ? 'Finish moving' : 'Reorder'}</button></div>
+  ${c.secs.map(s => ckSecHtml(c, s)).join('')}${ckSort ? '' : `<button type="button" class="ck-addsec" data-ck="addsec">${I.plus}Add section</button>`}<div style="height:45vh"></div></div>`;
 }
+// where the cursor is, so a redraw (sync can come any time) never interrupts typing
+function ckKeep() { const a = document.activeElement; if (!a || !a.dataset || !a.dataset.ed) { ckPos = null; return; } const s = getSelection(); let at = a.textContent.length; if (s.rangeCount && a.contains(s.anchorNode)) { const q = document.createRange(); q.selectNodeContents(a); q.setEnd(s.anchorNode, s.anchorOffset); at = q.toString().length; } ckPos = { k: a.dataset.ed, at }; }
+function ckFocus(k, at) { const el = $(`#ckV [data-ed="${k}"]`); if (!el || !el.isContentEditable) return false; el.focus({ preventScroll: at != null }); const n = el.firstChild, q = document.createRange(); if (n && n.nodeType === 3) q.setStart(n, Math.min(at ?? n.length, n.length)); else q.selectNodeContents(el); q.collapse(true); const s = getSelection(); s.removeAllRanges(); s.addRange(q); return true; }
+function ckBack() { if (ckPos) { const p = ckPos; ckPos = null; ckFocus(p.k, p.at); } }
 function ckPaint(c, sid) { // redraw only what changed, so a long list stays quick
   if (route().view !== 'check' || route().arg !== c.id) return; const el = $(`#ckV [data-s="${sid}"]`), s = c.secs.find(z => z.id === sid); if (!el || !s) { renderMainOnly(); return; }
-  const t = document.createElement('div'); t.innerHTML = ckSecHtml(c, s); el.replaceWith(t.firstElementChild); $('#ckPr').innerHTML = ckProg(c); ckWireAdd(c);
+  ckKeep(); const t = document.createElement('div'); t.innerHTML = ckSecHtml(c, s); el.replaceWith(t.firstElementChild); $('#ckPr').innerHTML = ckProg(c); ckBack();
 }
-function ckWireAdd(c, focus) {
-  const t = $('#ckNew'); if (!t || t._w) return; t._w = 1; if (focus) t.focus();
-  const put = () => { const L = t.value.split(/\n/).map(x => x.trim()).filter(Boolean), sid = ckAddTo; t.value = ''; if (!L.length) return false; ckCommit(() => { const k = ckGet(c.id); L.forEach(x => k.items.push({ id: uid(), s: sid, t: x, d: false })); ckTouch(k); }); return true; };
-  t.onkeydown = e => { if (e.key === 'Escape') { t.value = ''; t.blur(); } else if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); const sid = ckAddTo; if (put()) { t.onblur = null; ckPaint(ckGet(c.id), sid); $('#ckNew')?.focus(); } else t.blur(); } };
-  t.oninput = () => { if (ckRows(t.value) >= 2) { const v = t.value, s = c.secs.find(z => z.id === ckAddTo); t.value = ''; t.onblur = null; ckAddTo = null; renderMainOnly(); ckPaste({ id: c.id, text: (s ? '# ' + s.n + '\n' : '') + v, preview: true }); } };
-  t.onblur = () => { const sid = ckAddTo, did = put(); setTimeout(() => { const k = ckGet(c.id), same = ckAddTo === sid; if (same && document.activeElement === $('#ckNew')) return; if (same) ckAddTo = null; if (k && (same || did)) ckPaint(k, sid); }, 120); }; // leaving the box keeps what you typed
+function ckCount(c, sid) { const n = $(`#ckV [data-s="${sid}"] .n`), p = ckStat(c, sid); if (n) n.textContent = `${p.d}/${p.n}`; const g = $('#ckPr'); if (g) g.innerHTML = ckProg(c); }
+let ckT = 0; const ckSoon = () => { clearTimeout(ckT); ckT = setTimeout(ckNow, 500); }, ckNow = () => { if (ckT) { clearTimeout(ckT); ckT = 0; save(); } };
+window.addEventListener('pagehide', ckNow); document.addEventListener('visibilitychange', () => { if (document.hidden) ckNow(); });
+const ckBlank = c => !String(c.name || '').trim() && !c.items.some(x => x.t) && !c.secs.some(s => s.n);
+function ckNew() {
+  const c = { id: uid(), name: '', date: null, hide: false, at: Date.now(), mt: Date.now(), secs: [{ id: uid(), n: '' }], items: [] }; c.items.push({ id: uid(), s: c.secs[0].id, t: '', d: false });
+  if (!ckCommit(() => checks().push(c))) return; ckMine = c.id; ckSort = false; go('check/' + c.id); const f = n => { if (route().arg === c.id && $('#ckV')) ckFocus('n'); else if (n) setTimeout(() => f(n - 1), 60); }; setTimeout(() => f(20), 60);
 }
+function ckLeave() { // a new checklist left completely empty is not kept; nor are empty lines
+  ckNow(); ckSort = false; const id = ckMine; ckMine = null; const c = id && ckGet(id); if (!c) return;
+  if (ckBlank(c)) { ckRemove(c.id); save(); } else if (c.items.some(x => !x.t)) { c.items = c.items.filter(x => x.t); ckTouch(c); save(); }
+}
+// what the cursor is in: { c, el, kind: n / s / i, s, x }
+function ckAt(el) { el = el?.closest?.('#ckV [data-ed]'); if (!el) return null; const c = ckGet($('#ckV').dataset.c); if (!c) return null; const [kind, id] = el.dataset.ed.split(':'), x = kind === 'i' ? c.items.find(z => z.id === id) : null; return { c, el, kind, x, s: kind === 's' ? c.secs.find(z => z.id === id) : x ? c.secs.find(z => z.id === x.s) : null }; }
+function ckAddItem(c, sid, after, txt = '') { // after: put it below this item, else at the end of the open ones
+  const x = { id: uid(), s: sid, t: txt, d: false }; const i = after ? c.items.findIndex(z => z.id === after) : -1; if (i >= 0) c.items.splice(i + 1, 0, x); else c.items.push(x); ckTouch(c); ckSoon();
+  const L = $(`#ckV [data-s="${sid}"] .ck-list`); if (!L) return x; const t = document.createElement('div'); t.innerHTML = ckRow(x); const row = t.firstElementChild, a = after && $(`[data-x="${after}"]`, L), dn = $('.ck-i.d', L);
+  if (a && !a.classList.contains('d')) a.after(row); else if (dn) dn.before(row); else L.append(row); ckCount(c, sid); return x;
+}
+function ckDrop(c, x, focus) { // remove an item from the page and the list
+  const row = $(`#ckV [data-x="${x.id}"]`), pv = row?.previousElementSibling; if (focus) { if (!(pv && ckFocus('i:' + pv.dataset.x))) ckFocus('s:' + x.s); } c.items = c.items.filter(z => z.id !== x.id); ckTouch(c); row?.remove(); ckCount(c, x.s); ckSoon();
+}
+function ckEnter(A, e) {
+  const el = A.el, s = getSelection(), q = document.createRange(); let at = el.textContent.length; if (s.rangeCount) { q.selectNodeContents(el); q.setEnd(s.anchorNode, s.anchorOffset); at = q.toString().length; }
+  if (A.kind === 'n') { const f = A.c.secs[0]; if (f) ckFocus('s:' + f.id); else ckAddSec(A.c); return; }
+  if (A.kind === 's') { if (ckFoldMap()[A.s.id]) { ckFold(A.s.id); ckPaint(A.c, A.s.id); } const f = $(`#ckV [data-s="${A.s.id}"] .ck-i:not(.d)`), fx = f && A.c.items.find(z => z.id === f.dataset.x); if (fx && !fx.t) ckFocus('i:' + fx.id); else { const x = { id: uid(), s: A.s.id, t: '', d: false }, i = fx ? A.c.items.indexOf(fx) : A.c.items.length; A.c.items.splice(i, 0, x); ckTouch(A.c); ckPaint(A.c, A.s.id); ckFocus('i:' + x.id); } return; }
+  if (!A.x) return; if (!A.x.t) { el.blur(); return; } const tail = A.x.t.slice(at).trim(), head = A.x.t.slice(0, at).trim();
+  if (!at) { const x = { id: uid(), s: A.x.s, t: '', d: false }; A.c.items.splice(A.c.items.indexOf(A.x), 0, x); ckTouch(A.c); ckSoon(); ckPaint(A.c, A.x.s); ckFocus('i:' + x.id); return; }
+  if (tail) { A.x.t = head; el.textContent = head; } const n = ckAddItem(A.c, A.x.s, A.x.id, tail); ckFocus('i:' + n.id, tail ? 0 : undefined); $(`#ckV [data-x="${n.id}"]`)?.scrollIntoView({ block: 'nearest' });
+}
+function ckAddSec(c) { const s = { id: uid(), n: '' }; if (!ckCommit(() => { c.secs.push(s); ckTouch(c); })) return; const b = $('#ckV .ck-addsec'), t = document.createElement('div'); t.innerHTML = ckSecHtml(c, s); if (b) b.before(t.firstElementChild); else renderMainOnly(); ckFocus('s:' + s.id); $(`#ckV [data-s="${s.id}"]`)?.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+const ckFold = id => { const f = ckFoldMap(); if (f[id]) delete f[id]; else f[id] = 1; try { localStorage.setItem('dayline.ckfold', JSON.stringify(f)); } catch (z) { } };
+document.addEventListener('beforeinput', e => { const A = ckAt(e.target); if (!A) return; if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') { e.preventDefault(); ckEnter(A); } else if (/^format/.test(e.inputType)) e.preventDefault(); });
+document.addEventListener('keydown', e => {
+  const A = ckAt(e.target); if (!A || e.isComposing) return;
+  if (e.key === 'Enter') { e.preventDefault(); ckEnter(A); } else if (e.key === 'Escape') { e.stopPropagation(); A.el.blur(); }
+  else if (e.key === 'Backspace' && A.kind === 'i' && A.x && !A.el.textContent) { e.preventDefault(); ckDrop(A.c, A.x, true); }
+  else if (/^Arrow(Up|Down)$/.test(e.key) && !e.shiftKey && A.el.getClientRects().length < 2) { const L = $$('#ckV [data-ed]'), n = L[L.indexOf(A.el) + (e.key === 'ArrowUp' ? -1 : 1)]; if (n) { e.preventDefault(); ckFocus(n.dataset.ed); n.scrollIntoView({ block: 'nearest' }); } }
+}, true);
+document.addEventListener('input', e => {
+  const A = ckAt(e.target); if (!A) return; const el = A.el; let v = el.textContent.replace(/\u00a0/g, ' ');
+  if (/\n/.test(v.trim())) { const L = v.split('\n').map(z => z.trim()).filter(Boolean); if (A.x) { A.x.t = L[0]; el.textContent = L[0]; let last = A.x; L.slice(1).forEach(z => last = ckAddItem(A.c, A.x.s, last.id, z)); ckTouch(A.c); ckSoon(); ckFocus('i:' + last.id); return; } v = L.join(' '); el.textContent = v; ckFocus(el.dataset.ed); }
+  if (!v.trim() && el.firstChild) el.textContent = ''; v = v.trim(); if (A.kind === 'n') A.c.name = v; else if (A.kind === 's' && A.s) A.s.n = v; else if (A.x) { const was = !A.x.t; A.x.t = v; if (was !== !v) ckCount(A.c, A.x.s); } ckTouch(A.c); ckSoon();
+});
+document.addEventListener('focusout', e => { const A = ckAt(e.target); if (!A) return; ckNow(); if (A.x && !A.x.t) setTimeout(() => { const c = ckGet(A.c.id), x = c && c.items.find(z => z.id === A.x.id); if (x && !x.t && document.activeElement?.dataset?.ed !== 'i:' + x.id && !(ckBlank(c) && ckMine === c.id)) ckDrop(c, x); }, 200); });
 function ckTick(c, x, row) {
   x.d = !x.d; ckTouch(c); row.classList.toggle('d', x.d); row.firstElementChild.setAttribute('aria-checked', x.d); if (x.d && navigator.vibrate) try { navigator.vibrate(10); } catch (e) { }
   clearTimeout(ckTick.t); if (ckTick.s && ckTick.s !== x.s) ckPaint(c, ckTick.s); ckTick.s = x.s; // a moment to see the tick, then it moves to the bottom
-  $('#ckPr').innerHTML = ckProg(c); ckTick.t = setTimeout(() => { const s = ckTick.s; ckTick.s = null; const f = document.activeElement?.closest?.('.ck-i')?.dataset.x; const k = ckGet(c.id); if (k) ckPaint(k, s); if (f) $(`#ckV [data-x="${f}"] .b`)?.focus({ preventScroll: true }); renderSide(); }, 380); save();
+  $('#ckPr').innerHTML = ckProg(c); ckTick.t = setTimeout(() => { const s = ckTick.s; ckTick.s = null; const f = document.activeElement?.matches?.('.ck-i .b') && document.activeElement.closest('.ck-i').dataset.x; const k = ckGet(c.id); if (k) ckPaint(k, s); if (f) $(`#ckV [data-x="${f}"] .b`)?.focus({ preventScroll: true }); renderSide(); }, 380); save();
 }
 function ckDateSheet(c) {
   const td = today(); openSheet(sheetHead('Show on Today screen') + `<div class="menu"><button data-d="${td}">${I.sun}Today</button><button data-d="${addDays(td, 1)}">${I.arrow || I.next}Tomorrow</button><button data-d="pick">${I.cal}Pick a date<span>${c.date ? fmtDate(c.date) : ''}</span></button>${c.date ? `<button data-d="">${I.x}No date</button>` : ''}</div><p class="hint">It shows as one line with its progress. No reminder is set.</p>`);
@@ -4728,38 +4700,31 @@ function ckDateSheet(c) {
   $$('#sheet .menu button').forEach(b => b.onclick = () => { const d = b.dataset.d; closeSheet(true); if (d !== 'pick') { set(d); return; } setTimeout(() => { const i = document.createElement('input'); i.type = 'date'; i.value = c.date || ''; i.style.cssText = 'position:fixed;left:-9999px;opacity:0'; document.body.appendChild(i); i.addEventListener('change', () => set(i.value)); setTimeout(() => i.remove(), 600000); dpOpen(i); }, 240); });
 }
 function ckMenu(c) {
-  openSheet(sheetHead('Checklist') + `<div class="menu"><button data-m="name">${I.edit}Rename</button><button data-m="copy">${I.note}Copy as text</button><button data-m="untick">${I.repeat}Untick all</button><button data-m="del" style="color:var(--danger)">${I.trash}Delete checklist</button></div>`);
+  openSheet(sheetHead('Checklist') + `<div class="menu"><button data-m="copy">${I.note}Copy as text</button><button data-m="untick">${I.repeat}Untick all</button><button data-m="del" style="color:var(--danger)">${I.trash}Delete checklist</button></div>`);
   $$('#sheet .menu button').forEach(b => b.onclick = async () => { const m = b.dataset.m; closeSheet(true);
-    if (m === 'name') { const v = await uiPrompt('Checklist name', c.name); if (v && v.trim()) { ckCommit(() => { const k = ckGet(c.id); k.name = v.trim(); ckTouch(k); }); render(); } }
-    else if (m === 'copy') { const t = ckText(c); try { await navigator.clipboard.writeText(t); toast('Copied'); } catch (e) { setTimeout(() => { openSheet(sheetHead('Copy as text') + `<div class="field"><textarea class="inp" id="ckCp" readonly style="min-height:50vh" aria-label="Checklist as text"></textarea></div>`); const a = $('#ckCp'); a.value = t; a.focus(); a.select(); }, 240); } }
+    if (m === 'copy') { const t = ckText(c); try { await navigator.clipboard.writeText(t); toast('Copied'); } catch (e) { setTimeout(() => { openSheet(sheetHead('Copy as text') + `<div class="field"><textarea class="inp" id="ckCp" readonly style="min-height:50vh" aria-label="Checklist as text"></textarea></div>`); const a = $('#ckCp'); a.value = t; a.focus(); a.select(); }, 240); } }
     else if (m === 'untick') { const p = ckStat(c); if (!p.d) { toast('Nothing is ticked'); return; } if (await uiConfirm('Untick all?', `${plural(p.d, 'ticked item')} will be open again, so you can reuse this list.`, 'Untick all', false)) { ckCommit(() => { const k = ckGet(c.id); k.items.forEach(x => { x.d = false; }); ckTouch(k); }); render(); } }
-    else if (await uiConfirm('Delete this checklist?', `“${c.name}” and its ${plural(c.items.length, 'item')} will be deleted.`)) { const keep = JSON.parse(JSON.stringify(ckGet(c.id) || c)); if (!ckCommit(() => ckRemove(c.id))) return; go('checks'); toast('Checklist deleted', () => { ckCommit(() => { delete S.ckDel[keep.id]; ckTouch(keep); checks().push(keep); }); go('check/' + keep.id); }, 'Undo', 10000); }
+    else if (await uiConfirm('Delete this checklist?', `“${c.name || 'Untitled checklist'}” and its ${plural(c.items.length, 'item')} will be deleted.`)) { const keep = JSON.parse(JSON.stringify(ckGet(c.id) || c)); if (!ckCommit(() => ckRemove(c.id))) return; go('checks'); toast('Checklist deleted', () => { ckCommit(() => { delete S.ckDel[keep.id]; ckTouch(keep); checks().push(keep); }); go('check/' + keep.id); }, 'Undo', 10000); }
   });
 }
-function ckItemSheet(c, x) {
-  openSheet(sheetHead('Edit item', 'Save', 'ckS') + `<div class="field"><label for="ckIt">Item</label><textarea class="inp" id="ckIt" rows="2" style="min-height:76px" autocomplete="off" data-form-type="other">${esc(x.t)}</textarea></div>${c.secs.length > 1 ? `<div class="field"><label for="ckIs">Section</label><select class="inp" id="ckIs">${c.secs.map(s => `<option value="${s.id}"${s.id === x.s ? ' selected' : ''}>${esc(s.n)}</option>`).join('')}</select></div>` : ''}<button class="btn danger" id="ckDl" style="margin-top:6px">${I.trash}Delete item</button>`);
-  const a = $('#ckIt'); setTimeout(() => { if (a.isConnected) { a.focus(); a.setSelectionRange(a.value.length, a.value.length); } }, 250); a.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('#ckS').click(); } };
-  $('#ckS').onclick = () => { const v = a.value.replace(/\s*\n\s*/g, ' ').trim(); if (!v) { toast('Type a name for the item'); return; } const s = $('#ckIs')?.value || x.s; ckCommit(() => { const k = ckGet(c.id), i = k?.items.find(z => z.id === x.id); if (!i) return; i.t = v; if (i.s !== s) { i.s = s; k.items = [...k.items.filter(z => z !== i), i]; } ckTouch(k); }); closeSheet(true); render(); };
-  $('#ckDl').onclick = () => { const at = c.items.findIndex(z => z.id === x.id), keep = { ...x }; ckCommit(() => { const k = ckGet(c.id); k.items = k.items.filter(z => z.id !== x.id); ckTouch(k); }); closeSheet(true); render(); toast('Item deleted', () => { ckCommit(() => { const k = ckGet(c.id); k.items.splice(at, 0, keep); ckTouch(k); }); render(); }); };
-}
 function ckSecSheet(c, s) {
-  const i = c.secs.indexOf(s), n = ckStat(c, s.id).n; openSheet(sheetHead(s.n) + `<div class="menu"><button data-m="name">${I.edit}Rename section</button>${i ? `<button data-m="up">${I.up}Move up</button>` : ''}${i < c.secs.length - 1 ? `<button data-m="down">${I.down}Move down</button>` : ''}<button data-m="del" style="color:var(--danger)">${I.trash}Delete section</button></div>`);
+  const i = c.secs.indexOf(s), n = ckStat(c, s.id).n; openSheet(sheetHead('Section') + `<div class="menu">${i ? `<button data-m="up">${I.up}Move up</button>` : ''}${i < c.secs.length - 1 ? `<button data-m="down">${I.down}Move down</button>` : ''}<button data-m="del" style="color:var(--danger)">${I.trash}Delete section</button></div>`);
   const ch = fn => { ckCommit(() => { const k = ckGet(c.id); fn(k); ckTouch(k); }); render(); };
   $$('#sheet .menu button').forEach(b => b.onclick = async () => { const m = b.dataset.m; closeSheet(true);
-    if (m === 'name') { const v = (await uiPrompt('Section name', s.n) || '').trim(); if (v) ch(k => { const o = k.secs.find(z => z.id !== s.id && ckKey(z.n) === ckKey(v)); if (o) { k.items.forEach(x => { if (x.s === s.id) x.s = o.id; }); k.secs = k.secs.filter(z => z.id !== s.id); } else k.secs.find(z => z.id === s.id).n = v; }); }
-    else if (m === 'del') { if (!n || await uiConfirm('Delete this section?', `“${s.n}” and its ${plural(n, 'item')} will be deleted.`)) ch(k => { k.items = k.items.filter(x => x.s !== s.id); k.secs = k.secs.filter(z => z.id !== s.id); }); }
+    if (m === 'del') { if (!n || await uiConfirm('Delete this section?', `“${s.n || 'Untitled section'}” and its ${plural(n, 'item')} will be deleted.`)) ch(k => { k.items = k.items.filter(x => x.s !== s.id); k.secs = k.secs.filter(z => z.id !== s.id); }); }
     else ch(k => { const a = k.secs.findIndex(z => z.id === s.id), j = a + (m === 'up' ? -1 : 1); if (k.secs[j]) [k.secs[a], k.secs[j]] = [k.secs[j], k.secs[a]]; });
   });
 }
 document.addEventListener('click', e => {
-  const b = e.target.closest('[data-ck]'); if (!b) return; const a = b.dataset.ck; if (a === 'paste') { ckPaste(); return; }
+  const b = e.target.closest('[data-ck]'); if (!b) return; const a = b.dataset.ck; if (a === 'new') { ckNew(); return; }
   const V = b.closest('#ckV'), c = ckGet(V ? V.dataset.c : route().arg); if (!c) return; const s = c.secs.find(z => z.id === b.closest('[data-s]')?.dataset.s), row = b.closest('[data-x]'), x = row && c.items.find(z => z.id === row.dataset.x);
   if (a === 'tick') { if (x && !ckSort) ckTick(c, x, row); }
-  else if (a === 'item') x && ckItemSheet(c, x); else if (a === 'sec') s && ckSecSheet(c, s); else if (a === 'menu') ckMenu(c); else if (a === 'date') ckDateSheet(c); else if (a === 'more') ckPaste({ id: c.id });
+  else if (a === 'del') { if (!x) return; if (!x.t) { ckDrop(c, x, true); return; } const at = c.items.indexOf(x), id = c.id; ckDrop(c, x); toast('Item deleted', () => { const k = ckGet(id); if (!k) return; ckCommit(() => { k.items.splice(at, 0, x); ckTouch(k); }); render(); }); }
+  else if (a === 'sec') s && ckSecSheet(c, s); else if (a === 'menu') ckMenu(c); else if (a === 'date') ckDateSheet(c); else if (a === 'addsec') ckAddSec(c);
   else if (a === 'hide') { ckCommit(() => { c.hide = !c.hide; ckTouch(c); }); renderMainOnly(); }
-  else if (a === 'sort') { ckSort = !ckSort; ckAddTo = null; renderMainOnly(); }
-  else if (a === 'fold') { if (!s || ckSort) return; const f = ckFoldMap(); if (f[s.id]) delete f[s.id]; else f[s.id] = 1; try { localStorage.setItem('dayline.ckfold', JSON.stringify(f)); } catch (z) { } ckPaint(c, s.id); }
-  else if (a === 'add') { let t = s; if (!t) { ckCommit(() => { c.secs.push(t = { id: uid(), n: 'General' }); ckTouch(c); }); ckAddTo = t.id; renderMainOnly(); } else { const old = ckAddTo; ckAddTo = t.id; if (old && old !== t.id) ckPaint(c, old); ckPaint(c, t.id); } $('#ckNew')?.focus(); }
+  else if (a === 'sort') { ckNow(); ckSort = !ckSort; document.activeElement?.blur?.(); c.items = c.items.filter(z => z.t); renderMainOnly(); }
+  else if (a === 'fold') { if (s && !ckSort) { ckFold(s.id); ckPaint(c, s.id); } }
+  else if (a === 'add') { if (!s) return; const e0 = c.items.find(z => z.s === s.id && !z.t); const n = e0 || ckAddItem(c, s.id); ckFocus('i:' + n.id); }
 });
 /* drag to reorder (within a section or into another one); arrow keys work too */
 function ckMoveTo(c, id, sid, before) { ckCommit(() => { const x = c.items.find(z => z.id === id); if (!x) return; c.items = c.items.filter(z => z !== x); x.s = sid; const at = before ? c.items.findIndex(z => z.id === before) : -1; if (at < 0) c.items.push(x); else c.items.splice(at, 0, x); ckTouch(c); }); }
@@ -5028,19 +4993,15 @@ function quickAdd(ctxOverride) {
   <div class="qa-wrap"><div class="qa-pick" id="qaPick" role="listbox" hidden></div></div>
   <label for="qaNote" class="sr">Notes</label><div class="qa-note qa-rich" id="qaNote" contenteditable="true" data-ph="Notes" role="textbox" aria-multiline="true" aria-label="Notes"></div><div class="ntool" id="qaNoteBar" style="display:none"></div>
   <div class="chips" id="qaChips"></div><div class="qa-multi" id="qaMulti" hidden></div><div class="qa-quick" id="qaQuick"><button type="button" data-qd="0">Today</button><button type="button" data-qd="1">Tomorrow</button><button type="button" data-qd="w">This weekend</button><button type="button" data-qi="@"><b>@</b>Project</button><button type="button" data-qi="#"><b>#</b>Tag</button></div><div class="preview" id="qaPrev"></div><input type="date" id="qaD" class="qa-hid" tabindex="-1" aria-label="Pick date"><input type="time" id="qaT" class="qa-hid" tabindex="-1" aria-label="Pick time"></div>
-  ${ctx.tpl ? '' : `<button type="button" class="tplbtn" id="qaTplBtn" aria-expanded="false">${I.layers}Templates</button> <button type="button" class="tplbtn" id="qaCk">${I.done}Paste checklist</button><div class="tplrow" id="qaTpl" hidden>${S.templates.map(t => `<button class="tplchip" data-tpl="${t.id}">${t.emoji} ${esc(t.name)}</button>`).join('')}<button class="tplchip" id="qaNewTpl" style="border-style:dashed;color:var(--muted)">${I.plus} New</button></div>`}
+  ${ctx.tpl ? '' : `<button type="button" class="tplbtn" id="qaTplBtn" aria-expanded="false">${I.layers}Templates</button>${window.QM ? '' : ` <button type="button" class="tplbtn" id="qaCk">${I.done}Checklist</button>`}<div class="tplrow" id="qaTpl" hidden>${S.templates.map(t => `<button class="tplchip" data-tpl="${t.id}">${t.emoji} ${esc(t.name)}</button>`).join('')}<button class="tplchip" id="qaNewTpl" style="border-style:dashed;color:var(--muted)">${I.plus} New</button></div>`}
   `, ctx.quick ? () => window.close() : null, !!ctx.quick);
   const inp = $('#qaIn'), addB = $('#qaAdd');
-  const ov = {}; let one = false; const isList = () => !ctx.tpl && !one && ckRows(inp.value) >= 2 && ckCount(ckParse(inp.value)) > 0;
-  const upd = () => { const v = inp.value.trim(); addB.disabled = !v; $('#qaExp').disabled = !v || isList(); if (!v || isList() || smMulti(v)) { $('#qaChips').innerHTML = ''; $('#qaPrev').innerHTML = ''; return; } { const g = grParse(v); if (g && g.length) { const gt = grTask(); $('#qaChips').innerHTML = ''; $('#qaPrev').innerHTML = `🛒 Adds <b>${esc(g.join(', '))}</b> to ${gt ? esc(gt.title) + ' list' : 'a new Grocery list (Saturdays)'}`; return; } } const r = parseTask(v); if (!r.projectId && !r.newProject && ctx.view === 'project' && proj(ctx.arg)) r.projectId = ctx.arg; if (ov.date) { r.date = ov.date; r.someday = false; if (r.repeat && r.repeat.type === 'monthly') r.repeat = { ...r.repeat, dom: pYmd(ov.date).getDate() }; } if (ov.time) { r.time = ov.time; if (!r.reminders.length) r.reminders = [0]; } r._edit = true; const nagOn = ov.nag ?? !!r.nag; $('#qaChips').innerHTML = chipsFor(r) + (r.reminders.length || r.time ? `<button type="button" class="chip nagt${nagOn ? ' on' : ''}" data-nagt aria-pressed="${nagOn}" title="Repeat the reminder every 10 minutes until you tick Done">${I.repeat}${nagOn ? 'Keep reminding: on' : 'Keep reminding'}</button>` : ''); { const nb = $('#qaChips [data-nagt]'); if (nb) { nb.onpointerdown = e => e.preventDefault(); nb.onclick = () => { ov.nag = !nagOn; upd(); }; } } $$('#qaChips [data-chip]').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { const el = $(b.dataset.chip === 'date' ? '#qaD' : '#qaT'); el.value = b.dataset.chip === 'date' ? (r.date || today()) : (r.time || ''); try { el.showPicker(); } catch (x) { el.focus(); el.click(); } }; }); $('#qaPrev').innerHTML = r.title ? `${r.meeting ? 'Meeting' : 'Task'}: <b>${esc(r.title)}</b>` : ''; };
+  const ov = {};
+  const upd = () => { const v = inp.value.trim(); addB.disabled = !v; $('#qaExp').disabled = !v; if (!v || smMulti(v)) { $('#qaChips').innerHTML = ''; $('#qaPrev').innerHTML = ''; return; } { const g = grParse(v); if (g && g.length) { const gt = grTask(); $('#qaChips').innerHTML = ''; $('#qaPrev').innerHTML = `🛒 Adds <b>${esc(g.join(', '))}</b> to ${gt ? esc(gt.title) + ' list' : 'a new Grocery list (Saturdays)'}`; return; } } const r = parseTask(v); if (!r.projectId && !r.newProject && ctx.view === 'project' && proj(ctx.arg)) r.projectId = ctx.arg; if (ov.date) { r.date = ov.date; r.someday = false; if (r.repeat && r.repeat.type === 'monthly') r.repeat = { ...r.repeat, dom: pYmd(ov.date).getDate() }; } if (ov.time) { r.time = ov.time; if (!r.reminders.length) r.reminders = [0]; } r._edit = true; const nagOn = ov.nag ?? !!r.nag; $('#qaChips').innerHTML = chipsFor(r) + (r.reminders.length || r.time ? `<button type="button" class="chip nagt${nagOn ? ' on' : ''}" data-nagt aria-pressed="${nagOn}" title="Repeat the reminder every 10 minutes until you tick Done">${I.repeat}${nagOn ? 'Keep reminding: on' : 'Keep reminding'}</button>` : ''); { const nb = $('#qaChips [data-nagt]'); if (nb) { nb.onpointerdown = e => e.preventDefault(); nb.onclick = () => { ov.nag = !nagOn; upd(); }; } } $$('#qaChips [data-chip]').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { const el = $(b.dataset.chip === 'date' ? '#qaD' : '#qaT'); el.value = b.dataset.chip === 'date' ? (r.date || today()) : (r.time || ''); try { el.showPicker(); } catch (x) { el.focus(); el.click(); } }; }); $('#qaPrev').innerHTML = r.title ? `${r.meeting ? 'Meeting' : 'Task'}: <b>${esc(r.title)}</b>` : ''; };
   const fit = () => { inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px'; };
   inp.addEventListener('input', () => { fit(); upd(); }); upd(); fit();
   // Several tasks typed or pasted at once (one per line, or separated by commas): offer to add them separately
-  const askList = () => { const box = $('#qaMulti'), raw = inp.value, sm = smMulti(raw.trim()); box.hidden = false;
-    box.innerHTML = `<div class="ck-ask"><p>Create checklist with ${plural(ckCount(ckParse(raw)), 'item')}?</p><div><button type="button" data-l="c">Create checklist</button><button type="button" class="q" data-l="1">Add as one task</button>${sm ? `<button type="button" class="l" data-l="n">or ${sm.segs.length} separate tasks</button>` : ''}</div></div>`;
-    $$('button', box).forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { const k = b.dataset.l; if (k === 'c') { ckPaste({ text: raw, preview: true }); return; } one = true;
-      if (k === '1') { const L = raw.split(/\r\n|\r|\n/), i = L.findIndex(x => x.trim()); inp.value = L[i].trim(); const rest = L.slice(i + 1).join('\n').trim(); if (rest) note.innerHTML = rest.split('\n').map(x => `<div>${esc(x) || '<br>'}</div>`).join('') + note.innerHTML; } else one = 'n'; submit(); }; }); };
-  const multi = () => { if (isList()) { askList(); return; } const v = inp.value.trim(), box = $('#qaMulti'), hint = smMultiHint(v, ctx); box.hidden = !hint; box.innerHTML = hint; return; const parts = /\n|;/.test(v) ? v.split(/\n|;/) : (v.match(/,/g) || []).length >= 1 ? v.split(/,\s*/) : []; const L = parts.map(x => x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).filter(x => x.split(/\s+/).length >= 2);
+  const multi = () => { const v = inp.value.trim(), box = $('#qaMulti'), hint = smMultiHint(v, ctx); box.hidden = !hint; box.innerHTML = hint; return; const parts = /\n|;/.test(v) ? v.split(/\n|;/) : (v.match(/,/g) || []).length >= 1 ? v.split(/,\s*/) : []; const L = parts.map(x => x.replace(/^\s*(?:[-*•]|\d+[.)])\s*/, '').trim()).filter(x => x.split(/\s+/).length >= 2);
     if (L.length < 2 || L.join(' ').length < v.replace(/[\n;,]/g, ' ').trim().length * .6) { box.hidden = true; return; }
     box.hidden = false; box.innerHTML = `<span>Looks like ${L.length} tasks</span><button type="button" id="qaSplit">Add as ${L.length} tasks</button>`;
     $('#qaSplit').onpointerdown = e => e.preventDefault();
@@ -5095,9 +5056,8 @@ function quickAdd(ctxOverride) {
   });
   const submit = e => {
     e && e.preventDefault(); const v = inp.value.trim(); if (!v) return;
-    if (isList()) { const k = $('#qaMulti .ck-ask'); if (k) { k.classList.remove('nudge'); void k.offsetWidth; k.classList.add('nudge'); k.scrollIntoView({ block: 'nearest' }); } return; }
-    if (!ctx.tpl && one !== true && grQuick(v)) { closeSheet(true); if (ctx.quick) { quickDone(); return; } return; }
-    if (!ctx.tpl && one !== true && smMulti(v)) { const many = smMulti(v); const ids = smMultiAdd(v, ctx, t => { const keep = ov.time; if (many.iv) delete ov.time; applyOv(t); if (keep) ov.time = keep; }); if (ids && ids.length) { askNotify(); closeSheet(true); if (ctx.quick) { quickDone(); return; } render(); toast(`Added ${plural(ids.length, 'task')}`, smUndoAdd(ids)); return; } }
+    if (!ctx.tpl && grQuick(v)) { closeSheet(true); if (ctx.quick) { quickDone(); return; } return; }
+    if (!ctx.tpl && smMulti(v)) { const many = smMulti(v); const ids = smMultiAdd(v, ctx, t => { const keep = ov.time; if (many.iv) delete ov.time; applyOv(t); if (keep) ov.time = keep; }); if (ids && ids.length) { askNotify(); closeSheet(true); if (ctx.quick) { quickDone(); return; } render(); toast(`Added ${plural(ids.length, 'task')}`, smUndoAdd(ids)); return; } }
     const res = addFromText(v, ctx); if (!res) { toast('Add a few words for the task name'); return; }
     const nv = noteVal(); if (nv && !res.meeting) { res.notes = (res.notes || '') + nv; res.nh = true; save(); }
     applyOv(res);
@@ -5122,7 +5082,7 @@ function quickAdd(ctxOverride) {
   };
   $$('.tplchip[data-tpl]').forEach(b => b.onclick = () => { const t = S.templates.find(x => x.id === b.dataset.tpl); quickAdd({ ...ctx, tpl: t }); });
   const nt = $('#qaNewTpl'); if (nt) nt.onclick = () => tplForm();
-  { const k = $('#qaCk'); if (k) k.onclick = () => { const v = inp.value; ckPaste(ckRows(v) >= 2 ? { text: v } : {}); }; }
+  { const k = $('#qaCk'); if (k) k.onclick = () => { closeSheet(true); ckNew(); }; }
   const tb = $('#qaTplBtn'); if (tb) tb.onclick = () => { const r = $('#qaTpl'); r.hidden = !r.hidden; tb.setAttribute('aria-expanded', String(!r.hidden)); };
   if (ctx.prefill) { inp.value = ctx.prefill; inp.dispatchEvent(new Event('input')); }
   if (ctx.prenote) note.innerHTML = textToHtml(ctx.prenote);
@@ -5940,14 +5900,14 @@ function renderMainOnly() {
   Object.entries(keep).forEach(([id, v]) => { const el = document.getElementById(id); if (el && !el.value) el.value = v; });
   if (act) { const el = document.getElementById(act); if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(a0, a1); } catch (e) { } } }
 }
-function renderMainCore() { rwMemo = null; { const n = $('#ckNew'); if (n) n.onblur = null; } const v = route().view; $('#main').innerHTML = viewHtml(); $('#main').classList.toggle('calw', v === 'calendar' || v === 'week'); $('#main').classList.toggle('setw', v === 'settings'); document.body.classList.toggle('oncal', v === 'calendar' || v === 'week' || v === 'settings'); renderSide(); renderTabs(); renderRail(); wire(v); rewardCheck(); badge(); if (selMode) selPaint(); }
+function renderMainCore() { rwMemo = null; ckKeep(); const v = route().view; $('#main').innerHTML = viewHtml(); $('#main').classList.toggle('calw', v === 'calendar' || v === 'week'); $('#main').classList.toggle('setw', v === 'settings'); document.body.classList.toggle('oncal', v === 'calendar' || v === 'week' || v === 'settings'); renderSide(); renderTabs(); renderRail(); wire(v); rewardCheck(); badge(); if (selMode) selPaint(); }
 function render() {
   const { view } = route(); renderMainOnly();
   try { hcWatch(); } catch (e) { }
   $('#fab').style.display = ['settings', 'focus', 'insights', 'habits', 'dates', 'templates', 'home', 'review', 'life', 'progress', 'trash', 'reflect', 'you', 'close', 'calendar', 'week', 'sales', 'funnel', 'checks', 'check'].includes(view) || (isWide() && $('#main .addbar')) ? 'none' : '';
 }
 function wire(view) {
-  if (view === 'check') { const c = ckGet(route().arg); if (c) ckWireAdd(c); } else { ckSort = false; ckAddTo = null; }
+  if (view === 'check') ckBack(); else if (ckMine || ckSort || ckT) ckLeave();
   { const ab = $('#abIn'); if (ab) { const pv = $('#abPrev'); const apk = $('#abPick'), tools = $('#abTools');
     // Type @ or # (or tap the chips) to pick a project or tag from a list
     let pk = { items: [], i: 0, start: -1 };
@@ -5968,7 +5928,7 @@ function wire(view) {
     ab.addEventListener('focus', () => { tools.hidden = false; }); ab.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== ab) { tools.hidden = true; closePk(); } }, 150));
     ab.addEventListener('click', scanPk);
     { const go = $('#abGo'); if (go) go.onpointerdown = ev => { ev.preventDefault(); closePk(); ab.onkeydown({ key: 'Enter', preventDefault() { } }); }; }
-    ab.oninput = () => { scanPk(); if (ckRows(ab.value) >= 2) { const v = ab.value; ab.value = ''; pv.innerHTML = ''; quickAdd({ prefill: v }); return; } if (ab.value.includes('\n')) { ab.value = ab.value.replace(/\n/g, ''); ab.onkeydown({ key: 'Enter', preventDefault() { } }); return; } const v = ab.value.trim(); if (!v) { pv.innerHTML = ''; return; } { const hh = smMultiHint(v, route()); if (hh) { pv.innerHTML = `<div class="qa-multi qa-m2">${hh}</div>`; return; } } const r = parseTask(v); r._edit = true; pv.innerHTML = (r.date || r.time || r.priority || r.projectId || r.repeat || r.tags.length) ? chipsFor(r) : ''; };
+    ab.oninput = () => { scanPk(); if (ab.value.includes('\n')) { ab.value = ab.value.replace(/\n/g, ''); ab.onkeydown({ key: 'Enter', preventDefault() { } }); return; } const v = ab.value.trim(); if (!v) { pv.innerHTML = ''; return; } { const hh = smMultiHint(v, route()); if (hh) { pv.innerHTML = `<div class="qa-multi qa-m2">${hh}</div>`; return; } } const r = parseTask(v); r._edit = true; pv.innerHTML = (r.date || r.time || r.priority || r.projectId || r.repeat || r.tags.length) ? chipsFor(r) : ''; };
     ab.onkeydown = e => { if (!apk.hidden && pk.items.length && e.key) { if (e.key === 'ArrowDown') { e.preventDefault(); pk.i = (pk.i + 1) % pk.items.length; drawPk(); return; } if (e.key === 'ArrowUp') { e.preventDefault(); pk.i = (pk.i - 1 + pk.items.length) % pk.items.length; drawPk(); return; } if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault && e.preventDefault(); choosePk(pk.i); return; } if (e.key === 'Escape') { closePk(); return; } }
       if (e.key === 'Escape') { ab.value = ''; pv.innerHTML = ''; ab.blur(); return; } if (e.key !== 'Enter' || e.isComposing) return; e.preventDefault(); const v = ab.value.trim(); if (!v) return;
       if (grQuick(v)) { ab.value = ''; pv.innerHTML = ''; return; }
@@ -6100,7 +6060,7 @@ function blankMenu(x, y) {
   if (sel) h += `<button class="cxb" data-pm="copy">${I.note}Copy</button><button class="cxb" data-pm="seltask">${I.plus}Add “${esc(sel.length > 28 ? sel.slice(0, 28) + '…' : sel)}” as a task</button><div class="cxs"></div>`;
   h += `<button class="cxb" data-pm="new">${I.plus}New task${here ? ' ' + esc(here) : ''}<span class="cxa">N</span></button>`;
   if (R.view !== 'today') h += `<button class="cxb" data-pm="newtd">${I.sun}New task for today</button>`;
-  h += `<button class="cxb" data-pm="newtm">${I.arrow || I.next}New task for tomorrow</button><button class="cxb" data-pm="paste">${I.layers}Paste as tasks<span class="cxa">one per line</span></button><button class="cxb" data-pm="check">${I.done}Paste checklist</button>`;
+  h += `<button class="cxb" data-pm="newtm">${I.arrow || I.next}New task for tomorrow</button><button class="cxb" data-pm="paste">${I.layers}Paste as tasks<span class="cxa">one per line</span></button><button class="cxb" data-pm="check">${I.done}New checklist</button>`;
   if (R.view === 'today') { const gl = { time: 'time', priority: 'priority', project: 'project' }[S.settings.todayGroup] || 'time'; h += `<div class="cxs"></div><button class="cxb" data-pm="group">${I.layers}Group by ${gl}<span class="cxa">change</span></button>`; }
   if (['today', 'project'].includes(R.view)) h += `<button class="cxb" data-pm="showdone">${I.check}${S.settings.showDone ? 'Hide' : 'Show'} completed</button>`;
   if ($('#main .row')) h += `<button class="cxb" data-pm="select">${I.check}Select tasks</button>`;
@@ -6115,7 +6075,7 @@ function blankMenu(x, y) {
     else if (a === 'newtd') quickAdd(ctxFor(td));
     else if (a === 'newtm') quickAdd(ctxFor(addDays(td, 1)));
     else if (a === 'paste') { let txt = ''; try { txt = await navigator.clipboard.readText(); } catch (e) { toast('Allow clipboard access to paste'); return; } const lines = txt.split(/\r?\n/).map(l => l.replace(/^\s*([-*•]|\d+[.)]|\[ ?\])\s*/, '').trim()).filter(Boolean).slice(0, 50); if (!lines.length) { toast('Nothing to paste'); return; } let n = 0; lines.forEach(l => { const t = addFromText(l, R); if (t && !t.meeting) n++; }); render(); toast(`Added ${plural(n, 'task')}`); }
-    else if (a === 'check') ckPaste();
+    else if (a === 'check') ckNew();
     else if (a === 'group') { const o = ['time', 'priority', 'project']; S.settings.todayGroup = o[(o.indexOf(S.settings.todayGroup) + 1) % 3]; save(); render(); toast('Grouped by ' + S.settings.todayGroup); }
     else if (a === 'showdone') { S.settings.showDone = !S.settings.showDone; save(); render(); }
     else if (a === 'search') searchSheet();
@@ -6146,7 +6106,7 @@ function hbMenu(x, y, id) {
   document.addEventListener('click', e => { if (window.__hbSwallow && Date.now() - window.__hbSwallow < 600 && e.target.closest('[data-act="habit"]')) { e.preventDefault(); e.stopPropagation(); window.__hbSwallow = 0; } }, true);
 })();
 document.addEventListener('contextmenu', e => {
-  if (e.target.closest('input,textarea,[contenteditable=true],#sheet')) return;
+  if (e.target.closest('input,textarea,[contenteditable=true],[data-ed],#sheet')) return;
   { const hb = e.target.closest('[data-act="habit"]'); if (hb && hb.dataset.id) { e.preventDefault(); if (!('ontouchstart' in window) || !e.sourceCapabilities || !e.sourceCapabilities.firesTouchEvents) hbMenu(e.clientX, e.clientY, hb.dataset.id); return; } }
   const el = e.target.closest('[data-id],[data-tid]'); const id = el && (el.dataset.tid || el.dataset.id);
   if (id && getTask(id)) { e.preventDefault(); ctxMenu(e.clientX, e.clientY, id); return; }
@@ -7338,7 +7298,7 @@ function vHome() {
   const tool = (href, ic, col, name, sub) => `<a href="#${href}"><i style="color:${col}">${ic}</i><b>${name}</b><span>${sub}</span></a>`;
   return `<div class="topbar" style="padding-left:20px"><span class="brand">${LOGO(32)}<b>Dayline</b></span><div class="acts"><button class="iconbtn" data-act="search" aria-label="Search">${I.search}</button><a class="iconbtn" href="#settings" aria-label="Settings">${I.gear}</a></div></div>
   <div class="mo-h">Lists</div><div class="nav">${li('inbox', I.inbox, '#3B9EFF', 'Inbox', inb)}${li('upcoming', I.cal, '#2BB5A6', 'Next 7 days', '')}${li('someday', I.box, '#C9A66B', 'Someday', sd)}${S.tasks.some(t => !t.done && ldIsLead(t)) ? li('leads', I.target, '#E5484D', 'Leads', S.tasks.filter(t => !t.done && ldIsLead(t) && ldStats(t).old).length || '') : ''}${open().some(smIsWait) ? li('waiting', I.clock, '#F59E0B', 'Waiting on', open().filter(smIsWait).length) : ''}${li('done', I.done, '#22C55E', 'Completed', '')}${li('trash', I.trash, 'var(--muted)', 'Trash', tr)}</div>
-  <div class="mo-h">Tools</div><div class="mo-tools">${tool('focus', I.timer, '#F97316', 'Focus timer', S.timer.running ? 'Running now' : `${S.settings.pomo} min sessions`)}${tool('dates', I.gift, '#FB7185', 'Birthdays', nextD === 0 ? 'One today' : nextD != null ? `Next in ${plural(nextD, 'day')}` : 'and dates')}${tool('templates', I.layers, '#8B5CF6', 'Templates', `${S.templates.length} saved`)}${tool('checks', I.done, '#2F9E8F', 'Checklists', checks().length ? `${checks().length} saved` : 'Paste a list')}${tool('life', I.target, '#10B981', 'Life list', act ? `${act} active` : 'Big goals')}<button data-sm="ask"><i>✨</i><b>Ask Dayline</b><span>Ask or tell, in plain words</span></button></div>
+  <div class="mo-h">Tools</div><div class="mo-tools">${tool('focus', I.timer, '#F97316', 'Focus timer', S.timer.running ? 'Running now' : `${S.settings.pomo} min sessions`)}${tool('dates', I.gift, '#FB7185', 'Birthdays', nextD === 0 ? 'One today' : nextD != null ? `Next in ${plural(nextD, 'day')}` : 'and dates')}${tool('templates', I.layers, '#8B5CF6', 'Templates', `${S.templates.length} saved`)}${tool('checks', I.done, '#2F9E8F', 'Checklists', checks().length ? `${checks().length} saved` : 'Your own lists')}${tool('life', I.target, '#10B981', 'Life list', act ? `${act} active` : 'Big goals')}<button data-sm="ask"><i>✨</i><b>Ask Dayline</b><span>Ask or tell, in plain words</span></button></div>
   <div class="mo-h">Projects<button data-act="newproject" aria-label="New project">${I.plus}New</button></div><div class="nav">${projectsNav('', '')}${filtersNav('', '')}</div>
   <div class="mo-foot"><button data-sm="reorder">${I.edit}Reorder projects</button></div>`;
 }
