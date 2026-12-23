@@ -23,7 +23,7 @@ async function vapid() {
 
 // A checklist alert is only sent while at least one of its items is still open
 async function ckOpen(uid, it) {
-  try { const s = await db.doc(`users/${uid}/items/${ekey('chk:' + it.ck)}`).get(); if (!s.exists) return true; const v = s.data(); if (v.x || !v.d) return true; const c = JSON.parse(v.d); return Array.isArray(c.items) && c.items.some(x => !x.d && (it.ids || []).includes(x.id)); } catch (e) { return true; }
+  try { const s = await db.doc(`users/${uid}/items/${ekey('chk:' + it.ck)}`).get(); if (!s.exists) return true; const v = s.data(); if (v.x || !v.d) return true; const c = JSON.parse(v.d); if ((it.ids || []).includes('@ret')) return !!c.rt; return Array.isArray(c.items) && c.items.some(x => !x.d && (it.ids || []).includes(x.id)); } catch (e) { return true; }
 }
 async function taskOf(uid, id) {
   const s = await db.doc(`users/${uid}/items/${ekey('task:' + id)}`).get();
