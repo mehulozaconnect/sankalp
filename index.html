@@ -4817,10 +4817,11 @@ function ckCtx(c, x, y) { // press and hold (or right-click) a list
 }
 document.addEventListener('contextmenu', e => { const el = e.target.closest?.('[data-ckl]'), c = el && ckGet(el.dataset.ckl); if (!c) return; e.preventDefault(); e.stopImmediatePropagation(); ckCtx(c, e.clientX, e.clientY); }, true);
 function ckSecSheet(c, s) {
-  const i = c.secs.indexOf(s), n = ckStat(c, s.id).n; openSheet(sheetHead('Section') + `<div class="menu">${c.secs.length > 1 ? `<button data-m="sort">${CK_GRIP}Drag to reorder</button>` : ''}${i > 1 ? `<button data-m="first">${I.up}Move to first</button>` : ''}${i ? `<button data-m="up">${I.up}Move up</button>` : ''}${i < c.secs.length - 1 ? `<button data-m="down">${I.down}Move down</button>` : ''}${i < c.secs.length - 2 ? `<button data-m="last">${I.down}Move to last</button>` : ''}<button data-m="del" style="color:var(--danger)">${I.trash}Delete section</button></div>`);
+  const i = c.secs.indexOf(s), n = ckStat(c, s.id).n; openSheet(sheetHead('Section') + `<div class="menu">${n ? `<button data-m="lock">${CK_LK()}Lock section</button>` : ''}${c.secs.length > 1 ? `<button data-m="sort">${CK_GRIP}Drag to reorder</button>` : ''}${i > 1 ? `<button data-m="first">${I.up}Move to first</button>` : ''}${i ? `<button data-m="up">${I.up}Move up</button>` : ''}${i < c.secs.length - 1 ? `<button data-m="down">${I.down}Move down</button>` : ''}${i < c.secs.length - 2 ? `<button data-m="last">${I.down}Move to last</button>` : ''}<button data-m="del" style="color:var(--danger)">${I.trash}Delete section</button></div>`);
   const ch = fn => { ckCommit(() => { const k = ckGet(c.id); fn(k); ckTouch(k); }); render(); };
   $$('#sheet .menu button').forEach(b => b.onclick = async () => { const m = b.dataset.m; closeSheet(true);
     if (m === 'del') { if (!n || await uiConfirm('Delete this section?', `“${s.n || 'Untitled section'}” and its ${plural(n, 'item')} will be deleted.`)) ch(k => { k.items = k.items.filter(x => x.s !== s.id); k.secs = k.secs.filter(z => z.id !== s.id); }); }
+    else if (m === 'lock') ckLock(c, s, true);
     else if (m === 'sort') ckSortOn();
     else if (m === 'first' || m === 'last') { ckMoveSec(c, s.id, m === 'first' ? 0 : 1e9); render(); }
     else ch(k => { const a = k.secs.findIndex(z => z.id === s.id), j = a + (m === 'up' ? -1 : 1); if (k.secs[j]) [k.secs[a], k.secs[j]] = [k.secs[j], k.secs[a]]; });
