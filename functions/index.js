@@ -21,6 +21,10 @@ async function vapid() {
   return v;
 }
 
+// A checklist alert is only sent while at least one of its items is still open
+async function ckOpen(uid, it) {
+  try { const s = await db.doc(`users/${uid}/items/${ekey('chk:' + it.ck)}`).get(); if (!s.exists) return true; const v = s.data(); if (v.x || !v.d) return true; const c = JSON.parse(v.d); return Array.isArray(c.items) && c.items.some(x => !x.d && (it.ids || []).includes(x.id)); } catch (e) { return true; }
+}
 async function taskOf(uid, id) {
   const s = await db.doc(`users/${uid}/items/${ekey('task:' + id)}`).get();
   if (!s.exists) return null; const v = s.data(); if (v.x || !v.d) return null;
@@ -104,12 +108,14 @@ async function runTick() {
     const items = [...(q.items || []), ...extra].filter(it => it && it.k && it.at <= now + 15e3 && now - it.at < WINDOW && !sent[it.k]);
     if (!items.length) { if (Object.keys(sent).length > 300 || acts.length !== (st.acts || []).length) await stRef.set({ sent: prune(sent, now), acts }, { merge: true }); continue; }
     // The Dayline phone app (full-screen card) already rings the phone and watch: then send only to the laptop
-    const subs = (await db.collection(`pushq/${uid}/subs`).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(s => s.sub && s.sub.endpoint && !(q.native && s.phone));
+    const allSubs = (await db.collection(`pushq/${uid}/subs`).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(s => s.sub && s.sub.endpoint);
+    const subs = allSubs.filter(s => !(q.native && s.phone));
     for (const it of items) {
       sent[it.k] = now;
       if (it.ping) { // Reflect: evening check-in, morning intention, Sunday story, letters (no task behind it)
-        if (!subs.length || !(await claim(uid, it.k))) continue;
-        await sendAll(uid, subs, { title: it.title, body: it.body, tag: it.tag || 'reflect', actions: Array.isArray(it.actions) ? it.actions : [], data: { reflect: 1, url: it.url || './#reflect', fn: FN }, pop: false });
+        const to = it.ck ? allSubs : subs; // checklists: the Dayline phone app does not ring these, so the phone gets them here too
+        if (!to.length || (it.ck && !(await ckOpen(uid, it))) || !(await claim(uid, it.k))) continue;
+        await sendAll(uid, to, { title: it.title, body: it.body, tag: it.tag || 'reflect', actions: Array.isArray(it.actions) ? it.actions : [], data: { reflect: 1, url: it.url || './#reflect', fn: FN }, pop: false });
         continue;
       }
       const t = await taskOf(uid, it.id);

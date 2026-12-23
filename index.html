@@ -1533,6 +1533,11 @@ html.isdark .notes img.doc,html.isdark .qa-rich img.doc,html.isdark .rv-notes im
 .ck-head .nm{display:block;min-height:1.2em}.ck-sh{padding-top:6px}.ck-sh .f{flex:none;width:34px;padding:0 0 0 8px}.ck-sh .sn{flex:1;padding:12px 0;font-size:16px;font-weight:800;line-height:1.4}
 .ck-i .b{flex:none;padding:12px 10px 12px 8px}.ck-i .t{flex:1;padding:12px 0;font-size:16px;line-height:1.4}.ck-i.d .t{text-decoration:line-through;color:var(--muted)}.ck-i:focus-within{border-bottom-color:var(--accent)}
 .ck-x{opacity:0;pointer-events:none}.ck-x svg{width:16px;height:16px}.ck-i:focus-within .ck-x{opacity:1;pointer-events:auto}@media (hover:hover){.ck-i:hover .ck-x{opacity:1;pointer-events:auto}}
+.ck-tx{flex:1;min-width:0}.ck-tx [data-ed]{display:block}.ck-w{display:inline-flex;align-items:center;gap:7px;flex-wrap:wrap;margin:-7px 0 9px;padding:2px 0;font-size:13px;font-weight:700;color:var(--soft);text-align:left}.ck-sh .ck-w{margin-top:-9px}.ck-w .late{color:var(--danger)}.ck-i.d .ck-w{opacity:.55}
+.ck-p{display:inline-block;padding:0 6px;border-radius:7px;font-size:11.5px;line-height:18px;font-weight:800;color:var(--ink);border:2px solid var(--ink)}.ck-p.p2{border:1.5px dashed var(--ink)}.ck-p.p3{border:1px solid var(--muted);color:var(--soft)}
+.ck-sh,.ck-i{align-items:flex-start}.ck-sh .f,.ck-sh .n{height:48px;min-height:0;display:flex;align-items:center}.ck-sh .ck-more,.ck-i .ck-more{height:46px}.ck-more.set{color:var(--accent-text)}@media (hover:none){.ck-x{display:none}.ck-i:focus-within .ck-x{display:grid}}
+.ck-due{margin:-9px 20px 8px;border:1px solid var(--line);border-top:0;border-radius:0 0 16px 16px;background:var(--card);padding:10px 8px 4px}.ck-due .ck-dr{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:4px 8px;text-align:left;font-size:15.5px}.ck-due .ck-dr i{flex:none;width:21px;height:21px;border-radius:7px;border:2px solid var(--ring);display:grid;place-items:center;color:transparent}.ck-due .ck-dr i svg{width:13px;height:13px}.ck-due .ck-dr.d i{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}.ck-due .ck-dr.d span{text-decoration:line-through;color:var(--muted)}.ck-due .ck-dr span{flex:1;min-width:0;overflow-wrap:anywhere}.ck-due .ck-dr small{flex:none;font-size:12.5px;font-weight:700;color:var(--muted)}.ck-due .ck-dr small.late{color:var(--danger)}.ck-due>a{display:block;padding:9px 10px;font-size:13.5px;font-weight:700;color:var(--accent-text);text-decoration:none}
+.ck-day{margin:4px 24px 8px}.ck-day a{display:flex;align-items:center;gap:9px;min-height:40px;color:var(--ink);text-decoration:none;font-size:15px}.ck-day a>svg{width:17px;height:17px;color:var(--accent-text);flex:none}.ck-day a span{flex:1;min-width:0;overflow-wrap:anywhere}.ck-day small{color:var(--muted);font-weight:600;font-size:12.5px}
 .ck-addsec{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 48px);margin:18px 24px 0;height:48px;border-radius:14px;border:1.5px dashed var(--line);font-size:15px;font-weight:700;color:var(--soft)}.ck-addsec svg{width:18px;height:18px}
 </style>
 </head>
@@ -3235,7 +3240,7 @@ function vUpcoming() {
     h += `<div class="dayh"><b>${i === 1 ? 'Tomorrow' : DAYSL[dd.getDay()]}</b><span>${dd.getDate()} ${MONS[dd.getMonth()]}</span></div>`;
     if (bd.length) h += `<div class="mini" style="color:var(--danger)">🎂 ${bd.map(x => esc(x.name)).join(', ')}</div>`;
     if (ms.length) h += `<div class="mini">${plural(ms.length, 'meeting')}: ${ms.slice(0, 3).map(m => esc(m.t)).join(', ')}${ms.length > 3 ? ' and more' : ''}</div>`;
-    h += ts.length ? rows(ts) : `<div style="padding:4px 24px 6px;font-size:14px;color:var(--muted)">Free</div>`;
+    const ckL = ckDayHtml(d); h += (ts.length ? rows(ts) : ckL ? '' : `<div style="padding:4px 24px 6px;font-size:14px;color:var(--muted)">Free</div>`) + ckL;
   }
   const later = open().filter(t => t.date && t.date > addDays(td, 7)).sort((a, b) => a.date < b.date ? -1 : 1);
   if (later.length) h += `<div class="sechead"><h2 class="sec">Later</h2></div>` + rows(later, { showDate: true });
@@ -3315,7 +3320,7 @@ function calAgenda(k) {
   let h = `<div class="ag ag2"><div class="aghead"><div><h2>${k === td ? 'Today' : k === addDays(td, 1) ? 'Tomorrow' : DAYSL[sd.getDay()]}<span>${sd.getDate()} ${MONS[sd.getMonth()]}</span></h2><p>${[D.ms.length ? `${plural(D.ms.length, 'meeting')}, ${fmtMins(D.mm)}` : '', D.ts.length ? plural(D.ts.length, 'task') : '', `${fmtMins(D.free)} free`].filter(Boolean).join(' · ')}</p></div><button class="pill" data-act="addon" data-d="${k}">${I.plus}Add</button></div>`;
   if (k >= td && (D.ts.some(t => !t.time && !t.done) || smBring(k).length)) h = h.replace('<button class="pill" data-act="addon"', `<button class="pill ghost ag-pl" data-sm="dayplan" data-d="${k}" title="Plan this day">✨ Plan</button><button class="pill" data-act="addon"`);
   const chips = [...D.bd.map(x => `<span class="ch-d">${x.kind === 'anniversary' ? '💍' : x.kind === 'birthday' ? '🎂' : '📌'} ${esc(x.name)}</span>`), ...D.ad.map(m => `<span>${esc(m.t)}</span>`)];
-  if (chips.length) h += `<div class="agchips">${chips.join('')}</div>`;
+  if (chips.length) h += `<div class="agchips">${chips.join('')}</div>`; h += ckDayHtml(k);
   if (items.length) {
     h += `<div class="agl">`; let prev = k >= td ? Math.max(w0, nowM) : null, nowShown = nowM < 0;
     const gap = (a, b) => b - a >= 30 && k >= td ? `<button class="agfree2" data-sm="fill" data-d="${k}" data-s="${a}" data-e="${b}" title="Fill this gap"><span>${fmtMins(b - a)} free</span><em>${I.plus}</em></button>` : '';
@@ -3350,7 +3355,7 @@ function vPlanAgenda() {
     const row = x => { if (x.m) { const m = x.m, live = m.s <= Date.now() && m.e > Date.now(), gone = m.e <= Date.now(); return `<div class="pa-r m${gone ? ' done' : ''}"><span class="pa-t">${fmtClock(m.s)}</span><button class="pa-x" data-act="meet" data-id="${esc(m.id)}"><b>${esc(m.t)}</b><small>${live ? 'Happening now' : fmtMins(Math.round((m.e - m.s) / 6e4)) + ' meeting'}</small></button>${m.join && !gone ? `<a class="pa-join" href="${esc(m.join)}" target="_blank" rel="noopener">Join</a>` : ''}</div>`; }
       const t = x.t || x, p = proj(t.projectId); return `<div class="pa-r t p${t.priority}${t.done ? ' done' : ''}"><span class="pa-t">${t.time ? fmtTime(t.time) : ''}</span><button class="chk p${t.priority}" data-act="done" data-id="${t.id}" aria-label="Complete ${esc(t.title)}">${t.done ? I.check : ''}</button><button class="pa-x" data-act="open" data-id="${t.id}"><b>${esc(t.title)}</b>${p && p.id !== 'inbox' ? `<small>${esc(p.emoji || '')} ${esc(p.name)}</small>` : ''}</button></div>`; };
     h += `<section class="pa-d${isT ? ' td' : ''}${past ? ' past' : ''}" id="pa-${d.k}"><div class="pa-dh"><div class="pa-num"><b>${dd.getDate()}</b><small>${DAYS[dd.getDay()].slice(0, 3)}</small></div><div class="pa-dt"><b>${isT ? 'Today' : d.k === addDays(td, 1) ? 'Tomorrow' : d.k === addDays(td, -1) ? 'Yesterday' : DAYSL[dd.getDay()]}</b><small>${sum || (past ? 'Nothing' : 'Free day')}${!past && d.free ? ` · ${fmtMins(d.free)} free` : ''}</small></div>${[...d.bd.map(x => `<span class="pa-chip">${x.kind === 'anniversary' ? '💍' : '🎂'} ${esc(x.name)}</span>`)].join('')}${past ? '' : `<button class="pa-add" data-act="addon" data-d="${d.k}" aria-label="Add a task on ${fmtDate(d.k)}">${I.plus}</button>`}</div>
-      ${timed.length || any.length ? `<div class="pa-l">${timed.map(row).join('')}${any.map(t => row(t)).join('')}</div>` : ''}</section>`;
+      ${timed.length || any.length ? `<div class="pa-l">${timed.map(row).join('')}${any.map(t => row(t)).join('')}</div>` : ''}${ckDayHtml(d.k)}</section>`;
   });
   return h;
 }
@@ -4510,7 +4515,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.20.0';
+const APPV = '6.21.0';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -4613,9 +4618,47 @@ function ckFromCloud(id, v) {
 }
 /* screens */
 const ckDate = c => c.date ? (c.date < today() ? `<em>Due ${fmtDate(c.date)}</em>` : fmtDate(c.date)) : '';
+/* Day, time and priority. An item follows its section unless it has its own (x.dt '-' = no date on purpose). */
+const ckSecOf = (c, x) => c.secs.find(z => z.id === x.s) || {};
+function ckEff(c, x) { const z = ckSecOf(c, x), own = !!x.dt; return { dt: own ? (x.dt === '-' ? null : x.dt) : z.dt || null, tm: own ? x.tm || null : z.tm || null, p: x.p || z.p || 4 }; }
+const ckP = p => p && p < 4 ? `<b class="ck-p p${p}">P${p}</b>` : '';
+const ckWhenTxt = (dt, tm) => dt ? fmtDate(dt) + (tm ? ', ' + fmtTime(tm) : '') : '';
+function ckMeta(o, done) { const dt = o.dt && o.dt !== '-' ? o.dt : null, late = dt && dt < today() && !done; if (!dt && !(o.p < 4) && o.dt !== '-') return ''; return `<button type="button" class="ck-w" data-ck="when" aria-label="Change day, time or priority">${ckP(o.p)}${dt ? `<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : ''}${ckWhenTxt(dt, o.tm)}</span>` : o.dt === '-' ? '<span>No date</span>' : ''}</button>`; }
+const ckOrd = (a, b) => (a.e.dt < b.e.dt ? -1 : a.e.dt > b.e.dt ? 1 : 0) || a.e.p - b.e.p || (a.e.tm || '99').localeCompare(b.e.tm || '99');
+// open items of a checklist that fall on a day (upTo: that day or earlier)
+const ckDueOn = (c, k, upTo) => c.items.filter(x => x.t && !x.d).map(x => ({ x, e: ckEff(c, x) })).filter(z => z.e.dt && (upTo ? z.e.dt <= k : z.e.dt === k)).sort(ckOrd);
+function ckDayHtml(k) { // Plan and Next 7 days: one line per checklist
+  const L = checks().map(c => ({ c, d: ckDueOn(c, k) })).filter(z => z.d.length || z.c.date === k && ckStat(z.c).d < ckStat(z.c).n); if (!L.length) return '';
+  return `<div class="ck-day">${L.map(({ c, d }) => `<a href="#check/${c.id}">${I.done}<span><b>${esc(c.name || 'Untitled checklist')}</b>${d.length ? '<br><small>' + d.slice(0, 5).map(z => (z.e.p < 4 ? `P${z.e.p} ` : '') + esc(z.x.t) + (z.e.tm ? ' ' + fmtTime(z.e.tm) : '')).join(', ') + (d.length > 5 ? ` +${d.length - 5} more` : '') + '</small>' : ''}</span></a>`).join('')}</div>`;
+}
+// One alert per checklist and time, so a section with 20 items rings once
+function ckPings() {
+  const now = Date.now(), G = {}; checks().forEach(c => c.items.forEach(x => { if (x.d || !x.t) return; const e = ckEff(c, x); if (!e.dt || !e.tm) return; const at = pYmd(e.dt).getTime() + hm2m(e.tm) * 6e4; if (at < now - 20 * 6e4 || at > now + 36 * 3600e3) return; const k = `ck|${c.id}|${e.dt}|${e.tm}`; (G[k] ||= { k, at, c, tm: e.tm, L: [] }).L.push({ x, p: e.p }); }));
+  return Object.values(G).map(g => { g.L.sort((a, b) => a.p - b.p); const n = g.L.length, p = g.L[0].p; return { k: g.k, at: g.at, ping: 1, ck: g.c.id, ids: g.L.slice(0, 80).map(z => z.x.id), p, title: g.L.slice(0, 3).map(z => z.x.t).join(', ').slice(0, 120) + (n > 3 ? ` +${n - 3} more` : ''), body: [p < 4 ? 'P' + p : '', g.c.name || 'Checklist', fmtTime(g.tm)].filter(Boolean).join(' · '), tag: g.k, url: './#check/' + g.c.id }; });
+}
+function ckWhen(c, o, isSec) { // o: a section or an item
+  const td = today(), z = isSec ? {} : ckSecOf(c, o), e = isSec ? { dt: o.dt || null, tm: o.tm || null, p: o.p || 4 } : ckEff(c, o); let dt = e.dt, p = e.p;
+  const days = [[td, 'Today'], [addDays(td, 1), 'Tomorrow'], ...[2, 3, 4, 5, 6].map(i => { const k = addDays(td, i); return [k, DAYSL[pYmd(k).getDay()]]; }), ['', 'No date']];
+  openSheet(sheetHead(isSec ? 'Schedule section' : 'Schedule item', 'Done', 'kOk') + `<p style="margin:0 0 14px;font-size:17px;font-weight:700;overflow-wrap:anywhere">${esc(isSec ? o.n || 'Untitled section' : o.t)}</p>
+  <div class="field"><span class="flabel">Day</span><div class="optchips" id="kD">${days.map(([k, l]) => `<button type="button" data-d="${k}">${l}</button>`).join('')}</div></div>
+  <div class="grid2"><div class="field" style="margin:0"><label for="kDt">Other date</label><input class="inp" type="date" id="kDt"></div><div class="field" style="margin:0"><label for="kTm">Time (alerts you)</label><input class="inp" type="time" id="kTm" value="${e.tm || ''}"></div></div>
+  <div class="field" style="margin-top:16px"><span class="flabel">Priority</span><div class="optchips" id="kP">${[1, 2, 3, 4].map(n => `<button type="button" data-p="${n}">${n < 4 ? 'P' + n : 'None'}</button>`).join('')}</div></div>
+  <p class="hint">${isSec ? 'Every item here follows this, unless you schedule the item itself.' : z.dt || z.p ? `The section is set to ${[ckWhenTxt(z.dt, z.tm), z.p < 4 ? 'P' + z.p : ''].filter(Boolean).join(', ')}. This changes only this item.` : 'Shows in Today on that day.'}</p>`);
+  const tm = $('#kTm'), di = $('#kDt'), paint = () => { $$('#kD button').forEach(b => { const on = b.dataset.d === (dt || ''); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); di.value = dt || ''; $$('#kP button').forEach(b => { const on = +b.dataset.p === p; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
+  $$('#kD button').forEach(b => b.onclick = () => { dt = b.dataset.d || null; if (!dt) tm.value = ''; paint(); }); di.onchange = () => { dt = di.value || null; paint(); }; $$('#kP button').forEach(b => b.onclick = () => { p = +b.dataset.p; paint(); }); tm.onchange = () => { if (tm.value && !dt) { dt = td; paint(); } }; paint();
+  $('#kOk').onclick = () => {
+    const t = tm.value || null; if (t && !dt) dt = td;
+    const ok = ckCommit(() => { const k = ckGet(c.id), q = k && (isSec ? k.secs : k.items).find(y => y.id === o.id); if (!q) return; delete q.dt; delete q.tm; delete q.p;
+      if (isSec) { if (dt) q.dt = dt; if (dt && t) q.tm = t; if (p < 4) q.p = p; }
+      else { const y = ckSecOf(k, q); if ((y.dt || null) !== dt || (y.tm || null) !== t) { q.dt = dt || '-'; if (!dt && !y.dt) delete q.dt; if (dt && t) q.tm = t; } if ((y.p || 4) !== p) q.p = p; }
+      ckTouch(k); });
+    closeSheet(true); render(); if (!ok) return; if (dt && t) { askNotify(); const past = pYmd(dt).getTime() + hm2m(t) * 6e4 < Date.now(); toast(past ? 'That time has already passed, so there is no alert' : `Alert ${ckWhenTxt(dt, t)}`); } else if (dt) toast(dt === td ? 'Now on your Today screen' : `Will show in Today on ${fmtDate(dt)}`);
+  };
+}
 function ckCard(c) { const p = ckStat(c), full = p.n && p.d === p.n; return `<a class="ck-card" href="#check/${c.id}"><span class="r">${ringSvg(p.n ? p.d / p.n : 0, 38, 4, 'var(--accent)')}<span>${full ? I.check : I.done}</span></span><span class="m"><b>${esc(c.name || 'Untitled checklist')}</b><small>${p.d}/${p.n} done${c.date ? ' · ' + ckDate(c) : ''}</small></span>${I.next}</a>`; }
-const ckToday = () => { const td = today(); return checks().filter(c => { if (!c.date || c.date > td) return false; const p = ckStat(c); return c.date === td || p.d < p.n; }); };
-function ckTodayHtml() { const L = ckToday(); return L.length ? `<div class="grouph">${L.length > 1 ? 'Checklists' : 'Checklist'}</div>` + L.map(ckCard).join('') : ''; }
+const ckToday = () => { const td = today(); return checks().filter(c => { if (ckDueOn(c, td, true).length) return true; if (!c.date || c.date > td) return false; const p = ckStat(c); return c.date === td || p.d < p.n; }); };
+function ckTodayHtml() { const L = ckToday(); return L.length ? `<div class="grouph">${L.length > 1 ? 'Checklists' : 'Checklist'}</div>` + L.map(c => ckCard(c) + ckDueHtml(c)).join('') : ''; }
+function ckDueHtml(c) { const td = today(), D = ckDueOn(c, td, true), N = 6; if (!D.length) return ''; return `<div class="ck-due" data-c="${c.id}">${D.slice(0, N).map(({ x, e }) => `<button type="button" class="ck-dr" data-ck="dtick" data-x="${x.id}" role="checkbox" aria-checked="false"><i>${I.check}</i><span>${esc(x.t)}</span>${ckP(e.p)}${e.dt < td ? '<small class="late">Overdue</small>' : e.tm ? `<small>${fmtTime(e.tm)}</small>` : ''}</button>`).join('')}${D.length > N ? `<a href="#check/${c.id}">${D.length - N} more for today</a>` : ''}</div>`; }
 function vChecks() {
   const open = c => { const p = ckStat(c); return p.d < p.n || !p.n; }, L = [...checks()].sort((a, b) => open(b) - open(a) || (b.mt || 0) - (a.mt || 0));
   return topbar() + `<div class="pad"><h1 class="title">Checklists</h1></div><div style="height:8px"></div>${L.map(ckCard).join('') || '<div class="empty">No checklists yet. Make one with your own sections and items.</div>'}<div class="pad"><button class="btn" data-ck="new" style="margin-top:14px">${I.plus}New checklist</button></div>`;
@@ -4624,10 +4667,10 @@ const ckFoldMap = () => { try { return JSON.parse(localStorage.getItem('dayline.
 const CK_GRIP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>', CK_DOTS = I.more || I.menu;
 // Every title, section and item is typed straight on the page
 const ckEd = (key, cls, ph, txt, lbl) => `<span class="${cls}" data-ed="${key}" ${ckSort ? '' : 'contenteditable="plaintext-only" role="textbox"'} spellcheck="false" enterkeyhint="next" data-ph="${ph}" aria-label="${lbl}">${esc(txt)}</span>`;
-const ckRow = x => `<div class="ck-i${x.d ? ' d' : ''}" data-x="${x.id}"><button type="button" class="b" data-ck="tick" role="checkbox" aria-checked="${!!x.d}" aria-label="${esc(x.t || 'New item')}"><i>${I.check}</i></button>${ckEd('i:' + x.id, 't', 'Item', x.t, 'Item')}${ckSort ? (x.d ? '' : `<span class="ck-grip" tabindex="0" role="button" aria-label="Move ${esc(x.t)}. Drag, or use the arrow keys">${CK_GRIP}</span>`) : `<button type="button" class="ck-more ck-x" data-ck="del" aria-label="Delete ${esc(x.t || 'item')}">${I.x}</button>`}</div>`;
+const ckRow = x => `<div class="ck-i${x.d ? ' d' : ''}" data-x="${x.id}"><button type="button" class="b" data-ck="tick" role="checkbox" aria-checked="${!!x.d}" aria-label="${esc(x.t || 'New item')}"><i>${I.check}</i></button><div class="ck-tx">${ckEd('i:' + x.id, 't', 'Item', x.t, 'Item')}${ckMeta(x, x.d)}</div>${ckSort ? (x.d ? '' : `<span class="ck-grip" tabindex="0" role="button" aria-label="Move ${esc(x.t)}. Drag, or use the arrow keys">${CK_GRIP}</span>`) : `<button type="button" class="ck-more ck-x" data-ck="del" aria-label="Delete ${esc(x.t || 'item')}">${I.x}</button><button type="button" class="ck-more${x.dt || x.p ? ' set' : ''}" data-ck="when" aria-label="Day, time and priority for ${esc(x.t || 'item')}">${I.cal}</button>`}</div>`;
 function ckSecHtml(c, s) {
   const p = ckStat(c, s.id), shut = !ckSort && !!ckFoldMap()[s.id], all = c.items.filter(x => x.s === s.id), L = [...all.filter(x => !x.d), ...(c.hide ? [] : all.filter(x => x.d))];
-  return `<section class="ck-sec" data-s="${s.id}"><div class="ck-sh"><button type="button" class="f" data-ck="fold" aria-expanded="${!shut}" aria-label="${shut ? 'Open' : 'Close'} section ${esc(s.n)}">${I.next}</button>${ckEd('s:' + s.id, 'sn', 'Section name', s.n, 'Section name')}<span class="n">${p.d}/${p.n}</span>${ckSort ? '' : `<button type="button" class="ck-more" data-ck="sec" aria-label="Section ${esc(s.n)} options">${CK_DOTS}</button>`}</div>${shut ? '' : `<div class="ck-list">${L.map(ckRow).join('')}</div>${ckSort ? '' : `<button type="button" class="ck-add" data-ck="add">${I.plus}Add item</button>`}`}</section>`;
+  return `<section class="ck-sec" data-s="${s.id}"><div class="ck-sh"><button type="button" class="f" data-ck="fold" aria-expanded="${!shut}" aria-label="${shut ? 'Open' : 'Close'} section ${esc(s.n)}">${I.next}</button><div class="ck-tx">${ckEd('s:' + s.id, 'sn', 'Section name', s.n, 'Section name')}${ckMeta(s, p.n && p.d === p.n)}</div><span class="n">${p.d}/${p.n}</span>${ckSort ? '' : `<button type="button" class="ck-more${s.dt || s.p ? ' set' : ''}" data-ck="when" aria-label="Day, time and priority for section ${esc(s.n)}">${I.cal}</button><button type="button" class="ck-more" data-ck="sec" aria-label="Section ${esc(s.n)} options">${CK_DOTS}</button>`}</div>${shut ? '' : `<div class="ck-list">${L.map(ckRow).join('')}</div>${ckSort ? '' : `<button type="button" class="ck-add" data-ck="add">${I.plus}Add item</button>`}`}</section>`;
 }
 const ckProg = c => { const p = ckStat(c), v = p.n ? Math.round(p.d / p.n * 100) : 0; return `<div class="pgbar sm" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="Overall progress"><i style="width:${v}%"></i></div><span>${p.d}/${p.n}${p.n && p.d === p.n ? ' ✓ All done' : ''}</span>`; };
 function vCheck(id) {
@@ -4703,7 +4746,7 @@ function ckMenu(c) {
   openSheet(sheetHead('Checklist') + `<div class="menu"><button data-m="copy">${I.note}Copy as text</button><button data-m="untick">${I.repeat}Untick all</button><button data-m="del" style="color:var(--danger)">${I.trash}Delete checklist</button></div>`);
   $$('#sheet .menu button').forEach(b => b.onclick = async () => { const m = b.dataset.m; closeSheet(true);
     if (m === 'copy') { const t = ckText(c); try { await navigator.clipboard.writeText(t); toast('Copied'); } catch (e) { setTimeout(() => { openSheet(sheetHead('Copy as text') + `<div class="field"><textarea class="inp" id="ckCp" readonly style="min-height:50vh" aria-label="Checklist as text"></textarea></div>`); const a = $('#ckCp'); a.value = t; a.focus(); a.select(); }, 240); } }
-    else if (m === 'untick') { const p = ckStat(c); if (!p.d) { toast('Nothing is ticked'); return; } if (await uiConfirm('Untick all?', `${plural(p.d, 'ticked item')} will be open again, so you can reuse this list.`, 'Untick all', false)) { ckCommit(() => { const k = ckGet(c.id); k.items.forEach(x => { x.d = false; }); ckTouch(k); }); render(); } }
+    else if (m === 'untick') { const p = ckStat(c); if (!p.d) { toast('Nothing is ticked'); return; } if (await uiConfirm('Untick all?', `${plural(p.d, 'ticked item')} will be open again, so you can reuse this list.`, 'Untick all', false)) { ckCommit(() => { const k = ckGet(c.id); const td = today(), old = o => { if (o.dt && o.dt !== '-' && o.dt < td) { delete o.dt; delete o.tm; } }; k.items.forEach(x => { x.d = false; old(x); }); k.secs.forEach(old); if (k.date && k.date < td) k.date = null; ckTouch(k); }); render(); } }
     else if (await uiConfirm('Delete this checklist?', `“${c.name || 'Untitled checklist'}” and its ${plural(c.items.length, 'item')} will be deleted.`)) { const keep = JSON.parse(JSON.stringify(ckGet(c.id) || c)); if (!ckCommit(() => ckRemove(c.id))) return; go('checks'); toast('Checklist deleted', () => { ckCommit(() => { delete S.ckDel[keep.id]; ckTouch(keep); checks().push(keep); }); go('check/' + keep.id); }, 'Undo', 10000); }
   });
 }
@@ -4717,9 +4760,11 @@ function ckSecSheet(c, s) {
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-ck]'); if (!b) return; const a = b.dataset.ck; if (a === 'new') { ckNew(); return; }
+  if (a === 'dtick') { const c = ckGet(b.closest('[data-c]').dataset.c), x = c && c.items.find(z => z.id === b.dataset.x); if (!x || x.d) return; const id = c.id, xid = x.id, put = v => ckCommit(() => { const k = ckGet(id), y = k && k.items.find(z => z.id === xid); if (y) { y.d = v; ckTouch(k); } }); if (!put(true)) return; b.classList.add('d'); b.setAttribute('aria-checked', 'true'); setTimeout(() => { if (route().view === 'today' || route().view === 'home') renderMainOnly(); }, 500); toast('Done', () => { put(false); render(); }); return; }
   const V = b.closest('#ckV'), c = ckGet(V ? V.dataset.c : route().arg); if (!c) return; const s = c.secs.find(z => z.id === b.closest('[data-s]')?.dataset.s), row = b.closest('[data-x]'), x = row && c.items.find(z => z.id === row.dataset.x);
   if (a === 'tick') { if (x && !ckSort) ckTick(c, x, row); }
   else if (a === 'del') { if (!x) return; if (!x.t) { ckDrop(c, x, true); return; } const at = c.items.indexOf(x), id = c.id; ckDrop(c, x); toast('Item deleted', () => { const k = ckGet(id); if (!k) return; ckCommit(() => { k.items.splice(at, 0, x); ckTouch(k); }); render(); }); }
+  else if (a === 'when') { ckNow(); if (x) { if (x.t) ckWhen(c, x); else toast('Type the item first'); } else if (s) ckWhen(c, s, true); }
   else if (a === 'sec') s && ckSecSheet(c, s); else if (a === 'menu') ckMenu(c); else if (a === 'date') ckDateSheet(c); else if (a === 'addsec') ckAddSec(c);
   else if (a === 'hide') { ckCommit(() => { c.hide = !c.hide; ckTouch(c); }); renderMainOnly(); }
   else if (a === 'sort') { ckNow(); ckSort = !ckSort; document.activeElement?.blur?.(); c.items = c.items.filter(z => z.t); renderMainOnly(); }
@@ -5864,7 +5909,7 @@ function pushItems() {
       if (c.snoozeUntil) B.push({ at: c.snoozeUntil, k: 's' + c.id + '|z' + c.snoozeUntil, body: `Snoozed. Part of ${t.title}`, nags: true });
       const zc = c.snoozeUntil > now ? c.snoozeUntil : 0; run({ id: t.id, sub: c.id, title: c.t, ptitle: t.title, tag: 's' + c.id, p: t.priority, nagBody: `Still not done. Part of ${t.title}` }, zc ? B.filter(a => a.at >= zc || a.at < now - 6e4) : B); });
   });
-  try { rfPings().forEach(x => { if (!(x.at >= lo && x.at <= hi && !quietAt(x.at))) return; out.push(x); }); } catch (e) { }
+  try { [...rfPings(), ...ckPings()].forEach(x => { if (!(x.at >= lo && x.at <= hi && (x.p === 1 || !quietAt(x.at)))) return; out.push(x); }); } catch (e) { }
   return out.sort((a, b) => a.at - b.at).slice(0, 250);
 }
 function pushQueueSoon() { if (!fbUser || lsG('dayline.psub') !== fbUser.uid) return; clearTimeout(pushQT); pushQT = setTimeout(pushQueueNow, 1500); }
@@ -5878,7 +5923,7 @@ async function pushQueueNow() {
 // Dayline is open on screen when a reminder is due: show the card from the bottom (the service then skips it)
 function pushCardTick() {
   if (!pushLive() || document.visibilityState !== 'visible' || S.settings.inCard === false || $('#sheet').classList.contains('on') || $('#page').classList.contains('on')) return;
-  const now = Date.now(); const it = pushItems().find(x => x.at <= now && now - x.at < 2 * 6e4 && !pushShown.has(x.k)); if (!it) return; pushShown.add(it.k);
+  const now = Date.now(); const it = pushItems().find(x => !x.ping && x.at <= now && now - x.at < 2 * 6e4 && !pushShown.has(x.k)); if (!it) return; pushShown.add(it.k);
   claimFire(it.k).then(ok => { if (!ok) return; const t = getTask(it.id), c = t && it.sub ? (t.subs || []).find(x => x.id === it.sub) : null; if (t && !t.done && (!it.sub || (c && !c.d))) { try { navigator.vibrate?.([200, 100, 200]); } catch (e) { } laterSheet(t, c || undefined); } });
 }
 // Finished or snoozed here: tell the service to close the same reminder on your other devices right away (even if Dayline sleeps there)
@@ -7087,7 +7132,7 @@ function rfPings() {
 }
 function rfTick(now) {
   if (pushLive()) return; // the reminder service sends these, even when Dayline sleeps
-  rfPings().forEach(x => { if (x.at <= now && now - x.at < 15 * 6e4 && !S.fired[x.k] && !inQuiet()) { S.fired[x.k] = 1; save(); notify(x.title, x.body, x.tag, { url: x.url, reflect: 1 }, x.actions || [{ action: 'open', title: 'Open' }], x.k); } });
+  [...rfPings(), ...ckPings()].forEach(x => { if (x.at <= now && now - x.at < 15 * 6e4 && !S.fired[x.k] && (x.p === 1 || !inQuiet())) { S.fired[x.k] = 1; save(); notify(x.title, x.body, x.tag, { url: x.url, reflect: 1 }, x.actions || [{ action: 'open', title: 'Open' }], x.k); } });
 }
 
 /* ================= 6.0: Smart day. Plans with you, picks what is next, closes the day ================= */
