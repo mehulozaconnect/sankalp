@@ -4515,7 +4515,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.21.1';
+const APPV = '6.21.2';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -4636,6 +4636,26 @@ function ckPings() {
   const now = Date.now(), G = {}; checks().forEach(c => c.items.forEach(x => { if (x.d || !x.t) return; const e = ckEff(c, x); if (!e.dt || !e.tm) return; const at = pYmd(e.dt).getTime() + hm2m(e.tm) * 6e4; if (at < now - 20 * 6e4 || at > now + 36 * 3600e3) return; const k = `ck|${c.id}|${e.dt}|${e.tm}`; (G[k] ||= { k, at, c, tm: e.tm, L: [] }).L.push({ x, p: e.p }); }));
   return Object.values(G).map(g => { g.L.sort((a, b) => a.p - b.p); const n = g.L.length, p = g.L[0].p; return { k: g.k, at: g.at, ping: 1, ck: g.c.id, ids: g.L.slice(0, 80).map(z => z.x.id), p, title: g.L.slice(0, 3).map(z => z.x.t).join(', ').slice(0, 120) + (n > 3 ? ` +${n - 3} more` : ''), body: [p < 4 ? 'P' + p : '', g.c.name || 'Smart List', fmtTime(g.tm)].filter(Boolean).join(' · '), tag: g.k, url: './#check/' + g.c.id }; });
 }
+// "Oil fri 11am p1" -> Oil, Friday 11:00 AM, P1. Quantities, lengths, @ and # stay in the text; a name that starts with a day ("Sun cream") is left alone.
+function ckRead(txt, base) {
+  const src = String(txt || '').trim(); if (!/\s/.test(src)) return null;
+  const guard = src.replace(/(^|\s)कल(?=\s|$)/, '$1tomorrow').replace(/(^|\s)आज(?=\s|$)/, '$1today').replace(/(^|\s)([@#])/g, '$1\uE000$2').replace(/(\bin\s+)?(\d+(?:\.\d+)?\s?(?:m|mins?|minutes?|h|hrs?|hours?))\b/gi, (m, a, b) => a ? m : '\uE000' + b); let q; try { q = parseTask(guard); } catch (e) { return null; }
+  let t = String(q.title || '').replace(/\uE000/g, '').replace(/\s+/g, ' ').trim(); const p = q.priority >= 1 && q.priority <= 3 ? q.priority : null; if (!t || !(q.date || q.time || p)) return null;
+  const w = z => (z.match(/^\S+/) || [''])[0].toLowerCase(); if (w(t) !== w(src) && !/^(today|tod|tomorrow|tmrw|p[1-3])\b/i.test(src)) return null;
+  t = t.replace(/[\s,]+(by|at|on|before|from)$/i, '').trim() || t; if (q.repeat || /\b(by|at|on|before)\s*,/i.test(t)) t = src;
+  let dt = q.date || (q.time ? today() : null); if (q.time && dt === today() && base && base > today() && !/\b(tod|today|tonight|aaj)\b/i.test(src)) dt = base; // only a time: keep the day it already has
+  return { t, dt, tm: q.time || null, p, rep: !!q.repeat };
+}
+// Runs when you leave a line (Enter or tap elsewhere). True if it changed something.
+function ckNlp(A) {
+  const o = A.kind === 'i' ? A.x : A.kind === 's' ? A.s : null, f = A.kind === 'i' ? 't' : 'n'; if (!o || !o[f] || o.d || o.nl === o[f]) return false; const cur = A.x ? ckEff(A.c, A.x).dt : o.dt, g = ckRead(o[f], cur); if (!g) return false;
+  if (g.t === o[f] && (!g.dt || o.dt === g.dt && (o.tm || null) === g.tm) && (!g.p || o.p === g.p)) return false;
+  const was = { txt: o[f], dt: o.dt, tm: o.tm, p: o.p }, cid = A.c.id, id = o.id, sec = A.kind === 's';
+  o[f] = g.t; if (g.dt) { o.dt = g.dt; if (g.tm) o.tm = g.tm; else delete o.tm; } if (g.p) o.p = g.p; if (g.rep) o.nl = g.t; ckTouch(A.c); ckSoon(); if (A.el.textContent !== g.t) A.el.textContent = g.t;
+  if (g.tm) askNotify(); toast([g.dt ? ckWhenTxt(g.dt, g.tm) : '', g.p ? 'P' + g.p : ''].filter(Boolean).join(' · ') + (g.rep ? '. Smart List items do not repeat' : ''), () => { const c = ckGet(cid), y = c && (sec ? c.secs : c.items).find(z => z.id === id); if (!y) return; ckCommit(() => { y[f] = was.txt; ['dt', 'tm', 'p'].forEach(k => { if (was[k] === undefined) delete y[k]; else y[k] = was[k]; }); y.nl = was.txt; ckTouch(c); }); renderMainOnly(); }, 'Undo', 6000);
+  return true;
+}
+function ckRowNew(cid, id) { const c = ckGet(cid), x = c && c.items.find(z => z.id === id), row = $(`#ckV [data-x="${id}"]`); if (!x || !row || row.contains(document.activeElement)) return; const t = document.createElement('div'); t.innerHTML = ckRow(x); row.replaceWith(t.firstElementChild); }
 function ckWhen(c, o, isSec) { // o: a section or an item
   const td = today(), z = isSec ? {} : ckSecOf(c, o), e = isSec ? { dt: o.dt || null, tm: o.tm || null, p: o.p || 4 } : ckEff(c, o); let dt = e.dt, p = e.p;
   const days = [[td, 'Today'], [addDays(td, 1), 'Tomorrow'], ...[2, 3, 4, 5, 6].map(i => { const k = addDays(td, i); return [k, DAYSL[pYmd(k).getDay()]]; }), ['', 'No date']];
@@ -4709,7 +4729,11 @@ function ckAddItem(c, sid, after, txt = '') { // after: put it below this item, 
 function ckDrop(c, x, focus) { // remove an item from the page and the list
   const row = $(`#ckV [data-x="${x.id}"]`), pv = row?.previousElementSibling; if (focus) { if (!(pv && ckFocus('i:' + pv.dataset.x))) ckFocus('s:' + x.s); } c.items = c.items.filter(z => z.id !== x.id); ckTouch(c); row?.remove(); ckCount(c, x.s); ckSoon();
 }
-function ckEnter(A, e) {
+function ckEnter(A) {
+  const s = getSelection(), q = document.createRange(); let end = true; if (s.rangeCount && A.el.contains(s.anchorNode)) { q.selectNodeContents(A.el); q.setStart(s.anchorNode, s.anchorOffset); end = !q.toString().trim(); }
+  const did = end && ckNlp(A); if (did) ckFocus(A.el.dataset.ed); ckEnter2(A); if (did) { if (A.kind === 'i') ckRowNew(A.c.id, A.x.id); else ckPaint(A.c, A.s.id); }
+}
+function ckEnter2(A) {
   const el = A.el, s = getSelection(), q = document.createRange(); let at = el.textContent.length; if (s.rangeCount) { q.selectNodeContents(el); q.setEnd(s.anchorNode, s.anchorOffset); at = q.toString().length; }
   if (A.kind === 'n') { const f = A.c.secs[0]; if (f) ckFocus('s:' + f.id); else ckAddSec(A.c); return; }
   if (A.kind === 's') { if (ckFoldMap()[A.s.id]) { ckFold(A.s.id); ckPaint(A.c, A.s.id); } const f = $(`#ckV [data-s="${A.s.id}"] .ck-i:not(.d)`), fx = f && A.c.items.find(z => z.id === f.dataset.x); if (fx && !fx.t) ckFocus('i:' + fx.id); else { const x = { id: uid(), s: A.s.id, t: '', d: false }, i = fx ? A.c.items.indexOf(fx) : A.c.items.length; A.c.items.splice(i, 0, x); ckTouch(A.c); ckPaint(A.c, A.s.id); ckFocus('i:' + x.id); } return; }
@@ -4731,7 +4755,7 @@ document.addEventListener('input', e => {
   if (/\n/.test(v.trim())) { const L = v.split('\n').map(z => z.trim()).filter(Boolean); if (A.x) { A.x.t = L[0]; el.textContent = L[0]; let last = A.x; L.slice(1).forEach(z => last = ckAddItem(A.c, A.x.s, last.id, z)); ckTouch(A.c); ckSoon(); ckFocus('i:' + last.id); return; } v = L.join(' '); el.textContent = v; ckFocus(el.dataset.ed); }
   if (!v.trim() && el.firstChild) el.textContent = ''; v = v.trim(); if (A.kind === 'n') A.c.name = v; else if (A.kind === 's' && A.s) A.s.n = v; else if (A.x) { const was = !A.x.t; A.x.t = v; if (was !== !v) ckCount(A.c, A.x.s); } ckTouch(A.c); ckSoon();
 });
-document.addEventListener('focusout', e => { const A = ckAt(e.target); if (!A) return; ckNow(); if (A.x && !A.x.t) setTimeout(() => { const c = ckGet(A.c.id), x = c && c.items.find(z => z.id === A.x.id); if (x && !x.t && document.activeElement?.dataset?.ed !== 'i:' + x.id && !(ckBlank(c) && ckMine === c.id)) ckDrop(c, x); }, 200); });
+document.addEventListener('focusout', e => { const A = ckAt(e.target); if (!A) return; if (e.target.isConnected && ckNlp(A)) setTimeout(() => { const c = ckGet(A.c.id); if (!c) return; if (A.kind === 'i') ckRowNew(c.id, A.x.id); else ckPaint(c, A.s.id); }, 250); ckNow(); if (A.x && !A.x.t) setTimeout(() => { const c = ckGet(A.c.id), x = c && c.items.find(z => z.id === A.x.id); if (x && !x.t && document.activeElement?.dataset?.ed !== 'i:' + x.id && !(ckBlank(c) && ckMine === c.id)) ckDrop(c, x); }, 200); });
 function ckTick(c, x, row) {
   x.d = !x.d; ckTouch(c); row.classList.toggle('d', x.d); row.firstElementChild.setAttribute('aria-checked', x.d); if (x.d && navigator.vibrate) try { navigator.vibrate(10); } catch (e) { }
   clearTimeout(ckTick.t); if (ckTick.s && ckTick.s !== x.s) ckPaint(c, ckTick.s); ckTick.s = x.s; // a moment to see the tick, then it moves to the bottom
