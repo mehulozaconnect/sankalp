@@ -4515,7 +4515,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.21.2';
+const APPV = '6.21.3';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -4624,6 +4624,11 @@ function ckEff(c, x) { const z = ckSecOf(c, x), own = !!x.dt; return { dt: own ?
 const ckP = p => p && p < 4 ? `<b class="ck-p p${p}">P${p}</b>` : '';
 const ckWhenTxt = (dt, tm) => dt ? fmtDate(dt) + (tm ? ', ' + fmtTime(tm) : '') : '';
 function ckMeta(o, done) { const dt = o.dt && o.dt !== '-' ? o.dt : null, late = dt && dt < today() && !done; if (!dt && !(o.p < 4) && o.dt !== '-') return ''; return `<button type="button" class="ck-w" data-ck="when" aria-label="Change day, time or priority">${ckP(o.p)}${dt ? `<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : ''}${ckWhenTxt(dt, o.tm)}</span>` : o.dt === '-' ? '<span>No date</span>' : ''}</button>`; }
+// A heading's day, time and priority are only a default. Show them while at least one open item (or an empty section) still uses them.
+function ckSecMeta(c, s) {
+  const all = c.items.filter(x => x.t && x.s === s.id), L = all.filter(x => !x.d), dt = s.dt && (!all.length || L.some(x => !x.dt)) ? s.dt : null, p = s.p < 4 && (!all.length || L.some(x => !x.p)) ? s.p : null; if (!dt && !p) return '';
+  const late = dt && dt < today(); return `<button type="button" class="ck-w" data-ck="when" aria-label="Default for items without their own day. Change"><span>Default:</span>${ckP(p)}${dt ? `<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : ''}${ckWhenTxt(dt, s.tm)}</span>` : ''}</button>`;
+}
 const ckOrd = (a, b) => (a.e.dt < b.e.dt ? -1 : a.e.dt > b.e.dt ? 1 : 0) || a.e.p - b.e.p || (a.e.tm || '99').localeCompare(b.e.tm || '99');
 // open items of a Smart List that fall on a day (upTo: that day or earlier)
 const ckDueOn = (c, k, upTo) => c.items.filter(x => x.t && !x.d).map(x => ({ x, e: ckEff(c, x) })).filter(z => z.e.dt && (upTo ? z.e.dt <= k : z.e.dt === k)).sort(ckOrd);
@@ -4655,7 +4660,7 @@ function ckNlp(A) {
   if (g.tm) askNotify(); toast([g.dt ? ckWhenTxt(g.dt, g.tm) : '', g.p ? 'P' + g.p : ''].filter(Boolean).join(' · ') + (g.rep ? '. Smart List items do not repeat' : ''), () => { const c = ckGet(cid), y = c && (sec ? c.secs : c.items).find(z => z.id === id); if (!y) return; ckCommit(() => { y[f] = was.txt; ['dt', 'tm', 'p'].forEach(k => { if (was[k] === undefined) delete y[k]; else y[k] = was[k]; }); y.nl = was.txt; ckTouch(c); }); renderMainOnly(); }, 'Undo', 6000);
   return true;
 }
-function ckRowNew(cid, id) { const c = ckGet(cid), x = c && c.items.find(z => z.id === id), row = $(`#ckV [data-x="${id}"]`); if (!x || !row || row.contains(document.activeElement)) return; const t = document.createElement('div'); t.innerHTML = ckRow(x); row.replaceWith(t.firstElementChild); }
+function ckRowNew(cid, id) { const c = ckGet(cid), x = c && c.items.find(z => z.id === id), row = $(`#ckV [data-x="${id}"]`); if (!x || !row || row.contains(document.activeElement)) return; const t = document.createElement('div'); t.innerHTML = ckRow(x); row.replaceWith(t.firstElementChild); ckCount(c, x.s); }
 function ckWhen(c, o, isSec) { // o: a section or an item
   const td = today(), z = isSec ? {} : ckSecOf(c, o), e = isSec ? { dt: o.dt || null, tm: o.tm || null, p: o.p || 4 } : ckEff(c, o); let dt = e.dt, p = e.p;
   const days = [[td, 'Today'], [addDays(td, 1), 'Tomorrow'], ...[2, 3, 4, 5, 6].map(i => { const k = addDays(td, i); return [k, DAYSL[pYmd(k).getDay()]]; }), ['', 'No date']];
@@ -4663,7 +4668,7 @@ function ckWhen(c, o, isSec) { // o: a section or an item
   <div class="field"><span class="flabel">Day</span><div class="optchips" id="kD">${days.map(([k, l]) => `<button type="button" data-d="${k}">${l}</button>`).join('')}</div></div>
   <div class="grid2"><div class="field" style="margin:0"><label for="kDt">Other date</label><input class="inp" type="date" id="kDt"></div><div class="field" style="margin:0"><label for="kTm">Time (alerts you)</label><input class="inp" type="time" id="kTm" value="${e.tm || ''}"></div></div>
   <div class="field" style="margin-top:16px"><span class="flabel">Priority</span><div class="optchips" id="kP">${[1, 2, 3, 4].map(n => `<button type="button" data-p="${n}">${n < 4 ? 'P' + n : 'None'}</button>`).join('')}</div></div>
-  <p class="hint">${isSec ? 'Every item here follows this, unless you schedule the item itself.' : z.dt || z.p ? `The section is set to ${[ckWhenTxt(z.dt, z.tm), z.p < 4 ? 'P' + z.p : ''].filter(Boolean).join(', ')}. This changes only this item.` : 'Shows in Today on that day.'}</p>`);
+  <p class="hint">${isSec ? 'This is the default for items here that do not have their own day.' : z.dt || z.p ? `The section is set to ${[ckWhenTxt(z.dt, z.tm), z.p < 4 ? 'P' + z.p : ''].filter(Boolean).join(', ')}. This changes only this item.` : 'Shows in Today on that day.'}</p>`);
   const tm = $('#kTm'), di = $('#kDt'), paint = () => { $$('#kD button').forEach(b => { const on = b.dataset.d === (dt || ''); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); di.value = dt || ''; $$('#kP button').forEach(b => { const on = +b.dataset.p === p; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); };
   $$('#kD button').forEach(b => b.onclick = () => { dt = b.dataset.d || null; if (!dt) tm.value = ''; paint(); }); di.onchange = () => { dt = di.value || null; paint(); }; $$('#kP button').forEach(b => b.onclick = () => { p = +b.dataset.p; paint(); }); tm.onchange = () => { if (tm.value && !dt) { dt = td; paint(); } }; paint();
   $('#kOk').onclick = () => {
@@ -4690,7 +4695,7 @@ const ckEd = (key, cls, ph, txt, lbl) => `<span class="${cls}" data-ed="${key}" 
 const ckRow = x => `<div class="ck-i${x.d ? ' d' : ''}" data-x="${x.id}"><button type="button" class="b" data-ck="tick" role="checkbox" aria-checked="${!!x.d}" aria-label="${esc(x.t || 'New item')}"><i>${I.check}</i></button><div class="ck-tx">${ckEd('i:' + x.id, 't', 'Item', x.t, 'Item')}${ckMeta(x, x.d)}</div>${ckSort ? (x.d ? '' : `<span class="ck-grip" tabindex="0" role="button" aria-label="Move ${esc(x.t)}. Drag, or use the arrow keys">${CK_GRIP}</span>`) : `<button type="button" class="ck-more ck-x" data-ck="del" aria-label="Delete ${esc(x.t || 'item')}">${I.x}</button><button type="button" class="ck-more${x.dt || x.p ? ' set' : ''}" data-ck="when" aria-label="Day, time and priority for ${esc(x.t || 'item')}">${I.cal}</button>`}</div>`;
 function ckSecHtml(c, s) {
   const p = ckStat(c, s.id), shut = !ckSort && !!ckFoldMap()[s.id], all = c.items.filter(x => x.s === s.id), L = [...all.filter(x => !x.d), ...(c.hide ? [] : all.filter(x => x.d))];
-  return `<section class="ck-sec" data-s="${s.id}"><div class="ck-sh"><button type="button" class="f" data-ck="fold" aria-expanded="${!shut}" aria-label="${shut ? 'Open' : 'Close'} section ${esc(s.n)}">${I.next}</button><div class="ck-tx">${ckEd('s:' + s.id, 'sn', 'Section name', s.n, 'Section name')}${ckMeta(s, p.n && p.d === p.n)}</div><span class="n">${p.d}/${p.n}</span>${ckSort ? '' : `<button type="button" class="ck-more${s.dt || s.p ? ' set' : ''}" data-ck="when" aria-label="Day, time and priority for section ${esc(s.n)}">${I.cal}</button><button type="button" class="ck-more" data-ck="sec" aria-label="Section ${esc(s.n)} options">${CK_DOTS}</button>`}</div>${shut ? '' : `<div class="ck-list">${L.map(ckRow).join('')}</div>${ckSort ? '' : `<button type="button" class="ck-add" data-ck="add">${I.plus}Add item</button>`}`}</section>`;
+  return `<section class="ck-sec" data-s="${s.id}"><div class="ck-sh"><button type="button" class="f" data-ck="fold" aria-expanded="${!shut}" aria-label="${shut ? 'Open' : 'Close'} section ${esc(s.n)}">${I.next}</button><div class="ck-tx">${ckEd('s:' + s.id, 'sn', 'Section name', s.n, 'Section name')}${ckSecMeta(c, s)}</div><span class="n">${p.d}/${p.n}</span>${ckSort ? '' : `<button type="button" class="ck-more${s.dt || s.p ? ' set' : ''}" data-ck="when" aria-label="Day, time and priority for section ${esc(s.n)}">${I.cal}</button><button type="button" class="ck-more" data-ck="sec" aria-label="Section ${esc(s.n)} options">${CK_DOTS}</button>`}</div>${shut ? '' : `<div class="ck-list">${L.map(ckRow).join('')}</div>${ckSort ? '' : `<button type="button" class="ck-add" data-ck="add">${I.plus}Add item</button>`}`}</section>`;
 }
 const ckProg = c => { const p = ckStat(c), v = p.n ? Math.round(p.d / p.n * 100) : 0; return `<div class="pgbar sm" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="Overall progress"><i style="width:${v}%"></i></div><span>${p.d}/${p.n}${p.n && p.d === p.n ? ' ✓ All done' : ''}</span>`; };
 function vCheck(id) {
@@ -4707,7 +4712,7 @@ function ckPaint(c, sid) { // redraw only what changed, so a long list stays qui
   if (route().view !== 'check' || route().arg !== c.id) return; const el = $(`#ckV [data-s="${sid}"]`), s = c.secs.find(z => z.id === sid); if (!el || !s) { renderMainOnly(); return; }
   ckKeep(); const t = document.createElement('div'); t.innerHTML = ckSecHtml(c, s); el.replaceWith(t.firstElementChild); $('#ckPr').innerHTML = ckProg(c); ckBack();
 }
-function ckCount(c, sid) { const n = $(`#ckV [data-s="${sid}"] .n`), p = ckStat(c, sid); if (n) n.textContent = `${p.d}/${p.n}`; const g = $('#ckPr'); if (g) g.innerHTML = ckProg(c); }
+function ckCount(c, sid) { const n = $(`#ckV [data-s="${sid}"] .n`), p = ckStat(c, sid); if (n) n.textContent = `${p.d}/${p.n}`; const tx = $(`#ckV [data-s="${sid}"] .ck-sh .ck-tx`), z = c.secs.find(y => y.id === sid); if (tx && z) { $('.ck-w', tx)?.remove(); tx.insertAdjacentHTML('beforeend', ckSecMeta(c, z)); } const g = $('#ckPr'); if (g) g.innerHTML = ckProg(c); }
 let ckT = 0; const ckSoon = () => { clearTimeout(ckT); ckT = setTimeout(ckNow, 500); }, ckNow = () => { if (ckT) { clearTimeout(ckT); ckT = 0; save(); } };
 window.addEventListener('pagehide', ckNow); document.addEventListener('visibilitychange', () => { if (document.hidden) ckNow(); });
 const ckBlank = c => !String(c.name || '').trim() && !c.items.some(x => x.t) && !c.secs.some(s => s.n);
