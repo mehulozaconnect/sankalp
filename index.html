@@ -1520,7 +1520,7 @@ html.isdark .notes img.doc,html.isdark .qa-rich img.doc,html.isdark .rv-notes im
 .dt-av{width:40px;height:40px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;font-size:14px;font-weight:800;flex:none}
 .dt-row{display:flex;align-items:center;gap:12px;width:calc(100% - 32px);margin:0 16px;padding:10px 4px;border:0;border-bottom:1px solid var(--line);background:none;font:inherit;color:var(--ink);text-align:left;cursor:pointer}.dt-row .dt-av{width:36px;height:36px;font-size:12.5px}.dt-rn{flex:1;min-width:0;display:flex;flex-direction:column}.dt-rn b{font-size:15px;font-weight:700}.dt-rn small{font-size:12.5px;color:var(--muted);font-weight:600}.dt-cd{font-size:17px;font-weight:800}.dt-cd i{font-style:normal;font-size:11px;color:var(--muted);margin-left:1px}
 @media (min-width:900px){.dt-hero{grid-template-columns:auto 1fr auto}.dt-hb{grid-column:auto}.dt-ring{position:relative;right:auto;top:auto}}
-/* ---------- checklists ---------- */
+/* ---------- Smart Lists ---------- */
 .ck-head{padding:0 24px}.ck-head h1.title{font-size:30px;overflow-wrap:anywhere}.ck-prog{display:flex;align-items:center;gap:12px;margin:12px 0 10px;font-size:14px;font-weight:700;color:var(--soft)}.ck-prog .pgbar{flex:1;margin:0}
 .ck-tools{display:flex;gap:8px;overflow-x:auto;padding:2px 24px 8px;scrollbar-width:none}.ck-tools::-webkit-scrollbar{display:none}.ck-tools button{flex:none;height:36px;padding:0 13px;border-radius:18px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;gap:6px}.ck-tools button svg{width:15px;height:15px}.ck-tools button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .ck-sec{margin:0 16px 4px}.ck-sh{display:flex;align-items:center;position:sticky;top:0;z-index:1;background:var(--bg)}.ck-sh .f{flex:1;min-width:0;display:flex;align-items:center;gap:8px;min-height:48px;padding:0 8px;text-align:left;font-size:15px;font-weight:800;overflow-wrap:anywhere}.ck-sh .f svg{width:16px;height:16px;flex:none;color:var(--muted);transform:rotate(90deg);transition:transform .15s}.ck-sh .f[aria-expanded=false] svg{transform:none}.ck-sh .n{margin-left:auto;padding-left:10px;font-size:13px;font-weight:700;color:var(--muted);flex:none;font-variant-numeric:tabular-nums}.ck-more{width:40px;height:44px;flex:none;display:grid;place-items:center;color:var(--muted)}.ck-more svg{width:18px;height:18px}
@@ -2226,7 +2226,7 @@ function migrate(s) {
     s.v = 2;
   }
   s.logs ||= []; s.cur ??= null; s.phone ||= {}; s.pcal ??= null; s.fired ||= {}; s.meetLog ||= {}; s.plan ||= {}; s.focus ||= []; s.habits ||= []; s.days ||= {}; s.dates ||= [];
-  s.habitSections ||= HSECTIONS.map(x => ({ ...x })); s.templates ||= defaultTemplates(); s.goals ||= []; if (!Array.isArray(s.checks)) s.checks = []; s.ckDel ||= {}; // checklists: only added, nothing existing is touched
+  s.habitSections ||= HSECTIONS.map(x => ({ ...x })); s.templates ||= defaultTemplates(); s.goals ||= []; if (!Array.isArray(s.checks)) s.checks = []; s.ckDel ||= {}; // Smart Lists: only added, nothing existing is touched
   s.timer ||= { mode: 'work', running: false, endAt: 0, left: 25 * 60, taskId: '' };
   s.settings = Object.assign({ ...DEF_SETTINGS }, s.settings || {});
   s.tasks.forEach(t => { t.subs ||= []; t.reminders ||= []; t.firedKeys ||= []; t.tags ||= []; t.imgs ||= []; if (!t.nh) { t.notes = textToHtml(t.notes || ''); t.nh = true; } });
@@ -2784,7 +2784,7 @@ window.addEventListener('hashchange', () => { render(); window.scrollTo(0, 0); t
 function topbar(right = '', title = '') {
   const v = route().view; const isTab = TABS.includes(v);
   const par = ['habits', 'progress', 'insights', 'review'].includes(v) ? 'you' : v === 'close' ? 'today' : v === 'check' ? 'checks' : 'home';
-  const left = isTab ? `<span class="brand only-mobile" style="padding-left:12px">${LOGO(28)}</span>` : `<a class="back only-mobile" href="#${par}" aria-label="Back to ${({ you: 'You', today: 'Today', checks: 'Checklists', home: 'menu' })[par]}">${I.back}${title ? `<span>${esc(title)}</span>` : `<span class="brand">${LOGO(26)}</span>`}</a>`;
+  const left = isTab ? `<span class="brand only-mobile" style="padding-left:12px">${LOGO(28)}</span>` : `<a class="back only-mobile" href="#${par}" aria-label="Back to ${({ you: 'You', today: 'Today', checks: 'Smart Lists', home: 'menu' })[par]}">${I.back}${title ? `<span>${esc(title)}</span>` : `<span class="brand">${LOGO(26)}</span>`}</a>`;
   return `<div class="topbar">${left}<span></span><div class="acts">${right}<button class="iconbtn" data-act="search" aria-label="Search">${I.search}</button></div></div>`;
 }
 const eyeBtn = () => `<button class="iconbtn" data-act="toggledone" aria-label="${S.settings.showDone ? 'Hide' : 'Show'} completed tasks" title="${S.settings.showDone ? 'Hide' : 'Show'} completed">${S.settings.showDone ? I.eye : I.eyeoff}</button>`;
@@ -2820,7 +2820,7 @@ const rows = (list, o) => { const on = (ROW_EMO_N != null ? ROW_EMO_N : list.len
 function navItem(href, icon, color, name, count, on, extra = '') { return `<a class="navi${on ? ' on' : ''}" href="#${href}"><span style="color:${on ? 'var(--accent)' : color};display:flex">${icon}</span><span class="nm">${esc(name)}</span>${extra}${count !== '' && count != null ? `<span class="c">${count}</span>` : ''}</a>`; }
 Object.assign(I, { trophy: sv('<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8 20h8M10 17h4"/>') });
 const NAV_DEF = ['today', 'calendar', 'inbox', 'reflect', 'you', 'leads', 'waiting', 'someday', 'focus', 'dates', 'templates', 'life', 'checks'];
-const NAV_NAMES = { checks: 'Checklists', inbox: 'Inbox', today: 'Today', calendar: 'Plan', leads: 'Leads', waiting: 'Waiting on', reflect: 'Reflect', you: 'You', someday: 'Someday', habits: 'Habits', life: 'Life list', dates: 'Birthdays and dates', templates: 'Templates', focus: 'Focus timer', review: 'Day review', insights: 'Insights', progress: 'Progress' };
+const NAV_NAMES = { checks: 'Smart Lists', inbox: 'Inbox', today: 'Today', calendar: 'Plan', leads: 'Leads', waiting: 'Waiting on', reflect: 'Reflect', you: 'You', someday: 'Someday', habits: 'Habits', life: 'Life list', dates: 'Birthdays and dates', templates: 'Templates', focus: 'Focus timer', review: 'Day review', insights: 'Insights', progress: 'Progress' };
 function navOrder() { const o = (S.settings.navOrder || []).filter(k => NAV_DEF.includes(k)); NAV_DEF.forEach((k, i) => { if (!o.includes(k)) o.splice(Math.min(i, o.length), 0, k); }); return o; }
 function listsNav(cur) {
   const td = today(); const D = todayData();
@@ -2841,7 +2841,7 @@ function listsNav(cur) {
     life: () => navItem('life', I.target, '#10B981', 'Life list', act ? act + ' active' : '', cur === 'life'),
     dates: () => navItem('dates', I.gift, '#FB7185', 'Birthdays and dates', nextD === 0 ? 'today' : nextD != null ? nextD + 'd' : '', cur === 'dates'),
     templates: () => navItem('templates', I.layers, '#8B5CF6', 'Templates', S.templates.length, cur === 'templates'),
-    checks: () => navItem('checks', I.done, '#2F9E8F', 'Checklists', checks().length || '', cur === 'checks' || cur === 'check'),
+    checks: () => navItem('checks', I.done, '#2F9E8F', 'Smart Lists', checks().length || '', cur === 'checks' || cur === 'check'),
     focus: () => navItem('focus', I.timer, '#F97316', 'Focus timer', S.timer.running ? 'running' : '', cur === 'focus'),
     review: () => navItem('review', I.clock, '#F97316', 'Day review', S.cur ? catOf(S.cur.cat).e : '', cur === 'review'),
     insights: () => navItem('insights', I.chart, '#22B8D9', 'Insights', '', cur === 'insights'),
@@ -4515,7 +4515,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.21.0';
+const APPV = '6.21.1';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -4590,11 +4590,11 @@ function vTemplates() {
   S.templates.forEach(t => { const meta = [t.subs.length ? plural(t.subs.length, 'step') : '', textOf(t.notes) ? 'notes' : '', t.project].filter(Boolean).join(', '); h += `<div class="tpl"><button class="tplmain" data-act="usetpl" data-id="${t.id}"><span class="tple">${t.emoji}</span><span class="tpln"><b>${esc(t.name)}</b><small>${esc(meta)}</small></span><span class="pill acc">Use</span></button><button class="iconbtn" data-act="edittpl" data-id="${t.id}" aria-label="Edit ${esc(t.name)}">${I.edit}</button></div>`; });
   return h + `</div><div class="pad"><button class="btn" data-act="newtpl" style="margin-top:18px">${I.plus}Create a template</button><p class="hint" style="margin-top:10px">Tip: open any task, tap the menu and choose Save as template.</p></div>`;
 }
-/* ================= checklists =================
+/* ================= Smart Lists =================
    S.checks = [{ id, name, date, hide, at, mt, secs: [{ id, n }], items: [{ id, s, t, d }] }]
    Kept apart from S.tasks on purpose: items never reach Today, reminders, streaks or analytics.
-   One checklist = one saved record and one synced document, so it is always all there or not there at all.
-   S.ckDel = { id: time } remembers deletions. A device still on an older Dayline cannot wipe a checklist by mistake. */
+   One Smart List = one saved record and one synced document, so it is always all there or not there at all.
+   S.ckDel = { id: time } remembers deletions. A device still on an older Dayline cannot wipe a Smart List by mistake. */
 let ckSort = false, ckPos = null, ckMine = null;
 const checks = () => (S.checks ||= []), ckGet = id => checks().find(c => c.id === id);
 const ckStat = (c, s) => { const L = c.items.filter(x => x.t && (!s || x.s === s)); return { n: L.length, d: L.filter(x => x.d).length }; };
@@ -4625,16 +4625,16 @@ const ckP = p => p && p < 4 ? `<b class="ck-p p${p}">P${p}</b>` : '';
 const ckWhenTxt = (dt, tm) => dt ? fmtDate(dt) + (tm ? ', ' + fmtTime(tm) : '') : '';
 function ckMeta(o, done) { const dt = o.dt && o.dt !== '-' ? o.dt : null, late = dt && dt < today() && !done; if (!dt && !(o.p < 4) && o.dt !== '-') return ''; return `<button type="button" class="ck-w" data-ck="when" aria-label="Change day, time or priority">${ckP(o.p)}${dt ? `<span class="${late ? 'late' : ''}">${late ? 'Overdue · ' : ''}${ckWhenTxt(dt, o.tm)}</span>` : o.dt === '-' ? '<span>No date</span>' : ''}</button>`; }
 const ckOrd = (a, b) => (a.e.dt < b.e.dt ? -1 : a.e.dt > b.e.dt ? 1 : 0) || a.e.p - b.e.p || (a.e.tm || '99').localeCompare(b.e.tm || '99');
-// open items of a checklist that fall on a day (upTo: that day or earlier)
+// open items of a Smart List that fall on a day (upTo: that day or earlier)
 const ckDueOn = (c, k, upTo) => c.items.filter(x => x.t && !x.d).map(x => ({ x, e: ckEff(c, x) })).filter(z => z.e.dt && (upTo ? z.e.dt <= k : z.e.dt === k)).sort(ckOrd);
-function ckDayHtml(k) { // Plan and Next 7 days: one line per checklist
+function ckDayHtml(k) { // Plan and Next 7 days: one line per Smart List
   const L = checks().map(c => ({ c, d: ckDueOn(c, k) })).filter(z => z.d.length || z.c.date === k && ckStat(z.c).d < ckStat(z.c).n); if (!L.length) return '';
-  return `<div class="ck-day">${L.map(({ c, d }) => `<a href="#check/${c.id}">${I.done}<span><b>${esc(c.name || 'Untitled checklist')}</b>${d.length ? '<br><small>' + d.slice(0, 5).map(z => (z.e.p < 4 ? `P${z.e.p} ` : '') + esc(z.x.t) + (z.e.tm ? ' ' + fmtTime(z.e.tm) : '')).join(', ') + (d.length > 5 ? ` +${d.length - 5} more` : '') + '</small>' : ''}</span></a>`).join('')}</div>`;
+  return `<div class="ck-day">${L.map(({ c, d }) => `<a href="#check/${c.id}">${I.done}<span><b>${esc(c.name || 'Untitled Smart List')}</b>${d.length ? '<br><small>' + d.slice(0, 5).map(z => (z.e.p < 4 ? `P${z.e.p} ` : '') + esc(z.x.t) + (z.e.tm ? ' ' + fmtTime(z.e.tm) : '')).join(', ') + (d.length > 5 ? ` +${d.length - 5} more` : '') + '</small>' : ''}</span></a>`).join('')}</div>`;
 }
-// One alert per checklist and time, so a section with 20 items rings once
+// One alert per Smart List and time, so a section with 20 items rings once
 function ckPings() {
   const now = Date.now(), G = {}; checks().forEach(c => c.items.forEach(x => { if (x.d || !x.t) return; const e = ckEff(c, x); if (!e.dt || !e.tm) return; const at = pYmd(e.dt).getTime() + hm2m(e.tm) * 6e4; if (at < now - 20 * 6e4 || at > now + 36 * 3600e3) return; const k = `ck|${c.id}|${e.dt}|${e.tm}`; (G[k] ||= { k, at, c, tm: e.tm, L: [] }).L.push({ x, p: e.p }); }));
-  return Object.values(G).map(g => { g.L.sort((a, b) => a.p - b.p); const n = g.L.length, p = g.L[0].p; return { k: g.k, at: g.at, ping: 1, ck: g.c.id, ids: g.L.slice(0, 80).map(z => z.x.id), p, title: g.L.slice(0, 3).map(z => z.x.t).join(', ').slice(0, 120) + (n > 3 ? ` +${n - 3} more` : ''), body: [p < 4 ? 'P' + p : '', g.c.name || 'Checklist', fmtTime(g.tm)].filter(Boolean).join(' · '), tag: g.k, url: './#check/' + g.c.id }; });
+  return Object.values(G).map(g => { g.L.sort((a, b) => a.p - b.p); const n = g.L.length, p = g.L[0].p; return { k: g.k, at: g.at, ping: 1, ck: g.c.id, ids: g.L.slice(0, 80).map(z => z.x.id), p, title: g.L.slice(0, 3).map(z => z.x.t).join(', ').slice(0, 120) + (n > 3 ? ` +${n - 3} more` : ''), body: [p < 4 ? 'P' + p : '', g.c.name || 'Smart List', fmtTime(g.tm)].filter(Boolean).join(' · '), tag: g.k, url: './#check/' + g.c.id }; });
 }
 function ckWhen(c, o, isSec) { // o: a section or an item
   const td = today(), z = isSec ? {} : ckSecOf(c, o), e = isSec ? { dt: o.dt || null, tm: o.tm || null, p: o.p || 4 } : ckEff(c, o); let dt = e.dt, p = e.p;
@@ -4655,13 +4655,13 @@ function ckWhen(c, o, isSec) { // o: a section or an item
     closeSheet(true); render(); if (!ok) return; if (dt && t) { askNotify(); const past = pYmd(dt).getTime() + hm2m(t) * 6e4 < Date.now(); toast(past ? 'That time has already passed, so there is no alert' : `Alert ${ckWhenTxt(dt, t)}`); } else if (dt) toast(dt === td ? 'Now on your Today screen' : `Will show in Today on ${fmtDate(dt)}`);
   };
 }
-function ckCard(c) { const p = ckStat(c), full = p.n && p.d === p.n; return `<a class="ck-card" href="#check/${c.id}"><span class="r">${ringSvg(p.n ? p.d / p.n : 0, 38, 4, 'var(--accent)')}<span>${full ? I.check : I.done}</span></span><span class="m"><b>${esc(c.name || 'Untitled checklist')}</b><small>${p.d}/${p.n} done${c.date ? ' · ' + ckDate(c) : ''}</small></span>${I.next}</a>`; }
+function ckCard(c) { const p = ckStat(c), full = p.n && p.d === p.n; return `<a class="ck-card" href="#check/${c.id}"><span class="r">${ringSvg(p.n ? p.d / p.n : 0, 38, 4, 'var(--accent)')}<span>${full ? I.check : I.done}</span></span><span class="m"><b>${esc(c.name || 'Untitled Smart List')}</b><small>${p.d}/${p.n} done${c.date ? ' · ' + ckDate(c) : ''}</small></span>${I.next}</a>`; }
 const ckToday = () => { const td = today(); return checks().filter(c => { if (ckDueOn(c, td, true).length) return true; if (!c.date || c.date > td) return false; const p = ckStat(c); return c.date === td || p.d < p.n; }); };
-function ckTodayHtml() { const L = ckToday(); return L.length ? `<div class="grouph">${L.length > 1 ? 'Checklists' : 'Checklist'}</div>` + L.map(c => ckCard(c) + ckDueHtml(c)).join('') : ''; }
+function ckTodayHtml() { const L = ckToday(); return L.length ? `<div class="grouph">${L.length > 1 ? 'Smart Lists' : 'Smart List'}</div>` + L.map(c => ckCard(c) + ckDueHtml(c)).join('') : ''; }
 function ckDueHtml(c) { const td = today(), D = ckDueOn(c, td, true), N = 6; if (!D.length) return ''; return `<div class="ck-due" data-c="${c.id}">${D.slice(0, N).map(({ x, e }) => `<button type="button" class="ck-dr" data-ck="dtick" data-x="${x.id}" role="checkbox" aria-checked="false"><i>${I.check}</i><span>${esc(x.t)}</span>${ckP(e.p)}${e.dt < td ? '<small class="late">Overdue</small>' : e.tm ? `<small>${fmtTime(e.tm)}</small>` : ''}</button>`).join('')}${D.length > N ? `<a href="#check/${c.id}">${D.length - N} more for today</a>` : ''}</div>`; }
 function vChecks() {
   const open = c => { const p = ckStat(c); return p.d < p.n || !p.n; }, L = [...checks()].sort((a, b) => open(b) - open(a) || (b.mt || 0) - (a.mt || 0));
-  return topbar() + `<div class="pad"><h1 class="title">Checklists</h1></div><div style="height:8px"></div>${L.map(ckCard).join('') || '<div class="empty">No checklists yet. Make one with your own sections and items.</div>'}<div class="pad"><button class="btn" data-ck="new" style="margin-top:14px">${I.plus}New checklist</button></div>`;
+  return topbar() + `<div class="pad"><h1 class="title">Smart Lists</h1></div><div style="height:8px"></div>${L.map(ckCard).join('') || '<div class="empty">No Smart Lists yet. Make one with your own sections and items.</div>'}<div class="pad"><button class="btn" data-ck="new" style="margin-top:14px">${I.plus}New Smart List</button></div>`;
 }
 const ckFoldMap = () => { try { return JSON.parse(localStorage.getItem('dayline.ckfold') || '{}'); } catch (e) { return {}; } };
 const CK_GRIP = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 9h14M5 15h14"/></svg>', CK_DOTS = I.more || I.menu;
@@ -4674,8 +4674,8 @@ function ckSecHtml(c, s) {
 }
 const ckProg = c => { const p = ckStat(c), v = p.n ? Math.round(p.d / p.n * 100) : 0; return `<div class="pgbar sm" role="progressbar" aria-valuenow="${v}" aria-valuemin="0" aria-valuemax="100" aria-label="Overall progress"><i style="width:${v}%"></i></div><span>${p.d}/${p.n}${p.n && p.d === p.n ? ' ✓ All done' : ''}</span>`; };
 function vCheck(id) {
-  const c = ckGet(id); if (!c) return topbar() + `<div class="empty">This checklist was deleted. <a href="#checks">See all checklists</a></div>`;
-  return topbar(`<button class="iconbtn" data-ck="menu" aria-label="Checklist options">${CK_DOTS}</button>`) + `<div id="ckV" data-c="${c.id}"><div class="ck-head"><h1 class="title">${ckEd('n', 'nm', 'Checklist name', c.name, 'Checklist name')}</h1><div class="ck-prog" id="ckPr">${ckProg(c)}</div></div>
+  const c = ckGet(id); if (!c) return topbar() + `<div class="empty">This Smart List was deleted. <a href="#checks">See all Smart Lists</a></div>`;
+  return topbar(`<button class="iconbtn" data-ck="menu" aria-label="Smart List options">${CK_DOTS}</button>`) + `<div id="ckV" data-c="${c.id}"><div class="ck-head"><h1 class="title">${ckEd('n', 'nm', 'Smart List name', c.name, 'Smart List name')}</h1><div class="ck-prog" id="ckPr">${ckProg(c)}</div></div>
   <div class="ck-tools"><button data-ck="date">${I.cal}${c.date ? fmtDate(c.date) : 'Set date'}</button><button data-ck="hide" class="${c.hide ? 'on' : ''}" aria-pressed="${!!c.hide}">${c.hide ? I.eyeoff : I.eye}Hide completed</button><button data-ck="sort" class="${ckSort ? 'on' : ''}" aria-pressed="${ckSort}">${CK_GRIP}${ckSort ? 'Finish moving' : 'Reorder'}</button></div>
   ${c.secs.map(s => ckSecHtml(c, s)).join('')}${ckSort ? '' : `<button type="button" class="ck-addsec" data-ck="addsec">${I.plus}Add section</button>`}<div style="height:45vh"></div></div>`;
 }
@@ -4695,7 +4695,7 @@ function ckNew() {
   const c = { id: uid(), name: '', date: null, hide: false, at: Date.now(), mt: Date.now(), secs: [{ id: uid(), n: '' }], items: [] }; c.items.push({ id: uid(), s: c.secs[0].id, t: '', d: false });
   if (!ckCommit(() => checks().push(c))) return; ckMine = c.id; ckSort = false; go('check/' + c.id); const f = n => { if (route().arg === c.id && $('#ckV')) ckFocus('n'); else if (n) setTimeout(() => f(n - 1), 60); }; setTimeout(() => f(20), 60);
 }
-function ckLeave() { // a new checklist left completely empty is not kept; nor are empty lines
+function ckLeave() { // a new Smart List left completely empty is not kept; nor are empty lines
   ckNow(); ckSort = false; const id = ckMine; ckMine = null; const c = id && ckGet(id); if (!c) return;
   if (ckBlank(c)) { ckRemove(c.id); save(); } else if (c.items.some(x => !x.t)) { c.items = c.items.filter(x => x.t); ckTouch(c); save(); }
 }
@@ -4743,11 +4743,11 @@ function ckDateSheet(c) {
   $$('#sheet .menu button').forEach(b => b.onclick = () => { const d = b.dataset.d; closeSheet(true); if (d !== 'pick') { set(d); return; } setTimeout(() => { const i = document.createElement('input'); i.type = 'date'; i.value = c.date || ''; i.style.cssText = 'position:fixed;left:-9999px;opacity:0'; document.body.appendChild(i); i.addEventListener('change', () => set(i.value)); setTimeout(() => i.remove(), 600000); dpOpen(i); }, 240); });
 }
 function ckMenu(c) {
-  openSheet(sheetHead('Checklist') + `<div class="menu"><button data-m="copy">${I.note}Copy as text</button><button data-m="untick">${I.repeat}Untick all</button><button data-m="del" style="color:var(--danger)">${I.trash}Delete checklist</button></div>`);
+  openSheet(sheetHead('Smart List') + `<div class="menu"><button data-m="copy">${I.note}Copy as text</button><button data-m="untick">${I.repeat}Untick all</button><button data-m="del" style="color:var(--danger)">${I.trash}Delete Smart List</button></div>`);
   $$('#sheet .menu button').forEach(b => b.onclick = async () => { const m = b.dataset.m; closeSheet(true);
-    if (m === 'copy') { const t = ckText(c); try { await navigator.clipboard.writeText(t); toast('Copied'); } catch (e) { setTimeout(() => { openSheet(sheetHead('Copy as text') + `<div class="field"><textarea class="inp" id="ckCp" readonly style="min-height:50vh" aria-label="Checklist as text"></textarea></div>`); const a = $('#ckCp'); a.value = t; a.focus(); a.select(); }, 240); } }
+    if (m === 'copy') { const t = ckText(c); try { await navigator.clipboard.writeText(t); toast('Copied'); } catch (e) { setTimeout(() => { openSheet(sheetHead('Copy as text') + `<div class="field"><textarea class="inp" id="ckCp" readonly style="min-height:50vh" aria-label="Smart List as text"></textarea></div>`); const a = $('#ckCp'); a.value = t; a.focus(); a.select(); }, 240); } }
     else if (m === 'untick') { const p = ckStat(c); if (!p.d) { toast('Nothing is ticked'); return; } if (await uiConfirm('Untick all?', `${plural(p.d, 'ticked item')} will be open again, so you can reuse this list.`, 'Untick all', false)) { ckCommit(() => { const k = ckGet(c.id); const td = today(), old = o => { if (o.dt && o.dt !== '-' && o.dt < td) { delete o.dt; delete o.tm; } }; k.items.forEach(x => { x.d = false; old(x); }); k.secs.forEach(old); if (k.date && k.date < td) k.date = null; ckTouch(k); }); render(); } }
-    else if (await uiConfirm('Delete this checklist?', `“${c.name || 'Untitled checklist'}” and its ${plural(c.items.length, 'item')} will be deleted.`)) { const keep = JSON.parse(JSON.stringify(ckGet(c.id) || c)); if (!ckCommit(() => ckRemove(c.id))) return; go('checks'); toast('Checklist deleted', () => { ckCommit(() => { delete S.ckDel[keep.id]; ckTouch(keep); checks().push(keep); }); go('check/' + keep.id); }, 'Undo', 10000); }
+    else if (await uiConfirm('Delete this Smart List?', `“${c.name || 'Untitled Smart List'}” and its ${plural(c.items.length, 'item')} will be deleted.`)) { const keep = JSON.parse(JSON.stringify(ckGet(c.id) || c)); if (!ckCommit(() => ckRemove(c.id))) return; go('checks'); toast('Smart List deleted', () => { ckCommit(() => { delete S.ckDel[keep.id]; ckTouch(keep); checks().push(keep); }); go('check/' + keep.id); }, 'Undo', 10000); }
   });
 }
 function ckSecSheet(c, s) {
@@ -5038,7 +5038,7 @@ function quickAdd(ctxOverride) {
   <div class="qa-wrap"><div class="qa-pick" id="qaPick" role="listbox" hidden></div></div>
   <label for="qaNote" class="sr">Notes</label><div class="qa-note qa-rich" id="qaNote" contenteditable="true" data-ph="Notes" role="textbox" aria-multiline="true" aria-label="Notes"></div><div class="ntool" id="qaNoteBar" style="display:none"></div>
   <div class="chips" id="qaChips"></div><div class="qa-multi" id="qaMulti" hidden></div><div class="qa-quick" id="qaQuick"><button type="button" data-qd="0">Today</button><button type="button" data-qd="1">Tomorrow</button><button type="button" data-qd="w">This weekend</button><button type="button" data-qi="@"><b>@</b>Project</button><button type="button" data-qi="#"><b>#</b>Tag</button></div><div class="preview" id="qaPrev"></div><input type="date" id="qaD" class="qa-hid" tabindex="-1" aria-label="Pick date"><input type="time" id="qaT" class="qa-hid" tabindex="-1" aria-label="Pick time"></div>
-  ${ctx.tpl ? '' : `<button type="button" class="tplbtn" id="qaTplBtn" aria-expanded="false">${I.layers}Templates</button>${window.QM ? '' : ` <button type="button" class="tplbtn" id="qaCk">${I.done}Checklist</button>`}<div class="tplrow" id="qaTpl" hidden>${S.templates.map(t => `<button class="tplchip" data-tpl="${t.id}">${t.emoji} ${esc(t.name)}</button>`).join('')}<button class="tplchip" id="qaNewTpl" style="border-style:dashed;color:var(--muted)">${I.plus} New</button></div>`}
+  ${ctx.tpl ? '' : `<button type="button" class="tplbtn" id="qaTplBtn" aria-expanded="false">${I.layers}Templates</button>${window.QM ? '' : ` <button type="button" class="tplbtn" id="qaCk">${I.done}Smart List</button>`}<div class="tplrow" id="qaTpl" hidden>${S.templates.map(t => `<button class="tplchip" data-tpl="${t.id}">${t.emoji} ${esc(t.name)}</button>`).join('')}<button class="tplchip" id="qaNewTpl" style="border-style:dashed;color:var(--muted)">${I.plus} New</button></div>`}
   `, ctx.quick ? () => window.close() : null, !!ctx.quick);
   const inp = $('#qaIn'), addB = $('#qaAdd');
   const ov = {};
@@ -5462,7 +5462,7 @@ function searchSheet() {
     let h = '';
     if (ps.length) h += '<div class="sr-h">Projects</div>' + ps.map(p => `<button data-go="project/${p.id}"><span style="width:22px;text-align:center">${p.emoji || '●'}</span><span>${esc(p.name)}</span></button>`).join('');
     if (ts.length) h += '<div class="sr-h">Tasks</div>' + ts.map(t => `<button data-task="${t.id}"><span style="width:22px;text-align:center;color:var(--muted)">${t.done ? I.check : '○'}</span><span style="${t.done ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(t.title)}<small>${[t.date ? fmtDate(t.date) : t.someday ? 'Someday' : 'No date', proj(t.projectId)?.name].filter(Boolean).join(', ')}</small></span></button>`).join('');
-    { const cs = checks().map(c => ({ c, i: words.every(w => c.name.toLowerCase().includes(w)) ? null : c.items.find(x => words.every(w => x.t.toLowerCase().includes(w))) })).filter(x => x.i !== undefined); if (cs.length) h += '<div class="sr-h">Checklists</div>' + cs.map(({ c, i }) => { const p = ckStat(c); return `<button data-go="check/${c.id}"><span style="width:22px;text-align:center;color:var(--muted)">${I.done}</span><span>${esc(c.name)}<small>${i ? esc(i.t) : p.d + '/' + p.n + ' done'}</small></span></button>`; }).join(''); }
+    { const cs = checks().map(c => ({ c, i: words.every(w => c.name.toLowerCase().includes(w)) ? null : c.items.find(x => words.every(w => x.t.toLowerCase().includes(w))) })).filter(x => x.i !== undefined); if (cs.length) h += '<div class="sr-h">Smart Lists</div>' + cs.map(({ c, i }) => { const p = ckStat(c); return `<button data-go="check/${c.id}"><span style="width:22px;text-align:center;color:var(--muted)">${I.done}</span><span>${esc(c.name)}<small>${i ? esc(i.t) : p.d + '/' + p.n + ' done'}</small></span></button>`; }).join(''); }
     if (hs.length) h += '<div class="sr-h">Habits</div>' + hs.map(x => `<button data-habit="${x.id}"><span style="width:22px;text-align:center">${x.emoji}</span><span>${esc(x.name)}</span></button>`).join('');
     if (ds.length) h += '<div class="sr-h">Dates</div>' + ds.map(x => `<button data-go="dates"><span style="width:22px;text-align:center">🎂</span><span>${esc(x.name)}<small>${fmtShort(occOf(x))}</small></span></button>`).join('');
     $('#sRes').innerHTML = h || '<p class="hint">Nothing matches.</p>';
@@ -6105,7 +6105,7 @@ function blankMenu(x, y) {
   if (sel) h += `<button class="cxb" data-pm="copy">${I.note}Copy</button><button class="cxb" data-pm="seltask">${I.plus}Add “${esc(sel.length > 28 ? sel.slice(0, 28) + '…' : sel)}” as a task</button><div class="cxs"></div>`;
   h += `<button class="cxb" data-pm="new">${I.plus}New task${here ? ' ' + esc(here) : ''}<span class="cxa">N</span></button>`;
   if (R.view !== 'today') h += `<button class="cxb" data-pm="newtd">${I.sun}New task for today</button>`;
-  h += `<button class="cxb" data-pm="newtm">${I.arrow || I.next}New task for tomorrow</button><button class="cxb" data-pm="paste">${I.layers}Paste as tasks<span class="cxa">one per line</span></button><button class="cxb" data-pm="check">${I.done}New checklist</button>`;
+  h += `<button class="cxb" data-pm="newtm">${I.arrow || I.next}New task for tomorrow</button><button class="cxb" data-pm="paste">${I.layers}Paste as tasks<span class="cxa">one per line</span></button><button class="cxb" data-pm="check">${I.done}New Smart List</button>`;
   if (R.view === 'today') { const gl = { time: 'time', priority: 'priority', project: 'project' }[S.settings.todayGroup] || 'time'; h += `<div class="cxs"></div><button class="cxb" data-pm="group">${I.layers}Group by ${gl}<span class="cxa">change</span></button>`; }
   if (['today', 'project'].includes(R.view)) h += `<button class="cxb" data-pm="showdone">${I.check}${S.settings.showDone ? 'Hide' : 'Show'} completed</button>`;
   if ($('#main .row')) h += `<button class="cxb" data-pm="select">${I.check}Select tasks</button>`;
@@ -7343,7 +7343,7 @@ function vHome() {
   const tool = (href, ic, col, name, sub) => `<a href="#${href}"><i style="color:${col}">${ic}</i><b>${name}</b><span>${sub}</span></a>`;
   return `<div class="topbar" style="padding-left:20px"><span class="brand">${LOGO(32)}<b>Dayline</b></span><div class="acts"><button class="iconbtn" data-act="search" aria-label="Search">${I.search}</button><a class="iconbtn" href="#settings" aria-label="Settings">${I.gear}</a></div></div>
   <div class="mo-h">Lists</div><div class="nav">${li('inbox', I.inbox, '#3B9EFF', 'Inbox', inb)}${li('upcoming', I.cal, '#2BB5A6', 'Next 7 days', '')}${li('someday', I.box, '#C9A66B', 'Someday', sd)}${S.tasks.some(t => !t.done && ldIsLead(t)) ? li('leads', I.target, '#E5484D', 'Leads', S.tasks.filter(t => !t.done && ldIsLead(t) && ldStats(t).old).length || '') : ''}${open().some(smIsWait) ? li('waiting', I.clock, '#F59E0B', 'Waiting on', open().filter(smIsWait).length) : ''}${li('done', I.done, '#22C55E', 'Completed', '')}${li('trash', I.trash, 'var(--muted)', 'Trash', tr)}</div>
-  <div class="mo-h">Tools</div><div class="mo-tools">${tool('focus', I.timer, '#F97316', 'Focus timer', S.timer.running ? 'Running now' : `${S.settings.pomo} min sessions`)}${tool('dates', I.gift, '#FB7185', 'Birthdays', nextD === 0 ? 'One today' : nextD != null ? `Next in ${plural(nextD, 'day')}` : 'and dates')}${tool('templates', I.layers, '#8B5CF6', 'Templates', `${S.templates.length} saved`)}${tool('checks', I.done, '#2F9E8F', 'Checklists', checks().length ? `${checks().length} saved` : 'Your own lists')}${tool('life', I.target, '#10B981', 'Life list', act ? `${act} active` : 'Big goals')}<button data-sm="ask"><i>✨</i><b>Ask Dayline</b><span>Ask or tell, in plain words</span></button></div>
+  <div class="mo-h">Tools</div><div class="mo-tools">${tool('focus', I.timer, '#F97316', 'Focus timer', S.timer.running ? 'Running now' : `${S.settings.pomo} min sessions`)}${tool('dates', I.gift, '#FB7185', 'Birthdays', nextD === 0 ? 'One today' : nextD != null ? `Next in ${plural(nextD, 'day')}` : 'and dates')}${tool('templates', I.layers, '#8B5CF6', 'Templates', `${S.templates.length} saved`)}${tool('checks', I.done, '#2F9E8F', 'Smart Lists', checks().length ? `${checks().length} saved` : 'Your own lists')}${tool('life', I.target, '#10B981', 'Life list', act ? `${act} active` : 'Big goals')}<button data-sm="ask"><i>✨</i><b>Ask Dayline</b><span>Ask or tell, in plain words</span></button></div>
   <div class="mo-h">Projects<button data-act="newproject" aria-label="New project">${I.plus}New</button></div><div class="nav">${projectsNav('', '')}${filtersNav('', '')}</div>
   <div class="mo-foot"><button data-sm="reorder">${I.edit}Reorder projects</button></div>`;
 }
