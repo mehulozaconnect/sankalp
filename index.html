@@ -1586,6 +1586,7 @@ body:has(.ck-tagb) #toast{top:calc(14px + env(safe-area-inset-top));bottom:auto}
 .ck-b2{display:flex;flex:none;gap:6px;align-self:center;margin:5px 4px 5px 0}.ck-b2 button{height:38px;padding:0 10px;border-radius:12px;border:1.5px solid var(--ring);font-size:13px;font-weight:700;color:var(--soft);white-space:nowrap;touch-action:manipulation}.ck-b2 button.on{background:var(--s0);border-color:var(--s0);color:#fff}
 .ck-own{display:flex;align-items:center;gap:10px;padding:10px 8px 12px}.ck-own p{flex:1;margin:0;font-size:14.5px;line-height:1.45;color:var(--soft)}.ck-own p b{color:var(--ink);margin-right:4px}.ck-own button{flex:none;height:36px;padding:0 10px;font-size:13.5px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--soft)}
 .ck-help{display:flex;flex-wrap:wrap;gap:10px;margin:12px 16px 0}.ck-help button{flex:1 1 40%;min-height:46px;padding:0 12px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14.5px;font-weight:700}
+.verb{margin-left:8px;height:34px;padding:0 12px;border-radius:10px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--ink)}
 .ck-bgs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:12px 20px 24px}.ck-bgs button{display:grid;justify-items:center;align-content:center;gap:6px;min-height:92px;padding:10px 4px;border-radius:14px;border:1px solid var(--line);background:color-mix(in srgb,var(--th) 12%,var(--card));text-align:center}.ck-bgs button.on{border:2.5px solid var(--ink)}.ck-bgs i{width:30px;height:30px;color:var(--th)}.ck-bgs svg{width:30px;height:30px}.ck-bgs b{font-size:13px;line-height:1.25}
 .ck-addsec{display:flex;align-items:center;justify-content:center;gap:8px;width:calc(100% - 48px);margin:18px 24px 0;height:48px;border-radius:14px;border:1.5px dashed var(--line);font-size:15px;font-weight:700;color:var(--soft)}.ck-addsec svg{width:18px;height:18px}
 </style>
@@ -2291,7 +2292,7 @@ function migrate(s) {
 function load() { let raw = null; try { raw = localStorage.getItem(KEY); const s = JSON.parse(raw); if (s && (s.v === 1 || s.v === 2)) return migrate(s); } catch (e) { try { if (raw) localStorage.setItem(KEY + '.rescue.' + Date.now(), raw); } catch (x) { } } return seed(); }
 let S = load();
 let MT_SIG = null; function mtStamp() { const now = Date.now(), first = !MT_SIG; const nx = {}; S.tasks.forEach(t => { const { mt, firedKeys, nagAt, nagN, ...rest } = t; const j = JSON.stringify(rest); nx[t.id] = j; if (!first && MT_SIG[t.id] !== undefined && MT_SIG[t.id] !== j) t.mt = now; }); MT_SIG = nx; }
-function saveLocal() { try { mtStamp(); } catch (e) { } try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('Could not save. Storage may be full.'); return false; } }
+function saveLocal() { try { mtStamp(); } catch (e) { } try { ckStamp(); } catch (e) { console.warn(e); } try { localStorage.setItem(KEY, JSON.stringify(S)); return true; } catch (e) { toast('Could not save. Storage may be full.'); return false; } }
 function save() { const ok = saveLocal(); schedulePush(); pushQueueSoon(); return ok; }
 
 const getTask = id => S.tasks.find(t => t.id === id);
@@ -4564,7 +4565,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.33.3';
+const APPV = '6.34.0';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -4597,8 +4598,8 @@ function vSettings(arg) {
   const wide = isWide(); if (wide && !cur) cur = 'account';
   const pane = k => { const c = SET_CATS.find(x => x[0] === k); return `<div class="spane">${wide ? `<h1 class="stitle">${esc(c[1])}</h1>` : ''}${k === 'account' ? setAccountCard() : ''}${(chunks[k] || []).join('')}</div>`; };
   if (jump) setTimeout(() => $('#' + jump)?.scrollIntoView({ block: 'start' }), 80);
-  if (wide) return `<div class="swrap"><nav class="snav" aria-label="Settings sections"><h1>Settings</h1>${cats.map(([k, n, ic]) => `<a href="#settings/${k}" class="${k === cur ? 'on' : ''}" aria-current="${k === cur ? 'page' : 'false'}">${setIcon(ic)}<span>${esc(n)}</span></a>`).join('')}<div class="sver">${LOGO(18)} Dayline ${APPV}</div></nav>${pane(cur)}</div>`;
-  if (!cur) return topbar('', 'Settings') + `<div class="pad"><h1 class="title">Settings</h1></div><a class="acardl" href="#settings/account">${setAccountCard()}${I.next}</a><div class="slist">${cats.filter(([k]) => k !== 'account').map(([k, n, ic, d]) => `<a href="#settings/${k}">${setIcon(ic)}<span class="sl"><b>${esc(n)}</b><small>${esc(d)}</small></span>${I.next}</a>`).join('')}</div><div class="sver m">${LOGO(18)} Dayline ${APPV}</div>`;
+  if (wide) return `<div class="swrap"><nav class="snav" aria-label="Settings sections"><h1>Settings</h1>${cats.map(([k, n, ic]) => `<a href="#settings/${k}" class="${k === cur ? 'on' : ''}" aria-current="${k === cur ? 'page' : 'false'}">${setIcon(ic)}<span>${esc(n)}</span></a>`).join('')}<div class="sver" data-ver>${LOGO(18)} Dayline ${APPV} <button type="button" class="verb" data-verb>Check for update</button></div></nav>${pane(cur)}</div>`;
+  if (!cur) return topbar('', 'Settings') + `<div class="pad"><h1 class="title">Settings</h1></div><a class="acardl" href="#settings/account">${setAccountCard()}${I.next}</a><div class="slist">${cats.filter(([k]) => k !== 'account').map(([k, n, ic, d]) => `<a href="#settings/${k}">${setIcon(ic)}<span class="sl"><b>${esc(n)}</b><small>${esc(d)}</small></span>${I.next}</a>`).join('')}</div><div class="sver m" data-ver>${LOGO(18)} Dayline ${APPV} <button type="button" class="verb" data-verb>Check for update</button></div>`;
   const c = SET_CATS.find(x => x[0] === cur);
   return `<div class="topbar"><a class="back" href="#settings" aria-label="Back to Settings">${I.back}<span>Settings</span></a><span></span><div class="acts"></div></div><div class="pad"><h1 class="title">${esc(c[1])}</h1></div>` + pane(cur);
 }
@@ -4660,12 +4661,43 @@ function ckRemove(id) { S.checks = checks().filter(c => c.id !== id); (S.ckDel |
 const ckText = c => [c.name, ...c.secs.map(s => [s.n, ...c.items.filter(x => x.s === s.id).map(x => (x.d ? '☑ ' : '☐ ') + x.t)].filter(Boolean).join('\n'))].filter(Boolean).join('\n\n');
 /* sync */
 function ckEntities(o) { checks().forEach(c => o['chk:' + c.id] = c); Object.entries(S.ckDel || {}).forEach(([id, at]) => { if (Date.now() - at > 90 * 864e5) delete S.ckDel[id]; else if (!ckGet(id)) o['chk:' + id] = { id, del: at }; }); }
+/* Two devices may change the same list at once. Every item, section and setting carries the time it last changed (m, c.fm) and
+   deletions are remembered (c.dx), so both sets of changes are kept: item by item, the later change wins. */
+document.addEventListener('click', async e => { const b = e.target.closest?.('[data-verb]'); if (!b) return; b.disabled = true; b.textContent = 'Checking…';
+  try { const t = await (await fetch('./index.html?v=' + Date.now(), { cache: 'no-store' })).text(), v = (t.match(/const APPV = '([\d.]+)'/) || [])[1]; if (!v) throw 0; if (v === APPV) { toast(`You have the latest version, ${APPV}`); b.textContent = 'Up to date'; } else { b.textContent = `Updating to ${v}…`; const reg = await navigator.serviceWorker?.getRegistration(); await reg?.update().catch(() => { }); saveLocal(); setTimeout(() => location.reload(), 2500); } }
+  catch (x) { toast('Could not check. Are you online?'); b.textContent = 'Check for update'; } b.disabled = false; });
+let CK_SIG = null; const CK_META = new Set(['items', 'secs', 'mt', 'fm', 'dx', 'id']);
+const ckJs = o => { const { m, ...z } = o; return ckCanon(z); }, ckCanon = o => Array.isArray(o) ? '[' + o.map(ckCanon).join() + ']' : o && typeof o === 'object' ? '{' + Object.keys(o).sort().filter(k => o[k] !== undefined).map(k => JSON.stringify(k) + ':' + ckCanon(o[k])).join() + '}' : JSON.stringify(o ?? null);
+const ckSigOf = c => ({ dx: { ...(c.dx || {}) }, fm: { ...(c.fm || {}) }, f: Object.fromEntries(Object.keys(c).filter(k => !CK_META.has(k)).map(k => [k, ckCanon(c[k])])), o: c.items.map(x => x.id + x.s).join() + '|' + c.secs.map(x => x.id).join(), r: Object.fromEntries([...c.items, ...c.secs].map(x => [x.id, [ckJs(x), x.m || 0]])) });
+function ckStamp() { // before each save: note what changed since the last one
+  const L = S.checks || []; if (!CK_SIG) { CK_SIG = Object.fromEntries(L.map(c => [c.id, ckSigOf(c)])); return; } const now = Date.now();
+  L.forEach(c => { if (!Array.isArray(c.items) || !Array.isArray(c.secs)) return; const g = CK_SIG[c.id]; let ch = false; if (g) {
+    const dx = { ...g.dx }, fm = { ...g.fm }, here = new Set();
+    [...c.items, ...c.secs].forEach(x => { here.add(x.id); const w = g.r[x.id]; if (!w || w[0] !== ckJs(x)) { x.m = now; ch = true; } else if (w[1]) x.m = w[1]; else delete x.m; if (dx[x.id]) { delete dx[x.id]; x.m = now; } });
+    Object.keys(g.r).forEach(id => { if (!here.has(id)) { dx[id] = now; ch = true; } }); Object.keys(dx).forEach(id => { if (now - dx[id] > 90 * 864e5) delete dx[id]; });
+    new Set([...Object.keys(g.f), ...Object.keys(c).filter(k => !CK_META.has(k))]).forEach(k => { if ((c[k] === undefined ? undefined : ckCanon(c[k])) !== g.f[k]) { fm[k] = now; ch = true; } });
+    if (Object.keys(dx).length) c.dx = dx; else delete c.dx; if (Object.keys(fm).length) c.fm = fm; else delete c.fm; if (ch && !(c.mt > now - 2000)) c.mt = now;
+  } if (ch || !g || g.o !== c.items.map(x => x.id + x.s).join() + '|' + c.secs.map(x => x.id).join()) CK_SIG[c.id] = ckSigOf(c); });
+  Object.keys(CK_SIG).forEach(id => { if (!L.some(c => c.id === id)) delete CK_SIG[id]; });
+}
+function ckMerge(a, b) { // same answer on both devices, whichever way round
+  if ((a.mt || 0) < (b.mt || 0) || (a.mt || 0) === (b.mt || 0) && ckCanon(a) < ckCanon(b)) [a, b] = [b, a]; // a: the newer copy
+  const dx = { ...(b.dx || {}) }; Object.entries(a.dx || {}).forEach(([k, t]) => dx[k] = Math.max(t, dx[k] || 0));
+  const list = n => { const A = a[n], B = b[n], mb = new Map(B.map(x => [x.id, x])), ma = new Map(A.map(x => [x.id, x])), pick = (x, y) => !y ? x : (y.m || 0) > (x.m || 0) ? y : x, out = A.map(x => pick(x, mb.get(x.id)));
+    B.forEach((x, i) => { if (ma.has(x.id)) return; let at = -1; for (let q = i - 1; q >= 0 && at < 0; q--) at = out.findIndex(z => z.id === B[q].id); out.splice(at + 1 || (i ? out.length : 0), 0, x); }); return out; };
+  let secs = list('secs'), items = list('items').filter(x => !(dx[x.id] >= (x.m || 0) && dx[x.id])); const need = new Set(items.filter(x => x.t).map(x => x.s));
+  secs = secs.filter(z => !(dx[z.id] && dx[z.id] >= (z.m || 0)) || need.has(z.id)); items = items.filter(x => secs.some(z => z.id === x.s) || (secs[0] && x.t)).map(x => secs.some(z => z.id === x.s) ? x : { ...x, s: secs[0].id });
+  [...items, ...secs].forEach(x => delete dx[x.id]); const o = { id: a.id }, fa = a.fm || {}, fb = b.fm || {}, fm = {};
+  new Set([...Object.keys(a), ...Object.keys(b), ...Object.keys(fa), ...Object.keys(fb)]).forEach(k => { if (CK_META.has(k)) return; const w = (fb[k] || 0) > (fa[k] || 0) ? b : a; if (w[k] !== undefined) o[k] = w[k]; const t = Math.max(fa[k] || 0, fb[k] || 0); if (t) fm[k] = t; });
+  o.mt = a.mt; o.secs = secs; o.items = items; if (Object.keys(fm).length) o.fm = fm; if (Object.keys(dx).length) o.dx = dx; return JSON.parse(JSON.stringify(o));
+}
 function ckFromCloud(id, v) {
   const mine = ckGet(id), gone = (S.ckDel || {})[id] || 0;
   if (v.del) { if (mine && (mine.mt || 0) > v.del) return schedulePush(); S.checks = checks().filter(c => c.id !== id); (S.ckDel ||= {})[id] = v.del; return; }
   if (!Array.isArray(v.items) || !Array.isArray(v.secs)) return;
-  if (gone >= (v.mt || 0) && gone || mine && (mine.mt || 0) > (v.mt || 0)) return schedulePush(); // changed here while offline: the newer one wins
-  if (S.ckDel) delete S.ckDel[id]; const i = checks().findIndex(c => c.id === id); if (i >= 0) S.checks[i] = v; else S.checks.push(v);
+  if (gone >= (v.mt || 0) && gone) return schedulePush();
+  if (mine) ckStamp(); let w = v; if (mine) { w = ckMerge(mine, v); if (ckCanon(w) === ckCanon(v)) w = v; else schedulePush(); }
+  if (S.ckDel) delete S.ckDel[id]; const i = checks().findIndex(c => c.id === id); if (i >= 0) S.checks[i] = w; else S.checks.push(w); if (CK_SIG) CK_SIG[id] = ckSigOf(w);
 }
 /* screens */
 const ckDate = c => c.date ? (c.date < today() ? `<em>Due ${fmtDate(c.date)}</em>` : fmtDate(c.date)) : '';
@@ -6681,10 +6713,11 @@ function restoreData() {
 
 /* ================= notifications ================= */
 let swReg = null;
-if ('serviceWorker' in navigator && location.protocol !== 'file:') { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { swReg = r; r.update().catch(() => { }); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') r.update().catch(() => { }); }); }).catch(() => { });
+try { ckStamp(); } catch (e) { console.warn(e); } // the starting point for tracking Smart List changes
+if ('serviceWorker' in navigator && location.protocol !== 'file:') { navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => { swReg = r; r.update().catch(() => { }); let upAt = Date.now(); const upd = () => { if (Date.now() - upAt < 6e4) return; upAt = Date.now(); r.update().catch(() => { }); }; document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') upd(); }); addEventListener('focus', upd); addEventListener('online', upd); setInterval(upd, 10 * 6e4); }).catch(() => { });
   /* A new version was installed: switch to it when you're not in the middle of typing */
-  let swHad = !!navigator.serviceWorker.controller, swReload = false;
-  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!swHad) { swHad = true; return; } if (swReload || window.QM) return; const go = () => { if (swReload) return; if ($('#sheet').classList.contains('on') || $('#page').classList.contains('on') || (/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') && (document.activeElement.value || '').trim()) || document.activeElement?.isContentEditable) { setTimeout(go, 4000); return; } swReload = true; saveLocal(); location.reload(); }; go(); }); navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'drain') afterSync(drainActs); else if (e.data && e.data.type === 'go') { const h = (e.data.url || '').split('#')[1]; if (h) go(h); } else if (e.data && e.data.type === 'card') { if (!$('#sheet').classList.contains('on')) handleAction({ type: 'later', id: e.data.id, sub: e.data.sub }); } else handleAction(e.data); }); }
+  let swHad = !!navigator.serviceWorker.controller, swReload = false, idleAt = Date.now(); ['pointerdown', 'keydown', 'wheel', 'touchmove'].forEach(k => addEventListener(k, () => { idleAt = Date.now(); }, { passive: true, capture: true })); const idle = () => Date.now() - idleAt > 2 * 6e4 && !$('#sheet').classList.contains('on');
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (!swHad) { swHad = true; return; } if (swReload || window.QM) return; const go = () => { if (swReload) return; if (idle()) { ckNow(); $$('[contenteditable]').forEach(x => x._flush?.()); } else if ($('#sheet').classList.contains('on') || $('#page').classList.contains('on') || (/INPUT|TEXTAREA/.test(document.activeElement?.tagName || '') && (document.activeElement.value || '').trim()) || document.activeElement?.isContentEditable) { setTimeout(go, 4000); return; } swReload = true; saveLocal(); location.reload(); }; go(); }); navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.type === 'drain') afterSync(drainActs); else if (e.data && e.data.type === 'go') { const h = (e.data.url || '').split('#')[1]; if (h) go(h); } else if (e.data && e.data.type === 'card') { if (!$('#sheet').classList.contains('on')) handleAction({ type: 'later', id: e.data.id, sub: e.data.sub }); } else handleAction(e.data); }); }
 let draining = false;
 // Taps from notifications and the phone app are applied only after sync has caught up, so the fresh copy from your other devices can't undo them
 function afterSync(fn) { const t0 = Date.now(); const go = () => { if (!S.settings.fb || syncState === 'on' || (authKnown && !fbUser) || Date.now() - t0 > 12000) fn(); else setTimeout(go, 250); }; go(); }
