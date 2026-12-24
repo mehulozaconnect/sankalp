@@ -4564,7 +4564,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.33.1';
+const APPV = '6.33.2';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -5279,6 +5279,10 @@ document.addEventListener('keydown', e => {
     if ($('#sheet').classList.contains('on')) { if (hit[0] === 'add' && $('#qaIn')) { e.preventDefault(); return; } closeSheet(true); }
     if ($('#page').classList.contains('on') && hit[0] !== 'add' && hit[0] !== 'search') closePage();
     e.preventDefault(); hit[3](); return;
+  }
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.code === 'KeyS' || (e.key || '').toLowerCase() === 's')) { // never the browser's "save page as" box
+    e.preventDefault(); if (e.repeat) return; const ok = $('#sheet').classList.contains('on') && $('#sheet .shead .ok'); if (ok) { ok.click(); return; }
+    ckNow(); $$('[contenteditable]').forEach(x => x._flush?.()); toast(save() === false ? 'Could not save. Free some space and try again' : 'Saved'); return;
   }
   if (!typing && !e.metaKey && !e.ctrlKey && !e.altKey && !$('#sheet').classList.contains('on')) {
     if (e.key.toLowerCase() === 'n') { e.preventDefault(); quickAdd(); }
