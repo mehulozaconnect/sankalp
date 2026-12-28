@@ -21,8 +21,6 @@ import java.util.Locale;
 
 /** The rotating insight card under the widget calendar: weather, air, UV, daylight, forecast, your tasks and the rupee. */
 public class Insights {
-    static final double LAT = 19.187, LON = 72.848; // Malad West, Mumbai
-
     /** One card: a title line, a corner note, the series to draw, its labels, a takeaway line. */
     static final class Card {
         String title, sub; String[] lines; double[] v; String[] labels; int now = -1; boolean bars; int color; Double lo, hi;
@@ -35,15 +33,17 @@ public class Insights {
         long now = System.currentTimeMillis();
         if (force || now - p.getLong("insWxAt", 0) > 45 * 60000L) {
             try {
-                String u = "https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON
+                String u = "https://api.open-meteo.com/v1/forecast?" + Place.query(ctx)
                         + "&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,uv_index"
                         + "&daily=temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=7";
                 String s = Api.http("GET", u, null, null, null);
                 new JSONObject(s);
-                p.edit().putString("insWx", s).putLong("insWxAt", now).apply();
+                String pl = Place.name(ctx);
+                if (!pl.equals(p.getString("insPl", ""))) p.edit().remove("insAq").apply(); // never show the last town's air here
+                p.edit().putString("insWx", s).putString("insPl", pl).putLong("insWxAt", now).apply();
             } catch (Exception ignored) { }
             try {
-                String u = "https://air-quality-api.open-meteo.com/v1/air-quality?latitude=" + LAT + "&longitude=" + LON + "&hourly=us_aqi&timezone=Asia%2FKolkata&forecast_days=1";
+                String u = "https://air-quality-api.open-meteo.com/v1/air-quality?" + Place.query(ctx) + "&hourly=us_aqi&timezone=Asia%2FKolkata&forecast_days=1";
                 String s = Api.http("GET", u, null, null, null);
                 new JSONObject(s);
                 p.edit().putString("insAq", s).apply();
@@ -93,13 +93,13 @@ public class Insights {
                 for (int i = 0; i < 19; i++) { t[i] = T.optDouble(6 + i); if (t[i] > peak) { peak = t[i]; peakH = 6 + i; } }
                 String[] look = DayWidget.wxLook(cur.optInt("weather_code"));
                 double tl = t[18];
-                Card c1 = new Card(look[0] + " " + Math.round(cur.optDouble("temperature_2m")) + "° " + look[1],
+                Card c1 = new Card(look[0] + " " + Math.round(cur.optDouble("temperature_2m")) + "° " + look[1] + Place.tag(ctx),
                         "Peaks " + Math.round(peak) + "° at " + hh(peakH) + " · " + Math.round(tl) + "° by midnight", t, new String[] { "6a", "12p", "6p", "12a" }, clamp(hr - 6, 0, 18), false, 0xFFFFB45C);
                 out.add(c1);
                 // 2. rain by hour
                 double[] r = new double[19]; int maxH = 6; double mx = 0;
                 for (int i = 0; i < 19; i++) { r[i] = P.optDouble(6 + i, 0); if (r[i] > mx) { mx = r[i]; maxH = 6 + i; } }
-                Card c2 = new Card("☔ Rain", mx < 15 ? "Dry day — no umbrella needed" : Math.round(mx) + "% chance around " + hh(maxH) + (mx >= 40 ? " — carry an umbrella" : ""), r, new String[] { "6a", "12p", "6p", "12a" }, clamp(hr - 6, 0, 18), true, 0xFF7FB4FF);
+                Card c2 = new Card("☔ Rain" + Place.tag(ctx), mx < 15 ? "Dry day — no umbrella needed" : Math.round(mx) + "% chance around " + hh(maxH) + (mx >= 40 ? " — carry an umbrella" : ""), r, new String[] { "6a", "12p", "6p", "12a" }, clamp(hr - 6, 0, 18), true, 0xFF7FB4FF);
                 c2.lo = 0.0; c2.hi = 100.0;
                 out.add(c2);
                 // 4. UV 7 am to 6 pm
@@ -118,7 +118,7 @@ public class Insights {
             for (int i = 0; i < 24; i++) { a[i] = A.optDouble(i, 0); if (i >= 6 && i <= 21 && a[i] < bv) { bv = a[i]; best = i; } }
             int an = (int) Math.round(a[hr]);
             String lvl = an <= 50 ? "Good" : an <= 100 ? "Moderate" : an <= 150 ? "Unhealthy for sensitive" : an <= 200 ? "Unhealthy" : "Very unhealthy";
-            out.add(new Card("🌫️ Air quality · " + an, lvl + " · cleanest around " + hh(best), a, new String[] { "12a", "6a", "12p", "6p" }, hr, false, 0xFFC9A3FF));
+            out.add(new Card("🌫️ Air · " + an + Place.tag(ctx), lvl + " · cleanest around " + hh(best), a, new String[] { "12a", "6a", "12p", "6p" }, hr, false, 0xFFC9A3FF));
         } catch (Exception ignored) { }
         // 5. daylight and 6. week forecast
         try {
@@ -129,7 +129,7 @@ public class Insights {
                 int left = Math.max(0, ssm - nm);
                 String sub = nm < srm ? "Sunrise " + clock(srm) + " · sunset " + clock(ssm) : left > 0 ? "Sunset " + clock(ssm) + " · " + (left / 60) + " h " + (left % 60) + " m of light left" : "Sun set at " + clock(ssm) + " · rises " + clock(mins(daily.getJSONArray("sunrise").optString(1)));
                 int pos = clamp((int) Math.round(12.0 * (nm - srm) / Math.max(1, ssm - srm)), 0, 12);
-                Card c5 = new Card("🌅 Daylight", sub, arc, new String[] { clock(srm), "noon", clock(ssm) }, pos, false, 0xFFFF9F7A);
+                Card c5 = new Card("🌅 Daylight" + Place.tag(ctx), sub, arc, new String[] { clock(srm), "noon", clock(ssm) }, pos, false, 0xFFFF9F7A);
                 c5.lo = 0.0;
                 out.add(c5);
                 JSONArray mx = daily.getJSONArray("temperature_2m_max"), mn = daily.getJSONArray("temperature_2m_min"), tm = daily.getJSONArray("time");

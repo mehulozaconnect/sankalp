@@ -34,8 +34,10 @@ public class MainActivity extends Activity {
         super.onCreate(b);
         Alarms.channel(this);
         handleLink(getIntent());
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
-            requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 3);
+        java.util.List<String> ask = new java.util.ArrayList<>();
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) ask.add(Manifest.permission.POST_NOTIFICATIONS);
+        if (!Place.coarse(this)) ask.add(Manifest.permission.ACCESS_COARSE_LOCATION);
+        if (!ask.isEmpty()) requestPermissions(ask.toArray(new String[0]), 3);
     }
 
     @Override
@@ -50,11 +52,29 @@ public class MainActivity extends Activity {
         super.onResume();
         build();
         if (Api.linked(this)) { Coach.schedule(this); Sync.schedule(this); }
+        place();
+    }
+
+    /** Find where the phone is and bring the widget's weather up to date. */
+    private void place() {
+        if (!Place.coarse(this)) return;
+        final android.content.Context app = getApplicationContext(); final String was = Place.name(app);
+        new Thread(() -> { Place.refreshAll(app); DayWidget.render(app); if (!was.equals(Place.name(app))) runOnUiThread(() -> { if (!isFinishing()) build(); }); }).start();
+    }
+
+    private void askPlace() {
+        if (!Place.coarse(this)) requestPermissions(new String[] { Manifest.permission.ACCESS_COARSE_LOCATION }, 5);
+        else if (Build.VERSION.SDK_INT >= 29) requestPermissions(new String[] { Manifest.permission.ACCESS_BACKGROUND_LOCATION }, 6);
     }
 
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         build();
+        place();
+        if ((code == 5 || code == 6) && perms.length > 0 && res.length > 0 && res[0] != PackageManager.PERMISSION_GRANTED && !shouldShowRequestPermissionRationale(perms[0])) {
+            Toast.makeText(this, "Tap Permissions, Location, Allow all the time", Toast.LENGTH_LONG).show(); // Android will not ask again, so open the page
+            startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
+        }
         if (Api.linked(this)) Sync.soon(this);
     }
 
@@ -172,6 +192,9 @@ public class MainActivity extends Activity {
                 v -> startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS)));
         row("Calendar", Collect.calAllowed(this), "Shows your phone's calendar meetings (Google, and Outlook if it syncs to the phone) in Sankalp, with a reminder before each.", "Allow calendar",
                 v -> requestPermissions(new String[] { Manifest.permission.READ_CALENDAR }, 4));
+        row("Weather where you are (Location)", Place.always(this), Place.always(this) ? "The widget shows weather, rain, air and sun times for " + (Place.name(this).isEmpty() ? "where you are" : Place.name(this)) + "."
+                : Place.coarse(this) ? "One more step: choose \"Allow all the time\", so the widget can update when this app is closed. Only the rough area is used." : "Shows weather, rain, air and sun times for where you are. Until then it shows Mumbai.", Place.coarse(this) ? "Allow all the time" : "Allow location",
+                v -> askPlace());
         row("Calls (Call log)", Collect.callsAllowed(this), "Adds your phone calls as Client calls, with time and duration.", "Allow call log",
                 v -> requestPermissions(new String[] { Manifest.permission.READ_CALL_LOG }, 2));
         boolean notif = Build.VERSION.SDK_INT < 33 || checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED;

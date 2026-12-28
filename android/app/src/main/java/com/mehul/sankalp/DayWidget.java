@@ -23,8 +23,6 @@ import java.util.Set;
 public class DayWidget extends AppWidgetProvider {
     static final String ACT_MON = "com.mehul.sankalp.W_MON", ACT_TOGGLE = "com.mehul.sankalp.W_TOGGLE", ACT_REFRESH = "com.mehul.sankalp.W_REFRESH", ACT_NEXT = "com.mehul.sankalp.W_NEXT", ACT_SYNC = "com.mehul.sankalp.W_SYNC";
     static final int INK = 0xFFFFFFFF, PAST = 0xFF7D6E93, WHITE = 0xFF2A1730, RED = 0xFFFF9B8F, ACC = 0xFFFFD7A8;
-    // Malad West, Mumbai
-    static final String WX_URL = "https://api.open-meteo.com/v1/forecast?latitude=19.187&longitude=72.848&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1";
 
     @Override
     public void onUpdate(Context ctx, AppWidgetManager m, int[] ids) {
@@ -32,8 +30,7 @@ public class DayWidget extends AppWidgetProvider {
         final Context app = ctx.getApplicationContext();
         final PendingResult pr = goAsync();
         new Thread(() -> {
-            try { weather(app, false); } catch (Exception ignored) { }
-            try { Insights.refresh(app, false); } catch (Exception ignored) { }
+            Place.refreshAll(app);
             try { if (Api.linked(app)) { cache(app, Api.list(app, "task")); cacheProjects(app); } } catch (Exception ignored) { }
             render(app);
             pr.finish();
@@ -47,7 +44,7 @@ public class DayWidget extends AppWidgetProvider {
         if (ACT_SYNC.equals(i.getAction())) {
             final Context app = ctx.getApplicationContext(); final PendingResult pr = goAsync();
             android.widget.Toast.makeText(app, "Refreshing…", android.widget.Toast.LENGTH_SHORT).show();
-            new Thread(() -> { try { if (Api.linked(app)) { cache(app, Api.list(app, "task")); cacheProjects(app); } } catch (Exception ignored) { } render(app); pr.finish(); }).start();
+            new Thread(() -> { try { if (Api.linked(app)) { cache(app, Api.list(app, "task")); cacheProjects(app); } } catch (Exception ignored) { } render(app); Place.refreshAll(app); render(app); pr.finish(); }).start();
             return;
         }
         if (ACT_NEXT.equals(i.getAction())) { Insights.index(ctx, 1000, true); render(ctx); return; }
@@ -300,7 +297,7 @@ public class DayWidget extends AppWidgetProvider {
     static void weather(Context ctx, boolean force) throws Exception {
         SharedPreferences p = Api.p(ctx);
         if (!force && System.currentTimeMillis() - p.getLong("wxAt", 0) < 45 * 60000L) return;
-        JSONObject j = new JSONObject(Api.http("GET", WX_URL, null, null, null));
+        JSONObject j = new JSONObject(Api.http("GET", "https://api.open-meteo.com/v1/forecast?" + Place.query(ctx) + "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FKolkata&forecast_days=1", null, null, null));
         JSONObject cur = j.getJSONObject("current"), d = j.getJSONObject("daily");
         p.edit().putString("wx", new JSONObject().put("t", cur.optDouble("temperature_2m")).put("c", cur.optInt("weather_code"))
                 .put("hi", d.getJSONArray("temperature_2m_max").optDouble(0)).put("lo", d.getJSONArray("temperature_2m_min").optDouble(0))
