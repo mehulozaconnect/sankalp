@@ -1315,6 +1315,7 @@ body.selmode #fab{display:none!important}
 .pw-strip em{display:flex;gap:3px;height:6px}.pw-strip em i{width:5px;height:5px;border-radius:3px}.pw-strip em .m{background:var(--meet)}.pw-strip em .t{background:var(--accent)}
 .pacts{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px 20px 6px}
 .pacts button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 0;border-radius:14px;background:var(--surface);font-size:12.5px;font-weight:700;color:var(--ink)}.pacts svg{width:18px;height:18px}.pacts button:first-child{background:var(--ink);color:var(--bg)}
+.qa-dl{flex:none;display:inline-flex}.qa-quick .qa-dl button{display:inline-flex;align-items:center;gap:6px}.qa-dl svg{width:16px;height:16px}.qa-dl:has(#qaDlX:not([hidden])) #qaDlB{border-radius:17px 0 0 17px;padding-right:4px}.qa-quick .qa-dl #qaDlX{background:var(--ink);color:var(--bg);border-color:var(--ink);border-left:0;border-radius:0 17px 17px 0;width:34px;padding:0;justify-content:center}.qa-quick .qa-dl #qaDlX[hidden]{display:none}.mi.dl{font-weight:700}
 .qa-quick{display:flex;gap:8px;overflow-x:auto;margin:10px 0 2px;scrollbar-width:none}.qa-quick::-webkit-scrollbar{display:none}
 .qa-quick button{flex:none;height:34px;padding:0 12px;border-radius:17px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--soft)}.qa-quick b{color:var(--accent-text);margin-right:2px}.qa-quick button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 @media (min-width:900px){.sm-next,.sm-plan,.sm-replan,.sm-close,.sm-prep,.sm-cc,.sm-hl,.sm-links,.rf-doors,.sm-badges,.mo-tools{max-width:720px}.sm-cbtns{max-width:720px}}
@@ -1883,7 +1884,7 @@ const textOf = textOfHtml;
 // Typing "wednesday", "tomorrow 5pm", "p1", "@Sales" or "every monday" in a task's title sets them, like the add box does
 function titleSmart(t, v) {
   const r = parseTask(v); if (!r.title || r.meeting) return false;
-  const has = r.date || r.time || r.priority || r.projectId || r.newProject || r.repeat || (r.tags || []).length || r.duration || r.someday; if (!has) return false;
+  const has = r.date || r.time || r.priority || r.projectId || r.newProject || r.repeat || (r.tags || []).length || r.duration || r.someday || r.dl; if (!has) return false;
   const before = JSON.parse(JSON.stringify(t)); const got = [];
   t.title = r.title;
   if (r.someday) { t.someday = true; t.date = null; got.push('Someday'); }
@@ -1893,7 +1894,7 @@ function titleSmart(t, v) {
   if (r.newProject) r.projectId = ensureProject(r.newProject).id; if (r.projectId) { t.projectId = r.projectId; got.push(proj(r.projectId)?.name || ''); }
   if ((r.tags || []).length) { t.tags = [...new Set([...(t.tags || []), ...r.tags])]; got.push(r.tags.map(x => '#' + x).join(' ')); }
   if (r.repeat) { t.repeat = r.repeat; got.push(repeatLabel(r.repeat)); }
-  if (r.duration) t.duration = r.duration;
+  if (r.duration) t.duration = r.duration; if (r.dl) { setDl(t, r.dl); got.push(dlWord(r.dl)); }
   if (r.nag) t.nag = 10;
   addPlan(t); save(); render(); if (t.reminders.length) askNotify();
   toast('Set: ' + got.filter(Boolean).join(', '), () => { Object.keys(t).forEach(k => delete t[k]); Object.assign(t, before); save(); render(); renderPage(); });
@@ -2458,6 +2459,8 @@ function parseTask(input) {
   take('(?:nag|keep\\s+reminding|remind\\s+(?:till|until)\\s+done|until\\s+done)', () => { r.nag = 10; });
   // pin
   take('(?:pin|pinned)', m => { if (m.index === 0) return false; r.pinned = true; });
+  // deadline: the last day it can be finished, apart from the day you plan to do it
+  take('(?:dead\\s?line|last\\s+date)\\s*(?:(?:is|on|by|of)\\s+|[:=-]\\s*)?(' + DATEPAT + ')', m => { const d = dateFrom(m[2]); if (!d) return false; r.dl = d; }) || take('\\{\\s*(' + DATEPAT + ')\\s*\\}', m => { const d = dateFrom(m[2]); if (!d) return false; r.dl = d; });
   // reminders (up to 3)
   for (let i = 0; i < 3; i++) if (!take('remind(?:\\s+me)?\\s+(\\d+)\\s*(m|min|mins|minutes?|h|hr|hrs|hours?|d|days?)(?:\\s+(?:before|early|earlier|pehle))?', m => { const u = m[3][0].toLowerCase(); r.reminders.push(+m[2] * (u === 'h' ? 60 : u === 'd' ? 1440 : 1)); })) break;
   take('remind(?:\\s+me)?(?:\\s+on\\s+(?:the\\s+)?(?:day|time))', () => { r.reminders.push(0); });
@@ -2564,6 +2567,21 @@ const NAG_MAX = 12;
 function startNag(o, mins) { if (mins) { o.nagAt = Date.now() + mins * 6e4; o.nagN = 0; } else { o.nagAt = 0; } }
 function subWhen(c) { if (!c.at) return ''; const [d, tm] = c.at.split('T'); return fmtDate(d) + (tm ? ', ' + fmtTime(tm) : ''); }
 function remLabel(m) { if (m === 0) return 'On time'; if (m % 1440 === 0) return m === 1440 ? '1 day before' : `${m / 1440} days before`; return fmtMins(m) + ' before'; }
+/* Deadline (t.dl): the last day a task can be finished. t.date stays the day you plan to do it */
+function dlWord(d, long) { const n = dayDiff(today(), d); return n < 0 ? `Deadline passed ${fmtShort(d)}` : n === 0 ? 'Deadline today' : n === 1 ? 'Deadline tomorrow' : `Deadline ${fmtShort(d)}${d.slice(0, 4) !== today().slice(0, 4) ? ' ' + d.slice(0, 4) : ''}${long || n <= 14 ? ` · ${n} days left` : ''}`; }
+const dlMeta = t => t.dl && !t.done ? `<span class="mi dl${dayDiff(today(), t.dl) <= 1 ? ' late' : ''}">${I.target}${dlWord(t.dl)}</span>` : '';
+function dlSoon(skip) { const td = today(); return open().filter(t => t.dl && dayDiff(td, t.dl) <= 3 && !(t.date && t.date <= td) && !(t.pinned && !t.date) && !skip.includes(t.id)).sort((a, b) => a.dl < b.dl ? -1 : a.dl > b.dl ? 1 : sortTasks(a, b)); }
+function dlPings() { // 9 am the day before, and 9 am on the day
+  const now = Date.now(), td = today(), out = []; open().forEach(t => { if (!t.dl || t.dl < td) return; [[1, 'Deadline tomorrow'], [0, 'Deadline today']].forEach(([n, w]) => { const at = pYmd(addDays(t.dl, -n)).getTime() + 9 * 3600e3; if (at < now - 20 * 6e4 || at > now + 36 * 3600e3 || at < (t.dlAt || 0)) return; out.push({ k: `dl|${t.id}|${t.dl}|${n}`, at, ping: 1, id: t.id, dl: t.dl, p: t.priority, title: `${w}: ${t.title}`, body: t.date ? `Planned for ${fmtDate(t.date)}` : 'No day planned yet', tag: 'dl' + t.id, url: './#today', actions: [{ action: 'open', title: 'Open' }] }); }); }); return out;
+}
+function pickDeadline(t) {
+  const td = today(); let d = t.dl || ''; const eom = ymd(new Date(pYmd(td).getFullYear(), pYmd(td).getMonth() + 1, 0)), Q = [[td, 'Today'], [addDays(td, 1), 'Tomorrow'], [addDays(td, 3), 'In 3 days'], [addDays(td, 7), 'In a week'], [eom, 'Month end'], ['', 'No deadline']];
+  openSheet(sheetHead('Deadline', 'Done', 'dlOk') + `<p class="sub" style="margin:12px 0">The last day this can be finished. The date you plan to do it stays separate.</p><div class="field"><div class="optchips" id="dlQ">${Q.map(([v, l]) => `<button type="button" data-v="${v}">${l}</button>`).join('')}</div></div><div class="field"><label for="dlD">Or pick a date</label><input class="inp" type="date" id="dlD" min="${td}"></div><p class="sub" id="dlS" style="min-height:22px;font-weight:700"></p>`);
+  const sync = () => { let hit = 0; $$('#dlQ button').forEach(b => { const on = !hit && b.dataset.v === d; if (on) hit = 1; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); $('#dlD').value = d; $('#dlS').textContent = d ? dlWord(d, 1) + (t.date && t.date > d ? '. You planned it after that' : '') : ''; };
+  $$('#dlQ button').forEach(b => b.onclick = () => { d = b.dataset.v; sync(); }); $('#dlD').onchange = e => { d = e.target.value || ''; sync(); }; sync();
+  $('#dlOk').onclick = () => { setDl(t, d); save(); closeSheet(true); if (pageId === t.id) renderPage(); render(); if (d) askNotify(); };
+}
+function setDl(t, d) { if ((t.dl || '') === (d || '')) return; if (d) { t.dl = d; t.dlAt = Date.now(); } else { delete t.dl; delete t.dlAt; } }
 function chipsFor(r) {
   const c = [];
   if (r.meeting) c.push(['meet', I.cal, 'Meeting' + (r.time ? ' ' + fmtTime(r.time) + (r.endTime ? '–' + fmtTime(r.endTime) : '') : '')]);
@@ -2577,6 +2595,7 @@ function chipsFor(r) {
   if (r.pinned) c.push(['tag', I.pin, 'Pinned']);
   r.tags.forEach(x => c.push(['tag', I.tag, '#' + x]));
   r.reminders.forEach(m => c.push(['remind', I.bell, m === 0 ? 'Remind on time' : 'Remind ' + remLabel(m)]));
+  if (r.dl && !r._edit) c.push(['date', I.target, dlWord(r.dl)]);
   if (r.duration && !r.endTime) c.push(['dur', I.hour, fmtMins(r.duration)]);
   if (r.nag && !r._edit) c.push(['remind', I.repeat, 'Keep reminding']);
   if (r._edit && !r.meeting && !r.someday) { if (!r.date) c.unshift(['date', I.cal, 'Date']); if (!r.time) c.splice(r.date ? 1 : 1, 0, ['time', I.clock, 'Time']); }
@@ -2593,7 +2612,7 @@ function toggleDone(id) {
       const copy = { ...t, id: uid(), orig: t.id, done: true, doneAt: Date.now(), repeat: null, pinned: false, subs: t.subs.map(c => ({ ...c })) }; xpPop(rwIndex().xpTask(t, today()));
       S.tasks.push(copy); Object.values(S.days || {}).forEach(dd => { if (dd && dd.top) dd.top = dd.top.map(x => x === t.id ? copy.id : x); });
       if (!nd) { t.done = true; t.doneAt = Date.now(); S.tasks = S.tasks.filter(x => x !== copy); save(); render(); toast('Done. That was the last one in this series'); return; }
-      t.nagAt = 0; t.snoozeUntil = 0; t.date = nd; t.firedKeys = []; t.subs.forEach(c => { c.d = false; c.nagAt = 0; }); if (t.baseTime) { t.time = t.baseTime; delete t.baseTime; }
+      t.nagAt = 0; t.snoozeUntil = 0; if (t.dl) t.dl = addDays(t.dl, dayDiff(t.date, nd)); t.date = nd; t.firedKeys = []; t.subs.forEach(c => { c.d = false; c.nagAt = 0; }); if (t.baseTime) { t.time = t.baseTime; delete t.baseTime; }
     if (t.notes && t.notes.includes('class="ck"')) { if (GR_RE.test(t.title || '')) { const d = grDoc(t), got = [...d.querySelectorAll('ul.ls-check > li.ck')]; grSeen(got.map(li => li.textContent.trim())); got.forEach(li => li.remove()); t.notes = cleanHtml(d.innerHTML); } else t.notes = t.notes.replace(/<li class="ck">/g, '<li>'); } t.pushed = 0; addPlan(t);
       save(); render(); toast(`Done. Next one ${nd === addDays(today(), 1) ? 'tomorrow' : 'on ' + fmtDate(nd)}`);
       return;
@@ -2747,7 +2766,7 @@ function addFromText(text, ctx) {
   const r = parseTask(text); if (!r.title && !r.meeting) return null;
   if (r.meeting) return { meeting: addMeeting(r) };
   if (r.newProject) r.projectId = ensureProject(r.newProject).id;
-  const t = newTask({ title: r.title, date: r.date, time: r.time, evening: r.evening, someday: r.someday, priority: r.priority || 4, projectId: r.projectId, tags: r.tags, repeat: r.repeat, reminders: r.reminders, duration: r.duration, pinned: r.pinned, nag: r.nag ? 10 : null });
+  const t = newTask({ title: r.title, date: r.date, time: r.time, evening: r.evening, someday: r.someday, priority: r.priority || 4, projectId: r.projectId, tags: r.tags, repeat: r.repeat, reminders: r.reminders, duration: r.duration, pinned: r.pinned, nag: r.nag ? 10 : null }); if (r.dl) t.dl = r.dl;
   if (!t.date && !t.someday) { if (ctx.view === 'today') t.date = today(); if (ctx.view === 'someday') t.someday = true; if (ctx.date) t.date = ctx.date; }
   if (ctx.time && !t.time && !t.someday) { t.time = ctx.time; t.duration ||= 30; if (!t.reminders.length) t.reminders = [0]; }
   if (!t.projectId && ctx.view === 'project') t.projectId = ctx.arg;
@@ -2763,6 +2782,7 @@ function sortTasks(a, b) {
   if (!!a.time !== !!b.time) return a.time ? -1 : 1;
   if (a.time && b.time && a.time !== b.time) return a.time < b.time ? -1 : 1;
   if (a.priority !== b.priority) return a.priority - b.priority;
+  if ((a.dl || '9') !== (b.dl || '9')) return (a.dl || '9') < (b.dl || '9') ? -1 : 1;
   return a.createdAt - b.createdAt;
 }
 function todayData() {
@@ -2861,7 +2881,7 @@ function row(t, o = {}) {
   if (isImpact && !o.isImpact) meta.push(`<span class="mi star">${I.star}Most important</span>`);
   if (!t.done && t.date && t.date < td) meta.push(`<span class="late">${fmtShort(t.date)}</span>`);
   else if (o.showDate && t.date) meta.push(`<span class="mi">${fmtDate(t.date)}</span>`);
-  if (t.someday && o.showDate) meta.push(`<span>Someday</span>`);
+  if (t.someday && o.showDate) meta.push(`<span>Someday</span>`); if (t.dl && !t.done) meta.push(dlMeta(t));
   const p = proj(t.projectId); if (p && !o.hideProject) meta.push(`<span class="mi proj">${p.emoji ? p.emoji : `<i class="dot" style="background:${p.color}"></i>`} ${esc(p.name)}</span>`);
   if (t.repeat) meta.push(`<span class="mi">${I.repeat}${esc(repeatLabel(t.repeat))}</span>`);
   if (t.wait && t.wait.who && !t.done) meta.push(`<span>Waiting on ${esc(t.wait.who)}</span>`);
@@ -3285,6 +3305,7 @@ function vToday() {
   const nx = N ? N.t.id : null, ex = l => l.filter(t => t.id !== nx);
   { const top = keep(((S.days[td] || {}).top || []).map(getTask).filter(t => t && !t.done && t.id !== nx && !(t.date && t.date > td))); if (top.length) h += `<div class="grouph" style="color:var(--accent-text)">${I.star} Top 3 for today</div>` + rows(top); }
   if (ex(D.pinned).length) h += `<div class="grouph">${I.pin} Pinned</div>` + rows(ex(D.pinned), { inPinned: true });
+  const dlL = keep(dlSoon([nx, ...((S.days[td] || {}).top || [])])); if (dlL.length) h += `<div class="grouph">${I.target} Deadline soon</div>` + rows(dlL, { showDate: true });
   const ckH = ckTodayHtml(); h += ckH; h += plTodayHtml();
   const TV = tdv(), tcmp = TV.s === 'smart' && TV.o === 'asc' ? null : tvCmp(TV), so = l => tcmp ? [...l].sort(tcmp) : l;
   if (TV.g === 'time') {
@@ -3292,7 +3313,7 @@ function vToday() {
     h += tvBlock('day', N ? 'Later today' : 'Today', so(ex(D.day)), 'var(--accent-text)');
     h += tvBlock('eve', 'Evening', so(ex(D.evening)), 'var(--meet)');
   } else tvGroups(ex([...D.overdue, ...D.day, ...D.evening]), TV).forEach(g => { h += tvBlock(g.k, esc(g.label), g.items, g.color, { hideProject: TV.g === 'project' && g.hide }); });
-  if (!D.openCount && !(ckH && !doneN)) h += `<div class="empty">${doneN ? 'All done for today ✓' : 'Nothing for today. Tap + to add a task.'}</div>`;
+  if (!D.openCount && !((ckH || dlL.length) && !doneN)) h += `<div class="empty">${doneN ? 'All done for today ✓' : 'Nothing for today. Tap + to add a task.'}</div>`;
   if (isWide()) h += `<div class="td-add">${addBar('Add a task for today')}</div>`;
   if (doneN && st.showDone) h += `<div class="doneh">Done today <span>${doneN}</span></div>` + rows(D.doneToday);
   h += `<div class="sm-view"><button data-act="tvmenu" aria-haspopup="dialog">${TV_IC.s}${TV.g === 'time' && TV.s === 'smart' ? 'View options' : `${(TV_G.find(z => z[0] === TV.g) || [, ''])[1]} · ${TV.s === 'smart' ? 'smart' : (TV_S.find(z => z[0] === TV.s) || [, ''])[1].toLowerCase()}`}</button>${doneN ? `<button data-act="toggledone">${st.showDone ? I.eyeoff : I.eye}${st.showDone ? 'Hide' : 'Show'} ${doneN} done</button>` : ''}</div>`;
@@ -3386,7 +3407,7 @@ function calAgenda(k) {
   let h = `<div class="ag ag2"><div class="aghead"><div><h2>${k === td ? 'Today' : k === addDays(td, 1) ? 'Tomorrow' : DAYSL[sd.getDay()]}<span>${sd.getDate()} ${MONS[sd.getMonth()]}</span></h2><p>${[D.ms.length ? `${plural(D.ms.length, 'meeting')}, ${fmtMins(D.mm)}` : '', D.ts.length ? plural(D.ts.length, 'task') : '', `${fmtMins(D.free)} free`].filter(Boolean).join(' · ')}</p></div><button class="pill" data-act="addon" data-d="${k}">${I.plus}Add</button></div>`;
   if (k >= td && (D.ts.some(t => !t.time && !t.done) || smBring(k).length)) h = h.replace('<button class="pill" data-act="addon"', `<button class="pill ghost ag-pl" data-sm="dayplan" data-d="${k}" title="Plan this day">✨ Plan</button><button class="pill" data-act="addon"`);
   const chips = [...D.bd.map(x => `<span class="ch-d">${x.kind === 'anniversary' ? '💍' : x.kind === 'birthday' ? '🎂' : '📌'} ${esc(x.name)}</span>`), ...D.ad.map(m => `<span>${esc(m.t)}</span>`)];
-  if (chips.length) h += `<div class="agchips">${chips.join('')}</div>`; h += ckDayHtml(k);
+  if (chips.length) h += `<div class="agchips">${chips.join('')}</div>`; h += ckDayHtml(k); { const L = open().filter(t => t.dl === k && t.date !== k).sort(sortTasks); if (L.length) h += `<div class="grouph">${I.target} Deadline ${k === td ? 'today' : 'this day'}</div>` + rows(L, { showDate: true }); }
   if (items.length) {
     h += `<div class="agl">`; let prev = k >= td ? Math.max(w0, nowM) : null, nowShown = nowM < 0;
     const gap = (a, b) => b - a >= 30 && k >= td ? `<button class="agfree2" data-sm="fill" data-d="${k}" data-s="${a}" data-e="${b}" title="Fill this gap"><span>${fmtMins(b - a)} free</span><em>${I.plus}</em></button>` : '';
@@ -4583,7 +4604,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.37.0';
+const APPV = '6.38.0';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -5544,12 +5565,14 @@ function quickAdd(ctxOverride) {
   <div id="qaForm"><div class="qa-in"><label for="qaIn" class="sr">New task</label><textarea id="qaIn" rows="1" placeholder="Task name" enterkeyhint="done" autocomplete="off" autocapitalize="sentences" spellcheck="true" data-form-type="other">${ctx.tpl ? esc(ctx.tpl.title) : ''}</textarea>${('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) ? `<button type="button" class="iconbtn" id="qaMic" aria-label="Speak the task">${I.mic}</button>` : ''}</div>
   <div class="qa-wrap"><div class="qa-pick" id="qaPick" role="listbox" hidden></div></div>
   <label for="qaNote" class="sr">Notes</label><div class="qa-note qa-rich" id="qaNote" contenteditable="true" data-ph="Notes" role="textbox" aria-multiline="true" aria-label="Notes"></div><div class="ntool" id="qaNoteBar" style="display:none"></div>
-  <div class="chips" id="qaChips"></div><div class="qa-multi" id="qaMulti" hidden></div><div class="qa-quick" id="qaQuick"><button type="button" data-qd="0">Today</button><button type="button" data-qd="1">Tomorrow</button><button type="button" data-qd="w">This weekend</button><button type="button" data-qi="@"><b>@</b>Project</button><button type="button" data-qi="#"><b>#</b>Tag</button></div><div class="preview" id="qaPrev"></div><input type="date" id="qaD" class="qa-hid" tabindex="-1" aria-label="Pick date"><input type="time" id="qaT" class="qa-hid" tabindex="-1" aria-label="Pick time"></div>
+  <div class="chips" id="qaChips"></div><div class="qa-multi" id="qaMulti" hidden></div><div class="qa-quick" id="qaQuick"><span class="qa-dl"><button type="button" id="qaDlB">${I.target}<span>Deadline</span></button><button type="button" id="qaDlX" aria-label="Remove deadline" hidden>${I.x}</button></span><button type="button" data-qd="0">Today</button><button type="button" data-qd="1">Tomorrow</button><button type="button" data-qd="w">This weekend</button><button type="button" data-qi="@"><b>@</b>Project</button><button type="button" data-qi="#"><b>#</b>Tag</button></div><div class="preview" id="qaPrev"></div><input type="date" id="qaD" class="qa-hid" tabindex="-1" aria-label="Pick date"><input type="date" id="qaDl" class="qa-hid" tabindex="-1" aria-label="Pick deadline" min="${today()}"><input type="time" id="qaT" class="qa-hid" tabindex="-1" aria-label="Pick time"></div>
   ${ctx.tpl ? '' : `<button type="button" class="tplbtn" id="qaTplBtn" aria-expanded="false">${I.layers}Templates</button>${window.QM ? '' : ` <button type="button" class="tplbtn" id="qaCk">${I.done}Smart List</button>`}<div class="tplrow" id="qaTpl" hidden>${S.templates.map(t => `<button class="tplchip" data-tpl="${t.id}">${t.emoji} ${esc(t.name)}</button>`).join('')}<button class="tplchip" id="qaNewTpl" style="border-style:dashed;color:var(--muted)">${I.plus} New</button></div>`}
   `, ctx.quick ? () => window.close() : null, !!ctx.quick);
   const inp = $('#qaIn'), addB = $('#qaAdd');
   const ov = {};
-  const upd = () => { const v = inp.value.trim(); addB.disabled = !v; $('#qaExp').disabled = !v; if (!v || smMulti(v)) { $('#qaChips').innerHTML = ''; $('#qaPrev').innerHTML = ''; return; } { const g = grParse(v); if (g && g.length) { const gt = grTask(); $('#qaChips').innerHTML = ''; $('#qaPrev').innerHTML = `🛒 Adds <b>${esc(g.join(', '))}</b> to ${gt ? esc(gt.title) + ' list' : 'a new Grocery list (Saturdays)'}`; return; } } const r = parseTask(v); if (!r.projectId && !r.newProject && ctx.view === 'project' && proj(ctx.arg)) r.projectId = ctx.arg; if (ov.date) { r.date = ov.date; r.someday = false; if (r.repeat && r.repeat.type === 'monthly') r.repeat = { ...r.repeat, dom: pYmd(ov.date).getDate() }; } if (ov.time) { r.time = ov.time; if (!r.reminders.length) r.reminders = [0]; } r._edit = true; const nagOn = ov.nag ?? !!r.nag; $('#qaChips').innerHTML = chipsFor(r) + (r.reminders.length || r.time ? `<button type="button" class="chip nagt${nagOn ? ' on' : ''}" data-nagt aria-pressed="${nagOn}" title="Repeat the reminder every 10 minutes until you tick Done">${I.repeat}${nagOn ? 'Keep reminding: on' : 'Keep reminding'}</button>` : ''); { const nb = $('#qaChips [data-nagt]'); if (nb) { nb.onpointerdown = e => e.preventDefault(); nb.onclick = () => { ov.nag = !nagOn; upd(); }; } } $$('#qaChips [data-chip]').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { const el = $(b.dataset.chip === 'date' ? '#qaD' : '#qaT'); el.value = b.dataset.chip === 'date' ? (r.date || today()) : (r.time || ''); try { el.showPicker(); } catch (x) { el.focus(); el.click(); } }; }); $('#qaPrev').innerHTML = r.title ? `${r.meeting ? 'Meeting' : 'Task'}: <b>${esc(r.title)}</b>` : ''; };
+  const curDl = () => { if (ov.dl !== undefined) return ov.dl; const v = inp.value.trim(); return v && !ctx.tpl ? parseTask(v).dl || '' : ''; };
+  const updDl = () => { const d = curDl(), b = $('#qaDlB'); $('span', b).textContent = d ? dlWord(d).replace(/ · .*/, '') : 'Deadline'; b.classList.toggle('on', !!d); $('#qaDlX').hidden = !d; };
+  const upd = () => { const v = inp.value.trim(); updDl(); addB.disabled = !v; $('#qaExp').disabled = !v; if (!v || smMulti(v)) { $('#qaChips').innerHTML = ''; $('#qaPrev').innerHTML = ''; return; } { const g = grParse(v); if (g && g.length) { const gt = grTask(); $('#qaChips').innerHTML = ''; $('#qaPrev').innerHTML = `🛒 Adds <b>${esc(g.join(', '))}</b> to ${gt ? esc(gt.title) + ' list' : 'a new Grocery list (Saturdays)'}`; return; } } const r = parseTask(v); if (!r.projectId && !r.newProject && ctx.view === 'project' && proj(ctx.arg)) r.projectId = ctx.arg; if (ov.date) { r.date = ov.date; r.someday = false; if (r.repeat && r.repeat.type === 'monthly') r.repeat = { ...r.repeat, dom: pYmd(ov.date).getDate() }; } if (ov.time) { r.time = ov.time; if (!r.reminders.length) r.reminders = [0]; } r._edit = true; const nagOn = ov.nag ?? !!r.nag; $('#qaChips').innerHTML = chipsFor(r) + (r.reminders.length || r.time ? `<button type="button" class="chip nagt${nagOn ? ' on' : ''}" data-nagt aria-pressed="${nagOn}" title="Repeat the reminder every 10 minutes until you tick Done">${I.repeat}${nagOn ? 'Keep reminding: on' : 'Keep reminding'}</button>` : ''); { const nb = $('#qaChips [data-nagt]'); if (nb) { nb.onpointerdown = e => e.preventDefault(); nb.onclick = () => { ov.nag = !nagOn; upd(); }; } } $$('#qaChips [data-chip]').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => { const el = $(b.dataset.chip === 'date' ? '#qaD' : '#qaT'); el.value = b.dataset.chip === 'date' ? (r.date || today()) : (r.time || ''); try { el.showPicker(); } catch (x) { el.focus(); el.click(); } }; }); { const d = curDl(); $('#qaPrev').innerHTML = r.title ? `${r.meeting ? 'Meeting' : 'Task'}: <b>${esc(r.title)}</b>${d && r.date && r.date > d && !r.meeting ? '<br>⚠️ Planned after its deadline' : ''}` : ''; } };
   const fit = () => { inp.style.height = 'auto'; inp.style.height = inp.scrollHeight + 'px'; };
   inp.addEventListener('input', () => { fit(); upd(); }); upd(); fit();
   // Several tasks typed or pasted at once (one per line, or separated by commas): offer to add them separately
@@ -5560,11 +5583,15 @@ function quickAdd(ctxOverride) {
     $('#qaSplit').onclick = () => { const ids = []; L.forEach(x => { const t = addFromText(x, ctx); if (t && !t.meeting) { applyOv(t); ids.push(t.id); } }); save(); closeSheet(true); render(); toast(`Added ${plural(ids.length, 'task')}`, () => { S.tasks = S.tasks.filter(t => !ids.includes(t.id)); ids.forEach(id => Object.keys(S.plan).forEach(d => S.plan[d] = S.plan[d].filter(x => x !== id))); save(); render(); }); }; };
   inp.addEventListener('input', multi); multi();
   $('#qaD').onchange = e => { if (e.target.value) { ov.date = e.target.value; upd(); inp.focus(); } };
+  $('#qaDl').onchange = e => { ov.dl = e.target.value || ''; upd(); inp.focus(); };
+  { const b = $('#qaDlB'), x = $('#qaDlX'); [b, x].forEach(z => z.onpointerdown = e => e.preventDefault()); }
   $('#qaT').onchange = e => { if (e.target.value) { ov.time = e.target.value; upd(); inp.focus(); } };
   $$('#qaQuick button').forEach(b => { b.onpointerdown = e => e.preventDefault(); b.onclick = () => {
     if (b.dataset.qd) { const k = b.dataset.qd, on = b.classList.contains('on'); if (on) delete ov.date; else ov.date = k === 'w' ? nextWeekday(6, true) : addDays(today(), +k); $$('#qaQuick [data-qd]').forEach(x => x.classList.toggle('on', !on && x === b)); upd(); inp.focus(); return; }
+    if (b.id === 'qaDlX') { ov.dl = ''; $('#qaDl').value = ''; upd(); inp.focus(); return; }
+    if (b.id === 'qaDlB') { const el = $('#qaDl'); el.value = curDl(); try { el.showPicker(); } catch (x) { el.focus(); el.click(); } return; }
     const sym = b.dataset.qi, pos = inp.selectionStart ?? inp.value.length, pre = inp.value.slice(0, pos), add = (pre && !/\s$/.test(pre) ? ' ' : '') + sym; inp.value = pre + add + inp.value.slice(pos); const c = pos + add.length; inp.focus(); inp.setSelectionRange(c, c); fit(); upd(); scanPick(); }; });
-  const applyOv = t => { if (!t || t.meeting) return; if (ov.nag !== undefined) { t.nag = ov.nag ? 10 : null; save(); } if (ov.date) { t.date = ov.date; t.someday = false; if (t.repeat) { if (t.repeat.type === 'monthly') t.repeat.dom = pYmd(ov.date).getDate(); t.date = firstDate(t.repeat, ov.date); } } if (ov.time) { t.time = ov.time; t.firedKeys = []; if (!t.reminders.length) t.reminders = [0]; } if (ov.date || ov.time) save(); };
+  const applyOv = t => { if (!t || t.meeting) return; if (ov.nag !== undefined) { t.nag = ov.nag ? 10 : null; save(); } if (ov.dl !== undefined) { setDl(t, ov.dl); save(); } if (ov.date) { t.date = ov.date; t.someday = false; if (t.repeat) { if (t.repeat.type === 'monthly') t.repeat.dom = pYmd(ov.date).getDate(); t.date = firstDate(t.repeat, ov.date); } } if (ov.time) { t.time = ov.time; t.firedKeys = []; if (!t.reminders.length) t.reminders = [0]; } if (ov.date || ov.time) save(); };
   // # projects and @ tags: a picker pops up while you type
   const note = $('#qaNote'), pick = $('#qaPick'); let pk = { items: [], i: 0, start: -1 };
   wireEditor(note, $('#qaNoteBar'), () => { }); // same typing shortcuts as task notes: Tab bullets, "- " lists, "---" line
@@ -5614,12 +5641,12 @@ function quickAdd(ctxOverride) {
     const nv = noteVal(); if (nv && !res.meeting) { res.notes = (res.notes || '') + nv; res.nh = true; save(); }
     applyOv(res);
     if (res.meeting) { closeSheet(true); if (ctx.quick) { quickDone(); return; } render(); toast(`Meeting added, ${fmtClock(res.meeting.s)}`); return; }
-    if (res.reminders.length) askNotify();
+    if (res.reminders.length || res.dl) askNotify();
     render();
     if (ctx.tpl) { closeSheet(true); setTimeout(() => taskSheet(res.id), 220); return; }
     const where = res.someday ? 'Someday' : res.date === today() ? 'Today' : res.date ? fmtDate(res.date) : res.projectId ? proj(res.projectId).name : 'Inbox';
     if (ctx.quick) { closeSheet(true); quickDone(); return; }
-    closeSheet(true); if (res.repeat) setTimeout(() => toast(`Added · ${repeatLabel(res.repeat)}`, () => pickRepeat(res), 'Options'), 250); else toast(`Added to ${where}`);
+    closeSheet(true); if (res.repeat) setTimeout(() => toast(`Added · ${repeatLabel(res.repeat)}`, () => pickRepeat(res), 'Options'), 250); else toast(`Added to ${where}${res.dl ? ' · ' + dlWord(res.dl).replace(/ · .*/, '') : ''}`);
   };
   addB.onclick = submit;
   $('#qaExp').onclick = () => {
@@ -5686,6 +5713,7 @@ function renderPage(fresh) {
   const pg = $('#page'); const y = fresh ? 0 : pg.scrollTop; const p = proj(t.projectId); const w = whenLabel(t);
   const props = [];
   props.push(`<button class="prop${w && w.late ? ' late' : ''}${w ? '' : ' more'}" data-pp="when">${I.cal}${w ? esc(w.l) : 'Add date'}</button>`);
+  props.push(`<button class="prop${t.dl ? (!t.done && dayDiff(today(), t.dl) <= 1 ? ' late' : '') : ' more'}" data-pp="dl">${I.target}${t.dl ? esc(dlWord(t.dl)) : 'Add deadline'}</button>`);
   if (t.repeat) props.push(`<button class="prop" data-pp="repeat">${I.repeat}${esc(repeatLabel(t.repeat))}</button>`);
   if (t.reminders.length) props.push(`<button class="prop" data-pp="remind">${I.bell}${t.reminders.length === 1 ? remLabel(t.reminders[0]) : t.reminders.length + ' reminders'}</button>`);
   if (t.priority < 4) props.push(`<button class="prop p${t.priority}" data-pp="priority">${I.flag}P${t.priority}</button>`);
@@ -5719,7 +5747,7 @@ function renderPage(fresh) {
   $('#pImgB').onclick = pickImg; if ($('#pAddImg')) $('#pAddImg').onclick = pickImg;
   $$('[data-img]', pg).forEach(b => b.onclick = () => openViewer(t, b.dataset.img));
   $('#pMore').onclick = () => pageMenu(t);
-  $$('[data-pp]', pg).forEach(b => b.onclick = () => ({ when: pickWhen, repeat: pickRepeat, remind: pickRemind, priority: pickPriority, project: pickProject, tags: pickTags, dur: pickDur, more: pickMore })[b.dataset.pp](t));
+  $$('[data-pp]', pg).forEach(b => b.onclick = () => ({ when: pickWhen, dl: pickDeadline, repeat: pickRepeat, remind: pickRemind, priority: pickPriority, project: pickProject, tags: pickTags, dur: pickDur, more: pickMore })[b.dataset.pp](t));
   { const so = $('#pSubOpen'); if (so) so.onclick = e => { e.preventDefault(); $('#pSubs').hidden = false; so.remove(); setTimeout(() => $('#pClNew')?.focus(), 30); }; }
   const grWire = () => $$('[data-gradd]', pg).forEach(b => b.onclick = () => { grAppend(t, [b.dataset.gradd]); toast(`🛒 Added ${b.dataset.gradd}`); });
   wireEditor($('#pNotes'), $('.ntool', pg), html => { if (html !== t.notes) { t.notes = html; save(); const gb = $('.grbox', pg); if (gb) { const n = document.createElement('div'); n.innerHTML = grChips(t); if (n.firstChild) { gb.replaceWith(n.firstChild); grWire(); } } } });
@@ -6433,7 +6461,7 @@ function pushItems() {
       if (c.snoozeUntil) B.push({ at: c.snoozeUntil, k: 's' + c.id + '|z' + c.snoozeUntil, body: `Snoozed. Part of ${t.title}`, nags: true });
       const zc = c.snoozeUntil > now ? c.snoozeUntil : 0; run({ id: t.id, sub: c.id, title: c.t, ptitle: t.title, tag: 's' + c.id, p: t.priority, nagBody: `Still not done. Part of ${t.title}` }, zc ? B.filter(a => a.at >= zc || a.at < now - 6e4) : B); });
   });
-  try { [...rfPings(), ...ckPings()].forEach(x => { if (!(x.at >= lo && x.at <= hi && (x.p === 1 || !quietAt(x.at)))) return; out.push(x); }); } catch (e) { }
+  try { [...rfPings(), ...ckPings(), ...dlPings()].forEach(x => { if (!(x.at >= lo && x.at <= hi && (x.p === 1 || !quietAt(x.at)))) return; out.push(x); }); } catch (e) { }
   return out.sort((a, b) => a.at - b.at).slice(0, 250);
 }
 function pushQueueSoon() { if (!fbUser || lsG('dayline.psub') !== fbUser.uid) return; clearTimeout(pushQT); pushQT = setTimeout(pushQueueNow, 1500); }
@@ -6504,7 +6532,7 @@ function wire(view) {
       if (smMulti(v)) { const ids = smMultiAdd(v, route()); if (ids && ids.length) { ab.value = ''; pv.innerHTML = ''; askNotify(); render(); toast(`Added ${plural(ids.length, 'task')}`, smUndoAdd(ids)); return; } }
       const res = addFromText(v, route()); if (!res) { toast('Add a few words for the task name'); return; } if (res.meeting) { render(); toast(`Meeting added, ${fmtClock(res.meeting.s)}`); return; }
       ab.value = ''; pv.innerHTML = ''; if (res.reminders.length) askNotify(); render(); const n = $('#abIn'); if (n) { n.value = ''; n.focus(); } const np = $('#abPrev'); if (np) np.innerHTML = '';
-      const where = res.someday ? 'Someday' : res.date === today() ? 'Today' : res.date ? fmtDate(res.date) : res.projectId ? proj(res.projectId).name : 'Inbox'; if (res.repeat) toast(`Added · ${repeatLabel(res.repeat)}`, () => pickRepeat(res), 'Options'); else toast(`Added to ${where}`); }; } }
+      const where = res.someday ? 'Someday' : res.date === today() ? 'Today' : res.date ? fmtDate(res.date) : res.projectId ? proj(res.projectId).name : 'Inbox'; if (res.repeat) toast(`Added · ${repeatLabel(res.repeat)}`, () => pickRepeat(res), 'Options'); else toast(`Added to ${where}${res.dl ? ' · ' + dlWord(res.dl).replace(/ · .*/, '') : ''}`); }; } }
   if (view === 'focus') { const s = $('#tTask'); if (s) s.onchange = () => { S.timer.taskId = s.value; save(); }; }
   if (view === 'review') $$('[data-appmap]').forEach(el => el.onchange = () => { S.settings.appmap = { ...(S.settings.appmap || {}), [el.dataset.appmap]: el.value }; if (!el.value) delete S.settings.appmap[el.dataset.appmap]; save(); render(); });
   if (view === 'settings') { const qk = $('#qkKey'), qb = $('#qkBr'); if (qk) qk.onchange = () => { S.settings.qkey2 = qk.value; save(); render(); }; const qm = $('#qkMod'); if (qm) qm.onchange = () => { S.settings.qmod = qm.value; save(); render(); }; if (qb) qb.onchange = () => { S.settings.qbr = qb.value; save(); render(); }; }
@@ -6538,6 +6566,7 @@ function ctxMenu(x, y, id) {
   <button class="cxb" data-cm="pin">${I.pin}${t.pinned ? 'Unpin' : 'Pin to top'}</button>
   <div class="cxsub"><button class="cxb" data-cm="move">${I.folder}Move to<span class="cxa">${I.next}</span></button><div class="cxp">${projs.map(p => `<button class="cxb${t.projectId === p.id ? ' on' : ''}" data-mp="${p.id}">${p.emoji ? `<span class="cxe">${p.emoji}</span>` : I.folder}${esc(p.name)}</button>`).join('')}<button class="cxb${!t.projectId ? ' on' : ''}" data-mp="">${I.inbox}Inbox</button></div></div>
   <button class="cxb" data-cm="nag">${I.bell}${nagOf(t) ? 'Stop repeat reminders' : 'Keep reminding until done'}</button>
+  <button class="cxb" data-cm="dl">${I.target}Deadline<span class="cxa">${t.dl ? fmtShort(t.dl) : ''}</span></button>
   <button class="cxb" data-cm="tags">${I.tag}Tags<span class="cxa">${t.tags.length ? t.tags.map(x => '#' + esc(x)).join(' ') : ''}</span></button>
   <div class="cxs"></div>
   <button class="cxb" data-cm="focus">${I.timer}Start focus</button>
@@ -6560,6 +6589,7 @@ function ctxMenu(x, y, id) {
     else if (a === 'tags') { closeCtx(); pickTags(t); }
     else if (a === 'nag') { const on = !nagOf(t); t.nag = on ? 10 : 0; if (!on) { t.nagAt = 0; t.nagN = 0; } if (on && !t.reminders.length) { t.reminders = [0]; if (!t.date) setDate(t, today()); } done(on ? 'Will remind every 10 min until done' : 'Repeat reminders off'); }
     else if (a === 'focus') { closeCtx(); S.timer.taskId = t.id; resetTimer('work'); startTimer(); go('focus'); }
+    else if (a === 'dl') { closeCtx(); pickDeadline(t); }
     else if (a === 'dup') { const c = newTask({ ...JSON.parse(JSON.stringify(t)), id: uid(), done: false, doneAt: null, createdAt: Date.now(), pushed: 0, firedKeys: [], title: t.title + ' (copy)' }); delete c.orig; S.tasks.push(c); addPlan(c); done('Duplicated'); }
     else if (a === 'copy') { closeCtx(); try { navigator.clipboard.writeText(t.title); toast('Title copied'); } catch (e) { } }
     else if (a === 'del') { closeCtx(); deleteTask(t.id); }
@@ -7656,7 +7686,7 @@ function rfPings() {
 }
 function rfTick(now) {
   if (pushLive()) return; // the reminder service sends these, even when Dayline sleeps
-  [...rfPings(), ...ckPings()].forEach(x => { if (x.at <= now && now - x.at < 15 * 6e4 && !S.fired[x.k] && (x.p === 1 || !inQuiet())) { S.fired[x.k] = 1; save(); notify(x.title, x.body, x.tag, { url: x.url, reflect: 1 }, x.actions || [{ action: 'open', title: 'Open' }], x.k); } });
+  [...rfPings(), ...ckPings(), ...dlPings()].forEach(x => { if (x.at <= now && now - x.at < 15 * 6e4 && !S.fired[x.k] && (x.p === 1 || !inQuiet())) { S.fired[x.k] = 1; save(); notify(x.title, x.body, x.tag, { url: x.url, reflect: 1 }, x.actions || [{ action: 'open', title: 'Open' }], x.k); } });
 }
 
 /* ================= 6.0: Smart day. Plans with you, picks what is next, closes the day ================= */

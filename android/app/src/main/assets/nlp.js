@@ -37,6 +37,8 @@ function dateFrom(w) {
   if ((m = w.match(/^(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?$/))) return mkDate(+m[1], +m[2] - 1, m[3]);
   return null;
 }
+const getTask = id => S.tasks.find(t => t.id === id);
+const plStepDay = x => { const t = x.taskId && getTask(x.taskId), at = t && t.done && t.doneAt || x.d && x.at; return at ? ymd(new Date(at)) : ''; };
 function toHM(h, mi, ap, ctxEvening) {
   h = +h; mi = +(mi || 0); if (h > 23 || mi > 59) return null;
   if (ap) { ap = ap.toLowerCase(); if (h > 12 || h < 1) return null; if (h === 12) h = ap === 'pm' ? 12 : 0; else if (ap === 'pm') h += 12; }
@@ -90,6 +92,8 @@ function parseTask(input) {
   take('(?:nag|keep\\s+reminding|remind\\s+(?:till|until)\\s+done|until\\s+done)', () => { r.nag = 10; });
   // pin
   take('(?:pin|pinned)', m => { if (m.index === 0) return false; r.pinned = true; });
+  // deadline: the last day it can be finished, apart from the day you plan to do it
+  take('(?:dead\\s?line|last\\s+date)\\s*(?:(?:is|on|by|of)\\s+|[:=-]\\s*)?(' + DATEPAT + ')', m => { const d = dateFrom(m[2]); if (!d) return false; r.dl = d; }) || take('\\{\\s*(' + DATEPAT + ')\\s*\\}', m => { const d = dateFrom(m[2]); if (!d) return false; r.dl = d; });
   // reminders (up to 3)
   for (let i = 0; i < 3; i++) if (!take('remind(?:\\s+me)?\\s+(\\d+)\\s*(m|min|mins|minutes?|h|hr|hrs|hours?|d|days?)(?:\\s+(?:before|early|earlier|pehle))?', m => { const u = m[3][0].toLowerCase(); r.reminders.push(+m[2] * (u === 'h' ? 60 : u === 'd' ? 1440 : 1)); })) break;
   take('remind(?:\\s+me)?(?:\\s+on\\s+(?:the\\s+)?(?:day|time))', () => { r.reminders.push(0); });

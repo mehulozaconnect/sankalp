@@ -224,6 +224,7 @@ public class DayWidget extends AppWidgetProvider {
                 .put("subs", new JSONArray()).put("pinned", f.optBoolean("pinned")).put("done", false).put("doneAt", JSONObject.NULL).put("createdAt", now)
                 .put("pushed", 0).put("firedKeys", new JSONArray()).put("snoozeUntil", 0).put("imgs", new JSONArray()).put("nh", true).put("mt", now);
         if (f.optInt("nag", 0) > 0) t.put("nag", 10);
+        if (!f.isNull("dl") && !f.optString("dl").isEmpty()) t.put("dl", f.optString("dl")).put("dlAt", now);
         String name = Api.itemName(ctx, "task%3A" + id);
         writes.put(Api.write(name, t.toString(), "task"));
         Api.commit(ctx, writes);

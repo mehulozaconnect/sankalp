@@ -113,7 +113,8 @@ async function runTick() {
     for (const it of items) {
       sent[it.k] = now;
       if (it.ping) { // Reflect: evening check-in, morning intention, Sunday story, letters (no task behind it)
-        const to = it.ck ? allSubs : subs; // checklists: the Dayline phone app does not ring these, so the phone gets them here too
+        if (it.dl) { const t = await taskOf(uid, it.id); if (!t || t.done || t.dl !== it.dl) continue; } // deadline moved or task done
+        const to = it.ck || it.dl ? allSubs : subs; // checklists: the Dayline phone app does not ring these, so the phone gets them here too
         if (!to.length || (it.ck && !(await ckOpen(uid, it))) || !(await claim(uid, it.k))) continue;
         await sendAll(uid, to, { title: it.title, body: it.body, tag: it.tag || 'reflect', actions: Array.isArray(it.actions) ? it.actions : [], data: { reflect: 1, url: it.url || './#reflect', fn: FN }, pop: false });
         continue;

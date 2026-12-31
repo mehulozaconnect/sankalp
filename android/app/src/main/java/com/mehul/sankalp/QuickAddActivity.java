@@ -37,9 +37,10 @@ public class QuickAddActivity extends Activity {
     private WebView js;
     private EditText input;
     private TextView preview;
-    private LinearLayout dateRow, prioRow, projRow;
+    private LinearLayout dateRow, dlRow, prioRow, projRow;
     private JSONObject parsed = new JSONObject();
     private int pickDate = -1, pickPrio = 0; // -1 / 0: follow what was typed
+    private String pickDl = null; // null: follow what was typed, "": none
     private String pickProj = null, pickProjName = null;
     private boolean ready = false;
     private final Handler h = new Handler(Looper.getMainLooper());
@@ -137,6 +138,7 @@ public class QuickAddActivity extends Activity {
         root.addView(preview);
 
         dateRow = row(root, "WHEN");
+        dlRow = row(root, "DEADLINE (LAST DAY TO FINISH)");
         prioRow = row(root, "PRIORITY");
         projRow = row(root, "PROJECT");
 
@@ -204,6 +206,7 @@ public class QuickAddActivity extends Activity {
         else if (pickDate == 1) f.put("date", today(1)).put("someday", false);
         else if (pickDate == 2) f.put("date", JSONObject.NULL);
         else if (f.isNull("date") && !f.optBoolean("someday") && f.isNull("repeat")) f.put("date", today(0));
+        if (pickDl != null) f.put("dl", pickDl.isEmpty() ? JSONObject.NULL : pickDl);
         if (pickPrio > 0) f.put("priority", pickPrio);
         if (pickProj != null) f.put("projectId", pickProj.isEmpty() ? JSONObject.NULL : pickProj).put("newProject", JSONObject.NULL);
         return f;
@@ -248,6 +251,7 @@ public class QuickAddActivity extends Activity {
             b.append("   📅 ").append(f.optBoolean("someday") ? "Someday" : nice(d));
             String tm = f.isNull("time") ? "" : f.optString("time");
             if (!tm.isEmpty()) b.append("  ⏰ ").append(DayWidgetService.Rows.ampm(tm));
+            if (!f.isNull("dl") && !f.optString("dl").isEmpty()) b.append("  🎯 Deadline ").append(nice(f.optString("dl")));
             String rep = repeatText(f.optJSONObject("repeat"));
             if (rep != null) b.append("  🔁 ").append(rep);
             int pr = f.optInt("priority", 4); if (pr >= 1 && pr <= 3) b.append("  🚩 P").append(pr);
@@ -271,6 +275,20 @@ public class QuickAddActivity extends Activity {
             dateRow.addView(c);
         }
         if (!d.isEmpty() && !d.equals(today(0)) && !d.equals(today(1))) dateRow.addView(chip(nice(d), true, INK));
+        // deadline
+        dlRow.removeAllViews();
+        String dl = f.isNull("dl") ? "" : f.optString("dl");
+        String[] dn = { "None", "Today", "Tomorrow" }, dv = { "", today(0), today(1) };
+        for (int i = 0; i < 3; i++) {
+            final String val = dv[i];
+            TextView c = chip(dn[i], dl.equals(val), INK);
+            c.setOnClickListener(v -> { pickDl = val; paintRows(); });
+            dlRow.addView(c);
+        }
+        boolean other = !dl.isEmpty() && !dl.equals(dv[1]) && !dl.equals(dv[2]);
+        TextView pick = chip(other ? nice(dl) : "Pick a date", other, INK);
+        pick.setOnClickListener(v -> pickDeadline());
+        dlRow.addView(pick);
         // priority
         prioRow.removeAllViews();
         int pr = f.optInt("priority", 4);
@@ -296,6 +314,14 @@ public class QuickAddActivity extends Activity {
             c.setOnClickListener(v -> { pickProj = id; paintRows(); });
             projRow.addView(c);
         }
+    }
+
+    private void pickDeadline() {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        android.app.DatePickerDialog d = new android.app.DatePickerDialog(this, (v, y, m, day) -> { pickDl = String.format(Locale.US, "%04d-%02d-%02d", y, m + 1, day); paintRows(); },
+                c.get(java.util.Calendar.YEAR), c.get(java.util.Calendar.MONTH), c.get(java.util.Calendar.DAY_OF_MONTH));
+        d.getDatePicker().setMinDate(Sync.midnight(0));
+        d.show();
     }
 
     private void save() {
