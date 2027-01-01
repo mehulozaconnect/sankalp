@@ -1422,6 +1422,9 @@ html.isdark .notes img.doc,html.isdark .qa-rich img.doc,html.isdark .rv-notes im
 .sl-embed{margin-bottom:6px}
 .railshow{display:none}
 @media (min-width:1280px){body.railoff .rail{display:none}body.railoff:not(.oncal) .railshow{display:flex;position:fixed;top:14px;right:14px;z-index:30;width:40px;height:40px;border-radius:12px;align-items:center;justify-content:center;border:1px solid var(--line);background:var(--side);color:var(--ink);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.08)}.railshow svg{width:20px;height:20px}.railshow:hover{background:color-mix(in srgb,var(--accent) 12%,var(--side))}}
+.dc{margin:6px 16px 6px;border-radius:22px;overflow:hidden;color:#fff;background:linear-gradient(135deg,#B45309,#C2410C)}.dc.ph-mid{background:linear-gradient(135deg,#0369A1,#1D4ED8)}.dc.ph-eve{background:linear-gradient(135deg,#9D174D,#B4431A)}.dc.ph-pm{background:linear-gradient(135deg,#312E81,#6D28D9)}.dc-h{display:flex;align-items:center;gap:9px;padding:14px 16px 0}.dc-h i{font-style:normal;font-size:22px}.dc-h b{flex:1;font-size:18px}.dc-h span{font-size:13px;font-weight:700}.dc .rf-steps{margin:10px 16px 12px}.dc .rf-steps i.now{background:#fff;color:#111}.dc .rf-steps i.now+em{text-decoration:underline;text-underline-offset:3px}
+.dc-b{margin:0 5px 5px;padding:14px;border-radius:18px;background:var(--card,var(--bg));color:var(--ink)}.dc-b h2{margin:0 0 10px;font-size:17px}.dc-b .rf-ta{margin-top:10px;width:100%}.dc-b .btn{margin-top:10px;text-decoration:none}.dc-b .rf-chip{background:var(--surface);min-height:40px;text-align:left}.dc-nx{margin:0;color:var(--soft);font-size:15px;line-height:1.45}.dc-nx b{color:var(--ink)}.dc-r{display:flex;flex-wrap:wrap;gap:8px}.dc-f{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin:0 20px 6px;font-size:13.5px;font-weight:700;color:var(--soft)}.dc-f span{flex:1}.dc-call{min-height:38px;font-size:13.5px;font-weight:700;color:var(--soft)}
+.bz{display:flex;align-items:center;gap:12px;margin:6px 16px 10px;padding:12px 14px;border-radius:18px;background:var(--surface);border:1px solid var(--line)}.bz i{font-style:normal;font-size:20px}.bz span{flex:1;min-width:0}.bz b{display:block;font-size:15px}.bz small{display:block;font-size:13px;color:var(--soft);overflow-wrap:anywhere}
 .sm-pl1{display:flex;align-items:center;gap:4px;margin:4px 16px 10px;padding:4px;border-radius:16px;background:color-mix(in srgb,#F59E42 12%,var(--card,var(--bg)));border:1px solid color-mix(in srgb,#F59E42 30%,transparent)}
 .sm-pl1m{flex:1;display:flex;align-items:center;gap:10px;padding:8px 8px;background:none;border:0;color:var(--ink);text-align:left;cursor:pointer;min-width:0}.sm-pl1m>i{font-style:normal;font-size:18px}.sm-pl1m>span{flex:1;display:flex;flex-direction:column;min-width:0}.sm-pl1m b{font-size:14.5px;font-weight:800}.sm-pl1m small{font-size:12.5px;color:var(--muted);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sm-pl1m em{font-style:normal;color:#C2410C}.sm-pl1m>svg{width:18px;height:18px;color:var(--muted)}
 .sm-pl1x{width:36px;height:36px;border-radius:12px;border:0;background:none;color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer}.sm-pl1x svg{width:16px;height:16px}.sm-pl1x:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
@@ -3285,7 +3288,7 @@ function vToday() {
   const P = smPlan(td, true), [w0, w1] = workWin(), late = !!rec.started && P.over.length > 0;
   let h = topbar(`<button class="pill sm-askb" data-sm="ask" aria-label="Ask Dayline">✨ Ask</button>` + glowChip());
   h += `<div class="thead"><h1>Today<button type="button" class="tvbtn" data-act="tvmenu" aria-label="View options: group and sort" title="Group and sort">${TV_IC.o}</button></h1><span>${DAYS[d.getDay()]}, ${d.getDate()} ${MONS[d.getMonth()]}${bday.length ? ' · 🎂 ' + bday.map(x => esc(x.name)).join(', ') : ''}<br>${tot ? `${doneN} of ${tot} done` : 'Nothing planned'}${D.overdue.length ? ` · <b>${D.overdue.length} overdue</b>` : ''}${rec.started && D.openCount && !rec.wrap && nm < w1 ? ` · <em class="${late ? 'lt' : 'ok'}">${late ? 'running late' : 'on track'}</em>` : ''}</span></div>`;
-  h += bannersHtml();
+  h += bannersHtml(); h += dayCheck(); const dcOn = st.dayChk !== false && !busyNow() && dcSteps().some(x => !x[2]);
   if (st.gOn && !gValid() && !S.pcal) h += `<button class="gnote" data-act="gref">${I.gcal}Google Calendar paused. Tap to refresh.</button>`;
   // one smart card: plan in the morning, next up in the day, close in the evening
   let N = null;
@@ -3293,8 +3296,8 @@ function vToday() {
   else if (M.forced) h += `<button class="gnote td-back" data-act="tdpers"><span>💼 Work view, after hours</span><b>Back to personal ›</b></button>`;
   if (PERS) { }
   else if (rec.wrap) h += `<a class="gnote" href="#close" style="text-decoration:none;margin-bottom:8px">${I.moon}Day closed ✓ Tap to see tomorrow's top 3</a>`;
-  else if (nm >= w1 && tot) h += smCloseCard(D);
-  else if (!rec.started && nm < 14 * 60 && P.pool.length >= 2) h += smPlanCard(P);
+  else if (nm >= w1 && tot) h += dcOn && dcPhase() === 'nt' ? '' : smCloseCard(D);
+  else if (!rec.started && nm < 14 * 60 && P.pool.length >= 2 && !dcOn && !busyNow()) h += smPlanCard(P);
   else {
     if ((rec.started || nm >= 12 * 60) && P.over.length && !(rec.replanOff > now) && nm >= w0 && nm < w1 - 30) h += smReplanCard(P);
     N = smNext(); if (N) { h += smNextCard(N); const r0 = dayRec(td); if (!r0.nx || r0.nx.id !== N.t.id) { r0.nx = { id: N.t.id, at: now }; saveLocal(); } }
@@ -4586,6 +4589,8 @@ function settingsAll(arg) {
   <div class="setrow"><span class="l"><b>Morning plan</b><span>Summary of the day and a nudge to set your objective</span></span><input class="inp" type="time" data-set="morning" value="${st.morning}" style="width:130px"></div>
   <div class="setrow"><span class="l"><b>Work day ends</b><span>From this time Today offers to close the day</span></span><input class="inp" type="time" data-set="shutdown" value="${st.shutdown}" style="width:130px"></div>
   <div class="setrow"><span class="l"><b>Focus shield</b><span>While a focus session runs, only P1 reminders come through</span></span><button class="switch${st.shield ? ' on' : ''}" data-act="sw" data-k="shield" role="switch" aria-checked="${st.shield}" aria-label="Focus shield"></button></div>
+  <div class="setrow"><span class="l"><b>Silent in meetings</b><span>Nothing pops up during a calendar meeting. What was due comes together when it ends.</span></span><button type="button" class="switch${st.meetQuiet === false ? '' : ' on'}" data-act="mquiet" role="switch" aria-checked="${st.meetQuiet !== false}" aria-label="Silent in meetings"></button></div>
+  <div class="setrow"><span class="l"><b>Day check-ins on Today</b><span>Morning, midday, evening and night. Stays until done, no sound.</span></span><button type="button" class="switch${st.dayChk === false ? '' : ' on'}" data-act="dchk" role="switch" aria-checked="${st.dayChk !== false}" aria-label="Day check-ins"></button></div>
   <div class="setrow"><span class="l"><b>Quiet hours</b><span>No reminders between these times, except P1</span></span><button class="switch${st.quietOn ? ' on' : ''}" data-act="sw" data-k="quietOn" role="switch" aria-checked="${st.quietOn}" aria-label="Quiet hours"></button></div>
   ${st.quietOn ? `<div class="grid2" style="margin:10px 0"><input class="inp" type="time" data-set="quietStart" value="${st.quietStart}" aria-label="Quiet from"><input class="inp" type="time" data-set="quietEnd" value="${st.quietEnd}" aria-label="Quiet until"></div>` : ''}
   <div class="setrow"><span class="l"><b>Keep reminding until done (all tasks)</b><span>Off is best. Switch it on only for the tasks that need it: type "nag", tap Keep reminding in the add box, or right-click a task</span></span><select class="inp" data-set="nagDef" style="width:110px">${[0, 5, 10, 15, 30].map(v => `<option value="${v}"${st.nagDef == v ? ' selected' : ''}>${v ? 'Every ' + v + ' min' : 'Off'}</option>`).join('')}</select></div>
@@ -4604,7 +4609,7 @@ function settingsAll(arg) {
   return h;
 }
 /* Settings, grouped like a proper app: categories on the left (laptop) or a list you tap into (phone) */
-const APPV = '6.38.0';
+const APPV = '6.39.0';
 const SET_CATS = [
   ['account', 'Account', 'user', 'Sync, backup and your data'],
   ['notif', 'Notifications', 'bell', 'Reminders, quiet hours, check-ins'],
@@ -6323,7 +6328,7 @@ function entities() {
   const o = {}; S.tasks.forEach(t => o['task:' + t.id] = t); S.projects.forEach(p => o['project:' + p.id] = p); S.habits.forEach(h => o['habit:' + h.id] = h);
   S.focus.forEach(f => o['focus:' + f.id] = f); S.dates.forEach(d => o['date:' + d.id] = d); (S.goals || []).forEach(g => o['goal:' + g.id] = g); S.templates.forEach(t => o['tpl:' + t.id] = t); Object.values(S.meetLog).forEach(m => { if (m.src !== 'pcal') o['meet:' + m.id] = m; }); if (S.pcal) o['pcal:' + (S.pcal.id || 'all')] = S.pcal; o['meta:coach'] = coachBrief(); Object.keys(IMGS).forEach(id => o['img:' + id] = { id, data: IMGS[id] }); (S.logs || []).forEach(l => o['log:' + l.id] = l); Object.values(S.phone || {}).forEach(p => o['phone:' + p.id] = p); o['meta:cur'] = { c: S.cur || null }; o['meta:rv'] = { v: remSig() }; if (S.remAck) o['meta:ack'] = S.remAck;
   ckEntities(o); const st = S.settings; o['meta:days'] = S.days; if (S.water) o['meta:water'] = S.water; (S.trash || []).forEach(x => o['trash:' + x.id] = x); (S.filters || []).forEach(f => o['filter:' + f.id] = f); if (S.rw) o['meta:rw'] = S.rw; o['meta:plan'] = S.plan; if (S.learn) o['meta:learn'] = S.learn; if (S.sales) o['meta:sales'] = S.sales; if (S.funnel) o['meta:funnel'] = S.funnel; o['meta:hsec'] = S.habitSections; { const J = rf(); Object.values(J.days).forEach(e => o['jday:' + e.d] = e); const { days, ...jm } = J; o['meta:jr'] = jm; }
-  o['meta:prefs'] = { phoneOff: !!st.phoneOff, coach: coachSet(), appmap: st.appmap, nagDef: st.nagDef, workStart: st.workStart, checkin: st.checkin, catv: st.catv, aiModel: st.aiModel, aiPrivate: st.aiPrivate, logo: st.logo, darkStyle: st.darkStyle, gcid: st.gcid, theme: st.theme, mode: st.mode, accent: st.accent, font: st.font, pomo: st.pomo, brk: st.brk, morning: st.morning, shutdown: st.shutdown, meetBefore: st.meetBefore, quietOn: st.quietOn, quietStart: st.quietStart, quietEnd: st.quietEnd, shield: st.shield, showDone: st.showDone, todayGroup: st.todayGroup, tdv: st.tdv, grHist: st.grHist, fx: st.fx, popRem: st.popRem, inCard: st.inCard, srvPush: st.srvPush };
+  o['meta:prefs'] = { phoneOff: !!st.phoneOff, coach: coachSet(), appmap: st.appmap, nagDef: st.nagDef, workStart: st.workStart, checkin: st.checkin, catv: st.catv, aiModel: st.aiModel, aiPrivate: st.aiPrivate, logo: st.logo, darkStyle: st.darkStyle, gcid: st.gcid, theme: st.theme, mode: st.mode, accent: st.accent, font: st.font, pomo: st.pomo, brk: st.brk, morning: st.morning, shutdown: st.shutdown, meetBefore: st.meetBefore, quietOn: st.quietOn, quietStart: st.quietStart, quietEnd: st.quietEnd, shield: st.shield, showDone: st.showDone, todayGroup: st.todayGroup, tdv: st.tdv, grHist: st.grHist, fx: st.fx, popRem: st.popRem, inCard: st.inCard, srvPush: st.srvPush, meetQuiet: st.meetQuiet, dayChk: st.dayChk, pause: st.pause };
   return o;
 }
 // "Mark done" on a repeating task from the phone app card: tick it here so the next one is made, without opening Dayline on the phone
@@ -6438,7 +6443,7 @@ async function pushSetup(force) {
 }
 // Every task reminder in the next 36 hours, worked out the same way the app rings them (same keys, so a reminder never rings twice)
 function pushItems() {
-  const now = Date.now(), lo = now - 20 * 6e4, hi = now + 36 * 3600e3, st = S.settings, out = [];
+  const now = Date.now(), lo = now - 20 * 6e4, hi = now + 36 * 3600e3, st = S.settings, W = busyWins(); let out = []; const H = x => { const at = holdTo(x.at, W); return at === x.at ? x : { ...x, at, held: 1 }; };
   const quietAt = ms => { if (!st.quietOn) return false; const d = new Date(ms), hm = pad(d.getHours()) + ':' + pad(d.getMinutes()); return st.quietStart <= st.quietEnd ? (hm >= st.quietStart && hm < st.quietEnd) : (hm >= st.quietStart || hm < st.quietEnd); };
   S.tasks.forEach(t => {
     if (t.done || t.someday) return; const p = proj(t.projectId), nag = nagOf(t);
@@ -6446,7 +6451,7 @@ function pushItems() {
       list.sort((a, b) => a.at - b.at);
       list.forEach((a, i) => { const stop = list[i + 1] ? list[i + 1].at : Infinity; const tg = a.tag || who.tag; const its = [{ ...who, tag: tg, k: a.k, at: a.at, body: a.body }];
         if (a.nags && nag) for (let n = 1; n <= NAG_MAX; n++) { const at = a.at + n * nag * 6e4; if (at >= stop) break; its.push({ ...who, k: a.k + '|n' + n, at, body: who.nagBody }); }
-        its.forEach(x => { if (x.at >= lo && x.at <= hi && !(t.priority !== 1 && quietAt(x.at))) { const o = { ...x }; delete o.nagBody; out.push(o); } }); });
+        its.map(H).forEach(x => { if (x.at >= lo && x.at <= hi && !(t.priority !== 1 && quietAt(x.at))) { const o = { ...x }; delete o.nagBody; out.push(o); } }); });
     };
     const A = [];
     if (t.date && (t.reminders || []).length) { const base = t.time || '09:00'; const [h, m] = base.split(':').map(Number);
@@ -6461,13 +6466,16 @@ function pushItems() {
       if (c.snoozeUntil) B.push({ at: c.snoozeUntil, k: 's' + c.id + '|z' + c.snoozeUntil, body: `Snoozed. Part of ${t.title}`, nags: true });
       const zc = c.snoozeUntil > now ? c.snoozeUntil : 0; run({ id: t.id, sub: c.id, title: c.t, ptitle: t.title, tag: 's' + c.id, p: t.priority, nagBody: `Still not done. Part of ${t.title}` }, zc ? B.filter(a => a.at >= zc || a.at < now - 6e4) : B); });
   });
-  try { [...rfPings(), ...ckPings(), ...dlPings()].forEach(x => { if (!(x.at >= lo && x.at <= hi && (x.p === 1 || !quietAt(x.at)))) return; out.push(x); }); } catch (e) { }
+  try { [...rfPings(), ...ckPings(), ...dlPings()].map(H).forEach(x => { if (!(x.at >= lo && x.at <= hi && (x.p === 1 || !quietAt(x.at)))) return; out.push(x); }); } catch (e) { }
+  { const G = {}; out.filter(x => x.held).forEach(x => (G[x.at] ||= []).push(x)); out = out.filter(x => !x.held); // one message after a meeting, not ten
+    Object.entries(G).forEach(([at, l]) => { const seen = new Set(), L = l.filter(x => { const k = (x.sub || x.id || x.k) + (x.ping ? x.k : ''); if (seen.has(k)) return false; seen.add(k); return true; }); if (L.length === 1) { const o = { ...L[0] }; delete o.held; out.push(o); return; }
+      out.push({ k: 'hold|' + at, at: +at, ping: 1, tag: 'hold', url: './#today', title: `${L.length} reminders waited for you`, body: L.slice(0, 4).map(x => x.title).join(' · ') + (L.length > 4 ? ` +${L.length - 4} more` : ''), actions: [{ action: 'open', title: 'Open' }], hold: L.slice(0, 30).map(x => ({ k: x.k, id: x.id || null, sub: x.sub || null, title: x.title, ck: x.ck || null, dl: x.dl || null })) }); }); }
   return out.sort((a, b) => a.at - b.at).slice(0, 250);
 }
 function pushQueueSoon() { if (!fbUser || lsG('dayline.psub') !== fbUser.uid) return; clearTimeout(pushQT); pushQT = setTimeout(pushQueueNow, 1500); }
 async function pushQueueNow() {
   clearTimeout(pushQT); if (!fbUser || syncState !== 'on' || lsG('dayline.psub') !== fbUser.uid) return;
-  try { const items = S.settings.srvPush === false ? [] : pushItems(); const extra = { water: null, pop: S.settings.popRem !== false, card: S.settings.inCard !== false, native: !S.settings.phoneOff && Object.keys(S.phone || {}).length > 0 && !!S.remAck && S.remAck.v === remSig() };
+  try { const items = S.settings.srvPush === false ? [] : pushItems(); const extra = { mq: S.settings.meetQuiet !== false, pause: S.settings.pause || null, water: null, pop: S.settings.popRem !== false, card: S.settings.inCard !== false, native: !S.settings.phoneOff && Object.keys(S.phone || {}).length > 0 && !!S.remAck && S.remAck.v === remSig() };
     const h = JSON.stringify([items, extra]); if (h === pushHash) return; pushHash = h;
     await firebase.firestore().doc(`pushq/${fbUser.uid}`).set({ items, ...extra, u: Date.now(), by: devId() });
   } catch (e) { pushHash = ''; console.warn('reminder queue', e); lsS('dayline.perr', 'queue: ' + ((e && e.message) || e)); }
@@ -6783,6 +6791,7 @@ document.addEventListener('click', e => {
     wrapback: () => { const n = $('#wrapNote'); if (n) { const r = dayRec(today()); r.wrapDraft = { ...(r.wrapDraft || {}), note: n.value }; save(); } wrapStep = Math.max(0, wrapStep - 1); render(); scrollTo(0, 0); },
     incard: () => { S.settings.inCard = S.settings.inCard === false; save(); render(); },
     srvpush: () => { S.settings.srvPush = S.settings.srvPush === false; save(); pushHash = ''; if (S.settings.srvPush) pushSetup(true); else pushQueueNow(); render(); toast(S.settings.srvPush ? 'Reminders will ring even when Dayline is closed' : 'Reminders ring only while Dayline is awake'); },
+    mquiet: () => { S.settings.meetQuiet = S.settings.meetQuiet === false; save(); pushQueueNow(); render(); }, dchk: () => { S.settings.dayChk = S.settings.dayChk === false; save(); render(); },
     poprem: () => { S.settings.popRem = S.settings.popRem === false; save(); render(); toast(S.settings.popRem ? 'Reminders will pop up on screen' : 'Reminders go quietly to the notification list'); },
     clearerr: () => { try { localStorage.removeItem('dayline.err'); } catch (e) { } render(); },
     trashrestore: () => trashRestore(id), trashkill: () => { S.trash = trash().filter(x => x.id !== id); save(); render(); toast('Deleted for good'); },
@@ -6991,6 +7000,60 @@ function remSig() {
   let h = 5381; for (let i = 0; i < a.length; i++) h = ((h << 5) + h + a.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + '.' + a.length;
 }
 function inQuiet() { const st = S.settings; if (!st.quietOn) return false; const hm = nowHM(); return st.quietStart <= st.quietEnd ? (hm >= st.quietStart && hm < st.quietEnd) : (hm >= st.quietStart || hm < st.quietEnd); }
+/* Meetings and calls: nothing rings. What was due waits and comes together a minute after it ends */
+function busyWins() {
+  const L = [], td = today(), pz = S.settings.pause; if (S.settings.meetQuiet !== false) [addDays(td, -1), td, addDays(td, 1)].forEach(d => meetingsOn(d).forEach(m => { if (!m.dec && m.e > m.s && m.e - m.s <= 6 * 3600e3) L.push([m.s - 6e4, m.e, m.t || 'Meeting']); }));
+  if (pz && pz.b > pz.a) L.push([pz.a, pz.b, '']); L.sort((a, b) => a[0] - b[0]); const O = []; L.forEach(w => { const p = O[O.length - 1]; if (p && w[0] <= p[1] + 5 * 6e4) { if (w[1] > p[1]) { p[1] = w[1]; } if (!p[2]) p[2] = w[2]; } else O.push([...w]); }); return O;
+}
+const busyAt = (at, W) => (W || busyWins()).find(w => at >= w[0] && at < w[1]), busyNow = () => busyAt(Date.now()), holdTo = (at, W) => { const w = busyAt(at, W); return w ? w[1] + 6e4 : at; };
+function pauseSheet() {
+  const now = Date.now(); openSheet(sheetHead('Pause reminders', '', '') + `<p class="sub" style="margin:12px 0">For a call that is not in your calendar. Nothing pops up; what was due comes together afterwards.</p><div class="menu">${[[30, '30 minutes'], [60, '1 hour'], [120, '2 hours']].map(([m, l]) => `<button data-m="${m}">${I.bell}${l}<span>until ${fmtClock(now + m * 6e4)}</span></button>`).join('')}</div>`);
+  $$('#sheet .menu button').forEach(b => b.onclick = () => { closeSheet(true); S.settings.pause = { a: Date.now(), b: Date.now() + b.dataset.m * 6e4 }; save(); pushQueueNow(); render(); toast(`Paused until ${fmtClock(S.settings.pause.b)}`); });
+}
+function busyStrip() {
+  const w = busyNow(), pz = S.settings.pause, now = Date.now(); if (!w) return ''; const own = pz && pz.a <= now && pz.b > now, nx = meetingsOn(today()).find(m => m.s > now && !m.dec);
+  const mt = S.settings.meetQuiet !== false && meetingsOn(today()).some(m => !m.dec && m.s - 6e4 <= now && m.e > now);
+  return `<div class="bz"><i aria-hidden="true">🔕</i><span><b>${mt ? 'In a meeting' : 'Reminders paused'} until ${fmtClock(w[1])}</b><small>${nx && mt ? `Next: ${esc(nx.t)} at ${fmtClock(nx.s)}` : 'What is due waits till then'}</small></span>${own ? '<button type="button" class="pill" data-dc="resume">Resume</button>' : ''}</div>`;
+}
+/* The day in four short check-ins on Today. One step at a time; it stays until done and never makes a sound */
+const dcOpen = D => [...new Set([...((S.days[today()] || {}).top || []).map(getTask).filter(Boolean), ...D.overdue, ...D.day, ...D.evening])].filter(t => !t.done && !t.meeting);
+const DC = { am: ['🌅', 'Start your day', 'ph-am'], mid: ['☀️', 'Midday check', 'ph-mid'], pm: ['🌇', 'Evening check', 'ph-eve'], nt: ['🌙', 'Close your day', 'ph-pm'] }, dcPhase = () => { const h = new Date().getHours(); return h < 4 ? 'nt' : h < 12 ? 'am' : h < 17 ? 'mid' : h < 21 ? 'pm' : 'nt'; };
+function dcSteps() { // [key, short name, done]
+  const td = today(), J = rf(), e = J.days[td] || {}, y = J.days[addDays(td, -1)], d = S.days[td] || {}, c = d.chk || {}, D = todayData(), op = dcOpen(D), top = (d.top || []).filter(id => getTask(id)), ph = dcPhase();
+  const int = ['int', 'Intention', !!(e.int && e.int.t)], tp = ['top', 'Top 3', !!c.top || top.length >= 3 || (!op.length && !top.length)];
+  if (ph === 'am') return [['yest', 'Yesterday', !!(y && y.mood)], int, tp];
+  if (ph === 'mid') return [...(int[2] ? [] : [int]), ...(top.length || !op.length ? [] : [tp]), ['ok', 'On track', !!c.mid]];
+  if (ph === 'pm') return [['mood', 'How it went', !!e.mood], ...(e.int && e.int.t ? [['lived', 'Intention', e.int.lived != null]] : []), ['win', 'A win', !!c.win || !!(e.grat || [])[2]]];
+  return [...(e.mood || d.wrap ? [] : [['mood', 'How it went', false]]), ['tm', 'Tomorrow', !!((J.days[addDays(td, 1)] || {}).int || {}).t || !!c.tm], ['wrap', 'Close', !!d.wrap]];
+}
+function dayCheck() {
+  const bz = busyStrip(); if (bz) return bz; const call = `<button type="button" class="dc-call" data-dc="pause">🔕 I'm on a call</button>`; if (S.settings.dayChk === false) return `<div class="dc-f">${call}</div>`;
+  const ph = dcPhase(), P = DC[ph], L = dcSteps(), cur = L.find(x => !x[2]), td = today(); if (!cur) return `<div class="dc-f"><span>✓ ${P[1]} done</span>${call}</div>`;
+  const J = rf(), e = J.days[td] || {}, d = S.days[td] || {}, top = (d.top || []).filter(id => getTask(id)), D = todayData(), op = dcOpen(D), k = cur[0]; let q = '', b = '';
+  const ta = (id, ph2, act, l) => `<textarea class="inp rf-ta" id="${id}" rows="2" placeholder="${ph2}"></textarea><button type="button" class="btn acc" data-dc="${act}">${l}</button>`, mood = a => rfMoodRow(null).replace(/data-rf="mood"/g, `data-dc="${a}"`);
+  if (typeof rfLocked === 'function' && rfLocked() && !['top', 'ok', 'wrap'].includes(k)) { q = 'Reflect is locked'; b = '<a class="btn acc" href="#reflect">Unlock to continue</a>'; }
+  else if (k === 'yest') { q = 'How was yesterday?'; b = mood('yest'); }
+  else if (k === 'int') { q = ph === 'am' ? 'Today I intend to' : 'One thing for the rest of today'; b = rfIntIdeas().replace(/data-rf="intidea"/g, 'data-dc="idea"') + ta('dcInt', 'Or write your own', 'int', 'Set'); }
+  else if (k === 'top') { q = `Pick your top 3 · ${top.length}/3`; b = `<div class="rf-tl">${[...op].sort((a, z) => (top.includes(z.id) - top.includes(a.id)) || sortTasks(a, z)).slice(0, 6).map(t => `<button type="button" class="rf-tt${top.includes(t.id) ? ' on' : ''}" data-rf="rftop" data-id="${t.id}" aria-pressed="${top.includes(t.id)}"><i>${top.includes(t.id) ? '★' : '☆'}</i><span>${esc(t.title)}</span>${t.time ? `<small>${fmtTime(t.time)}</small>` : ''}</button>`).join('')}</div>${top.length ? `<button type="button" class="btn acc" data-dc="set" data-v="top">${top.length === 1 ? 'Just this one' : 'Just these two'}</button>` : ''}`; }
+  else if (k === 'ok') { const T3 = top.map(getTask), n = T3.filter(t => t.done).length, nx = T3.find(t => !t.done) || op.slice().sort(sortTasks)[0]; q = T3.length ? `${n} of your top ${T3.length} done` : `${plural(op.length, 'task')} left today`; b = `${nx ? `<p class="dc-nx">Next: <b>${esc(nx.title)}</b></p>` : ''}<div class="dc-r"><button type="button" class="btn acc" data-dc="set" data-v="mid">On track</button>${op.length > 1 ? '<button type="button" class="btn sec" data-dc="replan">Replan my day</button>' : ''}</div>`; }
+  else if (k === 'mood') { q = 'How did today go?'; b = mood('mood'); }
+  else if (k === 'lived') { q = 'Did you live your intention?'; b = `<p class="dc-nx">“${esc(e.int.t)}”</p><div class="dc-r">${[['true', 'Yes 🌱'], ['part', 'Partly'], ['false', 'Not today']].map(([v, l]) => `<button type="button" class="btn sec" data-dc="lived" data-v="${v}">${l}</button>`).join('')}</div>`; }
+  else if (k === 'win') { const W = D.doneToday.slice(0, 4); q = 'Your win today'; b = `${W.length ? `<div class="rf-chips rf-ideas">${W.map(t => `<button type="button" class="rf-chip" data-dc="winp">${esc(t.title)}</button>`).join('')}</div>` : ''}${ta('dcWin', W.length ? 'Or write one' : 'Something small counts', 'win', 'Save')}`; }
+  else if (k === 'tm') { q = 'Tomorrow I intend to'; b = ta('dcTm', 'One thing for tomorrow', 'tm', 'Save') + '<button type="button" class="btn sec" data-dc="set" data-v="tm" style="margin-left:8px">Decide tomorrow</button>'; }
+  else { q = op.length ? `${plural(op.length, 'task')} left. Move or finish them` : 'Everything is done'; b = '<a class="btn acc" href="#close">Close the day · 2 min</a>'; }
+  const i = L.indexOf(cur); return `<section class="dc ${P[2]}" aria-label="${P[1]}"><div class="dc-h"><i aria-hidden="true">${P[0]}</i><b>${P[1]}</b><span>${L.length > 1 ? `Step ${i + 1} of ${L.length}` : ''}</span></div><div class="rf-steps">${L.map((x, n) => `<i class="${x[2] ? 'ok' : x === cur ? 'now' : ''}">${x[2] ? '✓' : n + 1}</i><em>${x[1]}</em>`).join('')}</div><div class="dc-b"><h2>${q}</h2>${b}</div></section><div class="dc-f">${call}</div>`;
+}
+document.addEventListener('click', ev => {
+  const b = ev.target.closest?.('[data-dc]'); if (!b) return; ev.preventDefault(); const a = b.dataset.dc, v = b.dataset.v, td = today(), e = () => rfDay(td, true), done = m => { render(); if (!dcSteps().some(x => !x[2])) { toast({ am: 'Morning done. Have a good day ☀️', mid: 'Good. Carry on', pm: 'Evening done 🌇', nt: 'Day closed. Rest well 🌙' }[dcPhase()]); } else if (m) toast(m); }, mark = k => { const d = (S.days[td] ||= {}); (d.chk ||= {})[k] = 1; save(); };
+  if (a === 'pause') pauseSheet(); else if (a === 'resume') { S.settings.pause = { a: S.settings.pause.a, b: Date.now() }; save(); pushQueueNow(); render(); toast('Reminders are back on'); }
+  else if (a === 'yest') { const d = addDays(td, -1), x = rfDay(d, true); x.mood = +v; x.facts = rfFacts(d); x.saved = true; rfTouch(x); done(); } else if (a === 'mood') { const x = e(); x.mood = +v; x.facts = rfFacts(td); x.saved = true; rfTouch(x); done(); }
+  else if (a === 'idea' || a === 'int') { const t = a === 'idea' ? b.textContent.trim() : $('#dcInt').value.trim(); if (!t) { $('#dcInt').focus(); return; } const x = e(); x.int = { t, lived: null }; rfTouch(x); const i = $('#dcInt'); if (i) i.value = ''; done(); }
+  else if (a === 'lived') { const x = e(); x.int.lived = v === 'true' ? true : v === 'false' ? false : 'part'; rfTouch(x); done(); }
+  else if (a === 'win' || a === 'winp') { const t = a === 'winp' ? b.textContent.trim() : $('#dcWin').value.trim(); if (!t) { $('#dcWin').focus(); return; } const x = e(); x.grat[2] = t; for (let i = 0; i < 2; i++) x.grat[i] ||= ''; rfTouch(x); mark('win'); done(); }
+  else if (a === 'tm') { const t = $('#dcTm').value.trim(); if (!t) { $('#dcTm').focus(); return; } const x = rfDay(addDays(td, 1), true); x.int = { t, lived: null }; rfTouch(x); done(); }
+  else if (a === 'set') { mark(v); done(); } else if (a === 'replan') { mark('mid'); render(); smPlanSheet('replan'); }
+});
+let dcSig = ''; setInterval(() => { const g = dcPhase() + (busyNow() ? 1 : 0); if (dcSig && g !== dcSig && route().view === 'today' && !$('#sheet').classList.contains('on') && !/INPUT|TEXTAREA/.test((document.activeElement || {}).tagName || '')) renderMainOnly(); dcSig = g; }, 30000);
 const shielded = () => S.settings.shield && S.timer.running && S.timer.mode === 'work';
 /* Only one open Dayline window sends reminders, so you never get the same one twice */
 let remLeader = !(navigator.locks && navigator.locks.request);
@@ -6999,11 +7062,11 @@ function tick() {
   sweepSoon(); if (!remLeader) return;
   try { waterTick(Date.now()); } catch (e) { }
   try { rfTick(Date.now()); } catch (e) { }
-  const now = Date.now(), td = today(), hm = nowHM(); let changed = false; const quiet = inQuiet(), shield = shielded(); let missed = 0; const srv = pushLive(); if (srv) pushCardTick();
+  const now = Date.now(), td = today(), hm = nowHM(); let changed = false; const meetQ = !!busyNow(), quiet = inQuiet() || meetQ, shield = shielded(); let missed = 0; const srv = pushLive(); if (srv) pushCardTick();
   // on an Android phone with the Dayline phone app, the phone app alone rings, so the web app stays quiet (no double alerts)
   const nativeRem = (phoneLinked() && Object.keys(S.phone || {}).length && S.remAck && S.remAck.v === remSig()) || (/Android/i.test(navigator.userAgent) && !S.settings.phoneOff && Object.keys(S.phone || {}).length > 0);
   S.tasks.forEach(t => {
-    if (t.done || nativeRem) return; const hold = (quiet || shield) && t.priority !== 1;
+    if (t.done || nativeRem) return; const hold = meetQ || ((quiet || shield) && t.priority !== 1);
     const nag = nagOf(t);
     // Moved to later (or no date any more): stop "still not done" and old snoozes for it
     { const due = t.date && !t.someday ? pYmd(t.date).getTime() + hm2m(t.time || '09:00') * 6e4 : Infinity; if (due > now + 6e4 && (t.nagAt || t.snoozeUntil)) { t.nagAt = 0; t.nagN = 0; t.snoozeUntil = 0; changed = true; } }
@@ -7031,10 +7094,11 @@ function tick() {
       notify(t.title, (late ? 'Missed reminder. ' : '') + when + (p ? `. ${p.name}` : ''), 't' + t.id + mins, { id: t.id }, true, 't' + t.id + key);
     });
   });
-  if (missed) notify(missed === 1 ? '1 missed reminder' : `${missed} missed reminders`, 'While Dayline was closed. Tap to see Today.', 'missed', { url: './#today' });
+  if (missed) notify(missed === 1 ? '1 reminder waited for you' : `${missed} reminders waited for you`, 'They waited while you were busy or Dayline was closed. Tap to see Today.', 'missed', { url: './#today' });
   const cs = coachSet(); const phoneDoes = phoneLinked() && Object.keys(S.phone || {}).length;
   if (cs.p1 && !phoneDoes && hm >= cs.p1At && hm < S.settings.shutdown && !quiet && !S.fired['p1' + td]) { const p1 = [...todayData().overdue, ...todayData().day].filter(t => t.priority === 1).sort(sortTasks)[0]; if (p1) { S.fired['p1' + td] = 1; changed = true; notify('P1 still open', `${p1.title}. Start a 25-minute focus on it now?`, 'p1', { url: './?focus=' + p1.id, id: p1.id }, (Notification.maxActions || 2) >= 3 ? [{ action: 'focus', title: 'Start focus' }, { action: 's30', title: 'Snooze 30 min' }, { action: 'done', title: 'Done' }] : [{ action: 's30', title: 'Snooze 30 min' }, { action: 'done', title: 'Done' }]); } }
-  if (!quiet) meetingsOn(td).forEach(m => { const k = 'me' + m.id + m.s; if (m.e <= now && now - m.e < 10 * 6e4 && !S.fired[k]) { S.fired[k] = 1; changed = true; const nx = [...todayData().overdue, ...todayData().day].sort(sortTasks)[0]; if (nx) notify('Meeting done', `Next: ${nx.title}${nx.duration ? ' (' + fmtMins(nx.duration) + ')' : ''}`, k, { id: nx.id }, true); } });
+  if (missed) meetingsOn(td).forEach(m => { if (m.e <= now && now - m.e < 10 * 6e4) S.fired['me' + m.id + m.s] = 1; });
+  if (!quiet && !(srv && pushItems().some(x => x.hold && Math.abs(x.at - now) < 5 * 6e4))) meetingsOn(td).forEach(m => { const k = 'me' + m.id + m.s; if (m.e <= now && now - m.e < 10 * 6e4 && !S.fired[k]) { S.fired[k] = 1; changed = true; const nx = [...todayData().overdue, ...todayData().day].sort(sortTasks)[0]; if (nx) notify('Meeting done', `Next: ${nx.title}${nx.duration ? ' (' + fmtMins(nx.duration) + ')' : ''}`, k, { id: nx.id }, true); } });
   if (cs.week && !phoneDoes && new Date().getDay() === 0 && hm >= '19:00' && hm < '22:00' && !quiet && !S.fired['wk' + td]) { S.fired['wk' + td] = 1; changed = true; const A = analyse(addDays(td, -6), td); notify('Your week', `${plural(A.done.length, 'task')} done, ${fmtMins(A.prod)} productive, ${fmtMins(A.waste)} wasted. Tap for your weekly review.`, 'week', { url: './#review/week' }); }
   const ci = +S.settings.checkin;
   if (ci && !quiet && !shield) {
@@ -7045,7 +7109,7 @@ function tick() {
         const busy = meetingsOn(td).some(m => m.s <= now && m.e > now) || S.timer.running;
         const lastEnd = Math.max(0, ...(S.logs || []).filter(l => ymd(new Date(l.e)) === td).map(l => l.e));
         const slot = 'ci' + td + Math.floor(nm / ci);
-        if (!busy && now - lastEnd > ci * 6e4 && !S.fired[slot]) { S.fired[slot] = 1; changed = true; notify(`What did you do in the last ${ci < 60 ? ci + ' minutes' : ci === 60 ? 'hour' : ci / 60 + ' hours'}?`, 'Two taps to log it. Builds your day review.', 'checkin', { url: './#review/log' }); }
+        if (!busy && !meetingsOn(td).some(m => !m.dec && m.e <= now && now - m.e < 15 * 6e4) && now - lastEnd > ci * 6e4 && !S.fired[slot]) { S.fired[slot] = 1; changed = true; notify(`What did you do in the last ${ci < 60 ? ci + ' minutes' : ci === 60 ? 'hour' : ci / 60 + ' hours'}?`, 'Two taps to log it. Builds your day review.', 'checkin', { url: './#review/log' }); }
       }
     }
   }
@@ -7053,7 +7117,7 @@ function tick() {
   if (mb && !quiet && !(phoneDoes && S.pcal)) meetingsOn(td).forEach(m => { const k = 'm' + m.id + m.s; if (!S.fired[k] && now >= m.s - mb * 6e4 && now < m.s + 5 * 6e4) { S.fired[k] = 1; changed = true; notify(m.t, `Starts at ${fmtClock(m.s)}`, k, { url: m.join || '' }); } });
   const wd = new Date().getDay();
   if (!quiet && !shield) S.habits.forEach(x => { if (!x.time || !x.days.includes(wd) || x.log[td] != null) return; const k = 'h' + x.id + td; if (!S.fired[k] && hm >= x.time) { S.fired[k] = 1; changed = true; notify(`${x.emoji} ${x.name}`, `Streak: ${habitStreak(x)} days. Tap Habits to check in.`, k); } });
-  if (!nativeRem) S.dates.forEach(x => { const occ = occOf(x); (x.remind || []).forEach(dd => { const day = addDays(occ, -dd); const k = 'd' + x.id + day; if (day === td && hm >= (x.time || '09:00') && !S.fired[k]) { S.fired[k] = 1; changed = true; const i = dateInfo(x); notify(`${i.emoji} ${x.name}`, dd === 0 ? `${cap(i.what)} today` : `${cap(i.what)} ${dd === 1 ? 'tomorrow' : 'in ' + dd + ' days'}, ${fmtShort(occ)}`, k); } }); });
+  if (!nativeRem && !meetQ) S.dates.forEach(x => { const occ = occOf(x); (x.remind || []).forEach(dd => { const day = addDays(occ, -dd); const k = 'd' + x.id + day; if (day === td && hm >= (x.time || '09:00') && !S.fired[k]) { S.fired[k] = 1; changed = true; const i = dateInfo(x); notify(`${i.emoji} ${x.name}`, dd === 0 ? `${cap(i.what)} today` : `${cap(i.what)} ${dd === 1 ? 'tomorrow' : 'in ' + dd + ' days'}, ${fmtShort(occ)}`, k); } }); });
   if (S.settings.lastSummary !== td && hm >= S.settings.morning && hm < '12:00' && !quiet && cs.morn && !phoneDoes) {
     S.settings.lastSummary = td; changed = true; const D = todayData(); const mm = meetingsOn(td).filter(m => m.e > now);
     // Only what is due today: your top 3 first, then a P1 due today, then the first timed task. Overdue is counted, never suggested.
@@ -7255,7 +7319,7 @@ function rfToday() {
   { const t = pYmd(td), last = new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate(), mk = td.slice(0, 7); if (t.getDate() >= last - 2 && J.cfg.asked !== mk && Object.keys(J.days).length >= 5) h += `<section class="rf-card"><b>🗓 Quick check for next month</b><span>Your check-in nudge comes at ${fmtTime(J.cfg.eve || '21:30')}. Still the right time?</span><div class="rf-row" style="margin-top:10px">${['20:30', '21:00', '21:30', '22:00'].map(x => `<button type="button" class="rf-chip${(J.cfg.eve || '21:30') === x ? ' on' : ''}" data-rf="evepick" data-v="${x}">${fmtTime(x)}</button>`).join('')}<button type="button" class="rf-chip" data-rf="evepick" data-v="keep">Keep it</button></div></section>`; }
   // One clear flow by time of day: morning = close yesterday + plan, midday = stay on track, evening = close today + set up tomorrow
   const int = e?.int || {}, ph = hr < 12 ? 'am' : hr < 17 ? 'mid' : 'pm';
-  const TD = todayData(), openT = [...TD.overdue, ...TD.day, ...TD.evening].filter(t => !t.done && !t.meeting);
+  const TD = todayData(), openT = dcOpen(TD);
   const top = ((S.days[td] || {}).top || []).filter(id => getTask(id));
   const doneT = S.tasks.filter(t => t.done && t.doneAt && ymd(new Date(t.doneAt)) === td && !t.meeting);
   const y = J.days[addDays(td, -1)];
@@ -7686,7 +7750,7 @@ function rfPings() {
 }
 function rfTick(now) {
   if (pushLive()) return; // the reminder service sends these, even when Dayline sleeps
-  [...rfPings(), ...ckPings(), ...dlPings()].forEach(x => { if (x.at <= now && now - x.at < 15 * 6e4 && !S.fired[x.k] && (x.p === 1 || !inQuiet())) { S.fired[x.k] = 1; save(); notify(x.title, x.body, x.tag, { url: x.url, reflect: 1 }, x.actions || [{ action: 'open', title: 'Open' }], x.k); } });
+  if (busyNow()) return; [...rfPings(), ...ckPings(), ...dlPings()].map(x => ({ ...x, at: holdTo(x.at) })).forEach(x => { if (x.at <= now && now - x.at < 15 * 6e4 && !S.fired[x.k] && (x.p === 1 || !inQuiet())) { S.fired[x.k] = 1; save(); notify(x.title, x.body, x.tag, { url: x.url, reflect: 1 }, x.actions || [{ action: 'open', title: 'Open' }], x.k); } });
 }
 
 /* ================= 6.0: Smart day. Plans with you, picks what is next, closes the day ================= */

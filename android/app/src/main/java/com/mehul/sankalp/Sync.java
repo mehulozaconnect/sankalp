@@ -62,7 +62,8 @@ final class Sync {
             e.putString("prefsJson", prefs.toString());
             e.putBoolean("quietOn", prefs.optBoolean("quietOn", false)).putString("quietStart", prefs.optString("quietStart", "22:00")).putString("quietEnd", prefs.optString("quietEnd", "07:30"))
              .putString("workStart", prefs.optString("workStart", "09:30")).putString("shutdown", prefs.optString("shutdown", "19:00")).putString("morning", prefs.optString("morning", "08:30"))
-             .putInt("meetBefore", prefs.optInt("meetBefore", 10))
+             .putInt("meetBefore", prefs.optInt("meetBefore", 10)).putBoolean("meetQuiet", prefs.optBoolean("meetQuiet", true))
+             .putLong("pauseA", prefs.optJSONObject("pause") == null ? 0 : prefs.optJSONObject("pause").optLong("a")).putLong("pauseB", prefs.optJSONObject("pause") == null ? 0 : prefs.optJSONObject("pause").optLong("b"))
              .putString("coach", prefs.optJSONObject("coach") == null ? "{}" : prefs.optJSONObject("coach").toString())
              .putString("appmap", prefs.optJSONObject("appmap") == null ? "{}" : prefs.optJSONObject("appmap").toString());
         }

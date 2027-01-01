@@ -64,7 +64,7 @@ final class Coach {
         Calendar cal = Calendar.getInstance();
         boolean workday = cal.get(Calendar.DAY_OF_WEEK) != Calendar.SUNDAY;
         boolean work = workday && now.compareTo(ws) >= 0 && now.compareTo(we) < 0;
-        if (Alarms.quiet(ctx)) return;
+        if (Alarms.quiet(ctx) || Alarms.busyUntil(ctx) > 0) return;
         SharedPreferences.Editor e = p.edit();
         try {
             // 1. Live nudge: one distracting app used without a break.

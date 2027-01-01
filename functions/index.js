@@ -31,6 +31,15 @@ async function taskOf(uid, id) {
   try { const t = JSON.parse(v.d); t.__u = v.u || 0; return t; } catch (e) { return null; }
 }
 
+// Is a calendar meeting (or a pause) on right now? Read fresh, so a meeting added while Dayline was closed counts too. Returns when it ends, or 0
+async function busyEnd(uid, q, now) {
+  let end = q.pause && q.pause.a <= now && q.pause.b > now ? q.pause.b : 0; if (q.mq === false || q.mq === undefined) return end;
+  try { const s = await db.doc(`users/${uid}/items/${ekey('pcal:all')}`).get(); const v = s.exists ? s.data() : null; if (!v || v.x || !v.d) return end;
+    const W = (JSON.parse(v.d).ev || []).filter(e => !e[4] && e[7] !== 2 && !/holiday|birthday|contacts/i.test(e[5] || '') && e[3] > e[2] && e[3] - e[2] <= 6 * 3600e3).map(e => [e[2] - 6e4, e[3]]).sort((a, b) => a[0] - b[0]);
+    W.forEach(([a, b]) => { if ((a <= now || (end && a <= end + 5 * 6e4)) && b > now && b > end) end = b; });
+  } catch (e) { } return end;
+}
+
 async function claim(uid, ck) {
   const ref = db.doc(`users/${uid}/items/${ekey('claim:' + ck)}`);
   try {
@@ -105,13 +114,21 @@ async function runTick() {
         await sendAll(uid, wsubs, { title: nd.title, body: nd.body, tag: 'water', actions: waterActions(+q.water.cup || 250), data: { water: 1, fn: FN }, pop: false }); }
       if (JSON.stringify(ws) !== JSON.stringify(st.ws || {})) await stRef.set({ ws }, { merge: true });
     }
-    const items = [...(q.items || []), ...extra].filter(it => it && it.k && it.at <= now + 15e3 && now - it.at < WINDOW && !sent[it.k]);
+    const held = (st.held || []).filter(h => now - h.at < WINDOW && !sent[h.k]), hk = new Set(held.map(h => h.k));
+    let items = [...(q.items || []).filter(it => it && !hk.has(it.k)), ...extra.filter(it => !hk.has(it.k)), ...held].filter(it => it && it.k && it.at <= now + 15e3 && now - it.at < WINDOW && !sent[it.k]);
     if (!items.length) { if (Object.keys(sent).length > 300 || acts.length !== (st.acts || []).length) await stRef.set({ sent: prune(sent, now), acts }, { merge: true }); continue; }
+    { const end = await busyEnd(uid, q, now); if (end) { const add = items.map(it => ({ ...it, at: end + 6e4 })), ks = new Set(add.map(x => x.k)); await stRef.set({ acts, held: [...held.filter(h => !ks.has(h.k)), ...add].slice(-60) }, { merge: true }); continue; } }
     // The Dayline phone app (full-screen card) already rings the phone and watch: then send only to the laptop
     const allSubs = (await db.collection(`pushq/${uid}/subs`).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(s => s.sub && s.sub.endpoint);
     const subs = allSubs.filter(s => !(q.native && s.phone));
     for (const it of items) {
-      sent[it.k] = now;
+      if (sent[it.k]) continue; sent[it.k] = now;
+      if (it.hold) { // everything that waited for the meeting to end: only what is still open
+        const L = []; for (const x of it.hold) { if (sent[x.k]) continue; if (x.id) { const t = await taskOf(uid, x.id); if (!t || t.done || (x.dl && t.dl !== x.dl)) continue; if (x.sub) { const c = (t.subs || []).find(z => z.id === x.sub); if (!c || c.d) continue; } } sent[x.k] = now; L.push(x); }
+        const to = L.some(x => x.ck || x.dl) ? allSubs : subs; if (!L.length || !to.length || !(await claim(uid, it.k))) continue;
+        await sendAll(uid, to, { title: L.length === 1 ? L[0].title : `${L.length} reminders waited for you`, body: L.length === 1 ? 'Waited until you were free' : L.slice(0, 4).map(x => x.title).join(' · ') + (L.length > 4 ? ` +${L.length - 4} more` : ''), tag: 'hold', actions: it.actions || [], data: { reflect: 1, url: './#today', fn: FN }, pop: false });
+        continue;
+      }
       if (it.ping) { // Reflect: evening check-in, morning intention, Sunday story, letters (no task behind it)
         if (it.dl) { const t = await taskOf(uid, it.id); if (!t || t.done || t.dl !== it.dl) continue; } // deadline moved or task done
         const to = it.ck || it.dl ? allSubs : subs; // checklists: the Dayline phone app does not ring these, so the phone gets them here too
@@ -127,7 +144,7 @@ async function runTick() {
       if (!(await claim(uid, it.k))) continue;
       await sendAll(uid, subs, { title: it.title, body: it.body, tag: it.tag, data: { id: it.id, sub: it.sub || undefined, k: it.k, title: it.title, ptitle: it.ptitle || '', fn: FN }, pop: q.pop !== false, card: q.card !== false });
     }
-    await stRef.set({ sent: prune(sent, now), acts }, { merge: true });
+    await stRef.set({ sent: prune(sent, now), acts, held: held.filter(h => !sent[h.k]) }, { merge: true });
   }
 }
 

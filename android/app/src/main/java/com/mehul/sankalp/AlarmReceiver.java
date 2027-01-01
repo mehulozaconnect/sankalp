@@ -54,6 +54,8 @@ public class AlarmReceiver extends BroadcastReceiver {
                 JSONObject a = new JSONObject(raw);
                 if (a.optBoolean("test")) { Alarms.show(ctx, a); return; }
                 if (a.optBoolean("hush")) { Alarms.hush(ctx, a); return; }
+                long busy = Alarms.busyUntil(ctx);
+                if (busy > 0) { if (!a.optBoolean("meet") || a.optBoolean("date")) Alarms.hold(ctx, a, busy); return; }
                 if (a.optBoolean("meet")) { if (a.optBoolean("date") || !Alarms.quiet(ctx)) Alarms.showMeet(ctx, a); return; }
                 boolean open = true;
                 try {

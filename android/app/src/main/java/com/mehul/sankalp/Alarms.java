@@ -382,6 +382,38 @@ final class Alarms {
         } catch (Exception ignored) { }
     }
 
+    /** In a calendar meeting, a phone or video call, or paused in Dayline: when to try again (ms), or 0 when free. */
+    static long busyUntil(Context ctx) {
+        android.content.SharedPreferences p = Api.p(ctx);
+        long now = System.currentTimeMillis(), end = 0;
+        if (p.getLong("pauseA", 0) <= now && p.getLong("pauseB", 0) > now) end = p.getLong("pauseB", 0);
+        if (!p.getBoolean("meetQuiet", true)) return end;
+        try {
+            JSONArray ev = new JSONObject(p.getString("pcal", "{}")).optJSONArray("ev");
+            for (int pass = 0; ev != null && pass < 4; pass++) for (int i = 0; i < ev.length(); i++) {
+                JSONArray x = ev.getJSONArray(i);
+                if (x.optBoolean(4) || x.optInt(7, 0) == 2 || x.optString(5, "").toLowerCase().matches(".*(holiday|birthday|contacts).*")) continue;
+                long s = x.getLong(2) - 60000L, e = x.getLong(3);
+                if (e - s > 6 * 3600000L + 60000L || e <= now || e <= end) continue;
+                if (s <= now || (end > 0 && s <= end + 300000L)) end = e;
+            }
+        } catch (Exception ignored) { }
+        if (end > 0) return end + 60000L;
+        try {
+            int m = ((android.media.AudioManager) ctx.getSystemService(Context.AUDIO_SERVICE)).getMode();
+            if (m == android.media.AudioManager.MODE_IN_CALL || m == android.media.AudioManager.MODE_IN_COMMUNICATION) return now + 180000L;
+        } catch (Exception ignored) { }
+        return 0;
+    }
+
+    /** Ring this one later, without changing what it is (kept apart from the planned alarms, so a sync does not cancel it). */
+    static void hold(Context ctx, JSONObject a, long at) {
+        AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
+        PendingIntent pi = alarmPi(ctx, a.optString("id") + "|hold", a.toString());
+        if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        else am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+    }
+
     static boolean quiet(Context ctx) {
         android.content.SharedPreferences p = Api.p(ctx);
         if (!p.getBoolean("quietOn", false)) return false;
