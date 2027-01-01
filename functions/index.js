@@ -118,7 +118,7 @@ async function runTick() {
     const held = (st.held || []).filter(h => now - h.at < WINDOW && !sent[h.k]), hk = new Set(held.map(h => h.k));
     let items = [...(q.items || []).filter(it => it && !hk.has(it.k)), ...extra.filter(it => !hk.has(it.k)), ...held].filter(it => it && it.k && it.at <= now + 15e3 && now - it.at < WINDOW && !sent[it.k]);
     if (!items.length) { if (Object.keys(sent).length > 300 || acts.length !== (st.acts || []).length) await stRef.set({ sent: prune(sent, now), acts }, { merge: true }); continue; }
-    { const end = await busyEnd(uid, q, now); if (end) { const add = items.map(it => ({ ...it, at: end + 6e4 })), ks = new Set(add.map(x => x.k)); await stRef.set({ acts, held: [...held.filter(h => !ks.has(h.k)), ...add].slice(-60) }, { merge: true }); continue; } }
+    { const end = await busyEnd(uid, q, now), go1 = items.filter(it => it.med); if (end && go1.length) items = go1; else if (end) { const add = items.map(it => ({ ...it, at: end + 6e4 })), ks = new Set(add.map(x => x.k)); await stRef.set({ acts, held: [...held.filter(h => !ks.has(h.k)), ...add].slice(-60) }, { merge: true }); continue; } }
     // The Dayline phone app (full-screen card) already rings the phone and watch: then send only to the laptop
     const allSubs = (await db.collection(`pushq/${uid}/subs`).get()).docs.map(d => ({ id: d.id, ...d.data() })).filter(s => s.sub && s.sub.endpoint);
     const subs = allSubs.filter(s => !(q.native && s.phone));
@@ -131,6 +131,7 @@ async function runTick() {
         continue;
       }
       if (it.ping) { // Reflect: evening check-in, morning intention, Sunday story, letters (no task behind it)
+        if (it.med) { const me = allSubs.filter(s => s.id === it.dev); if (me.length && await claim(uid, it.k)) await sendAll(uid, me, { title: it.title, body: it.body, tag: 'med', actions: [], data: { reflect: 1, url: it.url, fn: FN }, pop: true }); continue; } // meditation timer: only the device it runs on
         if (it.dl) { const t = await taskOf(uid, it.id); if (!t || t.done || t.dl !== it.dl) continue; } // deadline moved or task done
         const to = it.ck || it.dl ? allSubs : subs; // checklists: the Dayline phone app does not ring these, so the phone gets them here too
         if (!to.length || (it.ck && !(await ckOpen(uid, it))) || !(await claim(uid, it.k))) continue;
