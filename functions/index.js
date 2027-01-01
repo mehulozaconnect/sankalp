@@ -98,6 +98,7 @@ async function runTick() {
   webpush.setVapidDetails('mailto:dayline@example.invalid', v.publicKey, v.privateKey);
   const now = Date.now();
   await db.doc('pub/beat').set({ t: now });
+  try { await hisaabTick(now); } catch (e) { console.warn('hisaab', e.message); } // kept apart: never holds up Dayline's reminders
   const users = await db.collection('pushq').get();
   for (const u of users.docs) {
     const uid = u.id, q = u.data() || {};
@@ -145,6 +146,32 @@ async function runTick() {
       await sendAll(uid, subs, { title: it.title, body: it.body, tag: it.tag, data: { id: it.id, sub: it.sub || undefined, k: it.k, title: it.title, ptitle: it.ptitle || '', fn: FN }, pop: q.pop !== false, card: q.card !== false });
     }
     await stRef.set({ sent: prune(sent, now), acts, held: held.filter(h => !sent[h.k]) }, { merge: true });
+  }
+}
+
+// ---------- Hisaab: at your reminder times, a nudge if nothing was logged since the last one ----------
+// Hisaab keeps pushq/{uid}/hisaab/cfg = { on, times: ['13:00', ...], tz, last: time of your newest entry } and its devices in pushq/{uid}/hsubs
+const hmLabel = m => { const h = Math.floor(m / 60), mm = m % 60; return (h % 12 || 12) + (mm ? ':' + String(mm).padStart(2, '0') : '') + (h < 12 ? ' am' : ' pm'); };
+async function hisaabTick(now) {
+  const cfgs = await db.collectionGroup('hisaab').get();
+  for (const d of cfgs.docs) {
+    const par = d.ref.parent.parent; if (d.id !== 'cfg' || !par || par.parent.id !== 'pushq') continue;
+    const uid = par.id, c = d.data() || {}; if (c.on === false) continue;
+    const tz = +c.tz || 330, L = new Date(now + tz * 6e4), day = L.toISOString().slice(0, 10), hm = L.getUTCHours() * 60 + L.getUTCMinutes();
+    const times = [...new Set((Array.isArray(c.times) && c.times.length ? c.times : ['13:00', '18:45', '22:15']).map(hm2m))].filter(x => x >= 0 && x < 1440).sort((a, b) => a - b);
+    const i = times.findIndex(t => hm >= t && hm < t + 20); if (i < 0) continue;
+    const key = day + '|' + times[i];
+    if ((c.sent || {})[key] || (+c.snz || 0) > now) continue;
+    const mid = now - (hm * 60 + L.getUTCSeconds()) * 1000 - L.getUTCMilliseconds();
+    const since = i > 0 ? mid + times[i - 1] * 6e4 : mid + 7 * 3600e3;
+    const mine = await db.runTransaction(async tx => { const s = await tx.get(d.ref); const v = s.data() || {}; if ((v.sent || {})[key]) return false;
+      const sent = {}; Object.entries(v.sent || {}).forEach(([k, t]) => { if (now - t < 3 * 864e5) sent[k] = t; }); sent[key] = now; tx.set(d.ref, { sent }, { merge: true }); return true; }).catch(() => false);
+    if (!mine || (+c.last || 0) >= since) continue; // already logged something since then: no nudge
+    const subs = (await db.collection(`pushq/${uid}/hsubs`).get()).docs.map(x => ({ id: x.id, ...x.data() })).filter(x => x.sub && x.sub.endpoint);
+    const when = i > 0 ? hmLabel(times[i - 1]) : 'this morning';
+    const body = JSON.stringify({ hisaab: 1, title: i > 0 ? `Nothing logged since ${when}` : 'Nothing logged yet today', body: 'Spent anything? Tap to add it to Hisaab.', tag: 'hisaab-log', url: './?action=add' });
+    await Promise.all(subs.map(async x => { try { await webpush.sendNotification(x.sub, body, { TTL: 1800, urgency: 'high', topic: 'hisaablog' }); }
+      catch (e) { if (e.statusCode === 404 || e.statusCode === 410) await db.doc(`pushq/${uid}/hsubs/${x.id}`).delete().catch(() => { }); else console.warn('hisaab push', uid, x.id, e.statusCode); } }));
   }
 }
 
